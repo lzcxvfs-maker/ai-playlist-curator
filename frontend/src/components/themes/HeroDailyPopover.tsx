@@ -2,7 +2,6 @@ import {useEffect, useId, useRef, useState} from 'react';
 import {
   ArrowRight,
   Ban,
-  CalendarDays,
   Music2,
   Pause,
   Play,
@@ -20,6 +19,7 @@ import {
   DailyFallbackStates,
   DailyStatusBanners,
   isDailyItemUnavailable,
+  NeteaseLogoIcon,
   playDailyItemOrToggle,
   playDailyPrimaryOrToggle,
   resolveDailyViewModel,
@@ -196,7 +196,7 @@ export function HeroDailyPopover({
         aria-describedby={open ? popoverId : undefined}
         onClick={handleEnterDailyPage}
       >
-        <CalendarDays aria-hidden="true" size={16}/>
+        <NeteaseLogoIcon size={16} className="hero-daily-logo"/>
         <span className="hero-daily-trigger-label">每日推荐</span>
         {showMatchBadge && (
           <span className="hero-daily-trigger-badge" aria-hidden="true">

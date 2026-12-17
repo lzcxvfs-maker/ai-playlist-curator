@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   MessagesSquare,
   Ban,
-  CalendarDays,
   Disc3,
   Music2,
   Pause,
@@ -27,6 +26,7 @@ import {
   DailyStatusBanners,
   getItemMatchedThemes,
   isDailyItemUnavailable,
+  NeteaseLogoIcon,
   playDailyItemOrToggle,
   playDailyPrimaryOrToggle,
   resolveDailyViewModel,
@@ -147,7 +147,7 @@ export function DailyRecsPage({
             <span>返回首页</span>
           </button>
           <span className="daily-page-brand">
-            <CalendarDays aria-hidden="true" size={17}/>
+            <NeteaseLogoIcon size={17} className="hero-daily-logo"/>
             <span>每日推荐</span>
             <small>{todayStr}</small>
           </span>

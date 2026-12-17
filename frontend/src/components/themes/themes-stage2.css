@@ -1036,6 +1036,10 @@
   scale: 0.98;
 }
 
+.hero-daily-logo {
+  flex-shrink: 0;
+}
+
 .hero-daily-trigger-badge {
   display: inline-flex;
   align-items: center;

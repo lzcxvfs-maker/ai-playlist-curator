@@ -63,6 +63,27 @@ export type DailyViewModel = {
   metaSummary: string;
 };
 
+export function NeteaseLogoIcon({size = 16, className}: {size?: number; className?: string}) {
+  return (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox="3 3 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M20.8 6.6c-.4-1.9-3.2-2-4-.3-1.3 2.9 2 7.1 1 10.4-.5 1.6-1.9 2.4-3.5 2.1-2.1-.3-3-2.1-2.7-4 .4-2.9 2.5-4.6 5.3-4.6 4.4 0 7.1 3.4 7 7.4-.2 4.4-3.7 7.1-8.6 7.1-5.6 0-9.4-3.5-9.4-8.8 0-4.2 2.2-7.3 5.6-9"
+        stroke="currentColor"
+        strokeWidth="2.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function themeSwatchProps(
   item: Pick<ThemePreset, 'is_custom' | 'accent_rgb' | 'base_theme_id'>,
 ): {className: string; style?: CSSProperties} {

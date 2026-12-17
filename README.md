@@ -40,7 +40,7 @@ git clone https://github.com/lzcxvfs-maker/ai-playlist-curator.git TuneSeek; if 
 
 **音乐平台连接层**使用社区维护的 [NeteaseCloudMusicApiEnhanced](https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced)。扫码登录、搜索、每日推荐、获取播放地址和歌单操作均通过[本地网关](bridge/server.cjs)调用该 SDK。详情见[连接层说明](TECHNICAL_REPORT.md#平台连接层)。
 
-每日推荐的两个入口使用 [Lucide](https://github.com/lucide-icons/lucide) 的日历 SVG。
+通用界面图标采用 [Lucide](https://github.com/lucide-icons/lucide)。两个每日推荐入口共用随文字颜色变化的单色 SVG。
 
 **本地分析**使用 [MuQ](https://github.com/tencent-ailab/MuQ) 与 [MuQ-MuLan](https://huggingface.co/OpenMuQ/MuQ-MuLan-large) 编码音乐和文字，配合 [XLM-R](https://huggingface.co/FacebookAI/xlm-roberta-base)、[HDemucs](https://github.com/facebookresearch/demucs)、[Beat This!](https://github.com/CPJKU/beat_this) 和 [librosa](https://github.com/librosa/librosa) 测量听感。详见[模型版本、用途与许可](TECHNICAL_REPORT.md#本地模型与依赖)。MuQ 两个模型卡标注 CC BY-NC 4.0，使用前请分别核对权重、代码与音乐内容的许可。
 
