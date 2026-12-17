@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useId,useMemo,useRef,useState} from 'react';
 import {withReceipts, stepReceipt, restoreSteps, finishAnalysis, type Receipt} from '../core/actionReceipt';
 import type {SettingsCategoryId} from '../components/settings/SettingsPage';
-import {api,analysisApi,ApiError,countCutoffPatch,cutoffFromStrictness,strictnessFromCutoff,dailyApi,deleteIfExists,localTodayKey,modelApi,musicApi,sessionApi,themeApi,friendly,snapshotCriteria,type AgentAction,type CompactTrack,type DailyRecommendationsResponse,type NeteasePlaylist,type Health,type LibraryFolder,type PlanStep,type ConfirmationCard,type Session,type Payload,type Message,type Track,type Scores,type Account,type Standard,type Playlist,type Job} from '../core/api';
+import {api,analysisApi,ApiError,countCutoffPatch,cutoffFromStrictness,strictnessFromCutoff,dailyApi,deleteIfExists,localTodayKey,modelApi,musicApi,sessionApi,themeApi,friendly,snapshotCriteria,type AgentAction,type CompactTrack,type DailyRecommendationsResponse,type NeteasePlaylist,type LibraryFolder,type PlanStep,type ConfirmationCard,type Session,type Payload,type Message,type Track,type Scores,type Account,type Standard,type Playlist,type Job} from '../core/api';
 import {CommandBus,bindUndoKeys,type CommandActor} from '../core/commandBus';
 import {AppSidebar} from './AppSidebar';
 import {HeroLanding} from './HeroLanding';
@@ -232,8 +232,7 @@ export function AppShell() {
   const [historySession,setHistorySession]=useState<string|null>(null);
   const [openChatNonce,setOpenChatNonce]=useState(0);
   const [heroLaunch,setHeroLaunch]=useState<HeroPromptLaunch|null>(null);
-  const [engineVersion,setEngineVersion]=useState('');
-  useEffect(()=>{const controller=new AbortController();void api<Health>('/health',undefined,undefined,controller.signal).then(value=>{if(!controller.signal.aborted)setEngineVersion(value.engine.version||'');}).catch(()=>{});void loadThemes(controller.signal);return()=>controller.abort();},[]);
+  useEffect(()=>{const controller=new AbortController();void loadThemes(controller.signal);return()=>controller.abort();},[]);
   const [sessions,setSessions]=useState<Session[]>([]),[active,setActive]=useState<Session|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[deletion,setDeletion]=useState<string|null>(null);
   const [templateDirectMode,setTemplateDirectModeState]=useState<boolean>(readThemeDirectMode);
   const setTemplateDirectMode=useCallback((next:boolean)=>{setTemplateDirectModeState(next);writeThemeDirectMode(next);},[]);
@@ -267,10 +266,10 @@ export function AppShell() {
   async function deleteSession(id:string){if(transition.current||sessions.length<2)return;transition.current=true;try{if(id===active?.id){await flushPendingBandRef.current?.(id);const next=sessions.find(s=>s.id!==id)!;remember(await sessionApi.get(next.id));}else{await flushPendingBandRef.current?.();}await sessionApi.remove(id);deletedSessionIds.add(id);sessionBandCoords.delete(id);sessionBandCallbacks.delete(id);sessionLatestVersion.delete(id);setSessions(items=>items.filter(s=>s.id!==id));}catch(err){deletedSessionIds.delete(id);throw err;}finally{transition.current=false;}}
   if(loading||!active)return <main id="main"><StateRegion state={error?'error':'loading'} message={error||'正在准备你的音乐空间…'} onRetry={()=>void load()}/></main>;
   const activeHeroLaunch=heroLaunch?.sessionId===active.id?heroLaunch:null;
-  return <><SessionShell setupOpen={setupOpen} setSetupOpen={setSetupOpen} engineVersion={engineVersion} key={active.id} fromHistory={historySession===active.id} initialHeroLaunch={activeHeroLaunch} onConsumeHeroLaunch={()=>setHeroLaunch(prev=>prev?.sessionId===active.id?null:prev)} onHeroFreshSession={createFreshHeroSession} openChatNonce={openChatNonce} initialSession={active} sessions={sessions} onSessionChange={acceptSummary} onRegisterBandFlush={fn=>{flushPendingBandRef.current=fn;}} onNewSession={createNewSession} onSelectSession={switchSession} onDeleteSession={id=>setDeletion(id)} templateDirectMode={templateDirectMode} onSetTemplateDirectMode={setTemplateDirectMode}/>{error&&<ToastRegion message={error}/>}<ConfirmDialog open={!!deletion} title="删除这段对话？" description="将移除这段对话和它的选曲记录，曲库与已存歌单仍然保留。" confirmLabel="删除对话" variant="danger" onClose={()=>setDeletion(null)} onConfirm={async()=>{if(deletion)await deleteSession(deletion);}}/></>;
+  return <><SessionShell setupOpen={setupOpen} setSetupOpen={setSetupOpen} key={active.id} fromHistory={historySession===active.id} initialHeroLaunch={activeHeroLaunch} onConsumeHeroLaunch={()=>setHeroLaunch(prev=>prev?.sessionId===active.id?null:prev)} onHeroFreshSession={createFreshHeroSession} openChatNonce={openChatNonce} initialSession={active} sessions={sessions} onSessionChange={acceptSummary} onRegisterBandFlush={fn=>{flushPendingBandRef.current=fn;}} onNewSession={createNewSession} onSelectSession={switchSession} onDeleteSession={id=>setDeletion(id)} templateDirectMode={templateDirectMode} onSetTemplateDirectMode={setTemplateDirectMode}/>{error&&<ToastRegion message={error}/>}<ConfirmDialog open={!!deletion} title="删除这段对话？" description="将移除这段对话和它的选曲记录，曲库与已存歌单仍然保留。" confirmLabel="删除对话" variant="danger" onClose={()=>setDeletion(null)} onConfirm={async()=>{if(deletion)await deleteSession(deletion);}}/></>;
 }
-type SessionShellProps={fromHistory:boolean;initialHeroLaunch:HeroPromptLaunch|null;onConsumeHeroLaunch:()=>void;onHeroFreshSession:(text:string,images:string[])=>Promise<boolean>;openChatNonce:number;setupOpen:boolean;setSetupOpen:(open:boolean)=>void;engineVersion:string;initialSession:Session;sessions:Session[];onSessionChange:(session:Session)=>void;onRegisterBandFlush:(fn:((discardSessionId?:string)=>Promise<void>)|null)=>void;onNewSession:(name?:string,ready?:()=>Promise<void>)=>Promise<void>|void;onSelectSession:(id:string,ready?:()=>Promise<void>)=>Promise<void>|void;onDeleteSession:(id:string)=>void;templateDirectMode:boolean;onSetTemplateDirectMode:(next:boolean)=>void};
-function SessionShell({fromHistory,initialHeroLaunch,onConsumeHeroLaunch,onHeroFreshSession,openChatNonce,setupOpen,setSetupOpen,engineVersion,initialSession,sessions,onSessionChange,onRegisterBandFlush,onNewSession,onSelectSession,onDeleteSession,templateDirectMode,onSetTemplateDirectMode}:SessionShellProps) {
+type SessionShellProps={fromHistory:boolean;initialHeroLaunch:HeroPromptLaunch|null;onConsumeHeroLaunch:()=>void;onHeroFreshSession:(text:string,images:string[])=>Promise<boolean>;openChatNonce:number;setupOpen:boolean;setSetupOpen:(open:boolean)=>void;initialSession:Session;sessions:Session[];onSessionChange:(session:Session)=>void;onRegisterBandFlush:(fn:((discardSessionId?:string)=>Promise<void>)|null)=>void;onNewSession:(name?:string,ready?:()=>Promise<void>)=>Promise<void>|void;onSelectSession:(id:string,ready?:()=>Promise<void>)=>Promise<void>|void;onDeleteSession:(id:string)=>void;templateDirectMode:boolean;onSetTemplateDirectMode:(next:boolean)=>void};
+function SessionShell({fromHistory,initialHeroLaunch,onConsumeHeroLaunch,onHeroFreshSession,openChatNonce,setupOpen,setSetupOpen,initialSession,sessions,onSessionChange,onRegisterBandFlush,onNewSession,onSelectSession,onDeleteSession,templateDirectMode,onSetTemplateDirectMode}:SessionShellProps) {
   const fileInputId=useId();
   const [view, setView] = useState(() => initialView(initialSession, fromHistory, !!initialHeroLaunch));
   const [sopMode, setSopMode] = useState<SopMode>(() => initialHeroLaunch ? 'scope' : 'idle');
@@ -3044,7 +3043,7 @@ function SessionShell({fromHistory,initialHeroLaunch,onConsumeHeroLaunch,onHeroF
       setStudioTab('results');
       const latest=await refreshTracks();if(!alive.current)return;
       const selectedIds=new Set([...before.scope_ids,...before.criteria.positive_ids,...before.criteria.negative_ids]);
-      let needsAnalysis=latest.some(track=>selectedIds.has(track.id)&&needsAudioAnalysis(track,scoresRef.current,engineVersion));
+      let needsAnalysis=latest.some(track=>selectedIds.has(track.id)&&needsAudioAnalysis(track,scoresRef.current));
       await change(prev=>{
         const suggested=canonicalAxes(interpreted?.changed_axes||Object.fromEntries(Object.entries(interpreted?.axes||{}).filter(([,value])=>value!==0)));
         // Keep deliberate manual slider settings; interpretation only fills untouched axes.
@@ -3058,7 +3057,7 @@ function SessionShell({fromHistory,initialHeroLaunch,onConsumeHeroLaunch,onHeroF
         if(needsAnalysis)return;
         let result=await api<Scores>(`/sessions/${current.current!.id}/rescore`,{});if(!alive.current)return;
         const ids=new Set([...payload.scope_ids,...payload.criteria.positive_ids,...payload.criteria.negative_ids]);
-        needsAnalysis=latest.some(track=>ids.has(track.id)&&needsAudioAnalysis(track,result,engineVersion));
+        needsAnalysis=latest.some(track=>ids.has(track.id)&&needsAudioAnalysis(track,result));
         const count=needsAnalysis?null:autoCutoffCount(payload,result);
         if(count!==null){
           await rawPatch({cutoff_count:count});result=await api<Scores>(`/sessions/${current.current!.id}/rescore`,{});
@@ -3317,7 +3316,7 @@ function SessionShell({fromHistory,initialHeroLaunch,onConsumeHeroLaunch,onHeroF
   const inSelection=player.queueSource==='selection'&&includedTracks.some(t=>t.id===playingId);
   const queue=activeDailyQueue||(inSelection?includedTracks:workspaceQueue);
   queueRef.current=queue;
-  const hasPendingAnalysis=!!session&&[...session.payload.scope_ids,...session.payload.criteria.positive_ids,...session.payload.criteria.negative_ids].some(id=>{const track=trackMap.get(id);return track&&needsAudioAnalysis(track,scores,engineVersion);});
+  const hasPendingAnalysis=!!session&&[...session.payload.scope_ids,...session.payload.criteria.positive_ids,...session.payload.criteria.negative_ids].some(id=>{const track=trackMap.get(id);return track&&needsAudioAnalysis(track,scores);});
   const dailyStepBlocked=Boolean(dailyVerifyingAccount&&(activeDailyQueue||player.queueSource==='daily'));
   function playQueued(track:Track,queueSource:QueueSource='default'){if(queueSource==='daily'&&dailyVerifyingAccountRef.current)return;if(queueSource==='daily'&&dailyQueueDateRef.current&&dailyQueueDateRef.current!==localTodayKey()){setDailyQueueState(null);return;}const row=scores?.results.find(result=>result.track_id===track.id);return playTrack(track,{startSeconds:0,plainReason:row?.plain_reason,queueSource});}
   function stepTrack(direction:-1|1){if(!queue.length)return;const isDaily=Boolean(activeDailyQueue||getPlayerState().queueSource==='daily');if(isDaily&&dailyVerifyingAccountRef.current)return;if(isDaily&&dailyQueueDateRef.current&&dailyQueueDateRef.current!==localTodayKey()){setDailyQueueState(null);return;}const index=queue.findIndex(track=>track.id===(getPlayerState().candidate||getPlayerState().track)?.id);return playQueued(queue[index<0?0:(index+direction+queue.length)%queue.length],activeDailyQueue?'daily':inSelection?'selection':'default');}

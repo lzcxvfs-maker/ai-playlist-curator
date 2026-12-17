@@ -27,7 +27,6 @@ export type Result = {track_id:string;score:number;accepted:boolean;tier?:TrackT
 export type Job = {id:string;status:string;phase?:'analyzing'|'scoring'|'completed'|'coarse'|'refine';progress:number;total:number;refine_progress?:number;refine_total?:number;message:string;scoring_version?:number;payload:{track_ids:string[];criteria:Criteria;theme_id?:string};results:Result[];errors:{title:string;message:string}[]};
 export type Playlist = {id:string;name:string;track_ids:string[];criteria:Criteria;status:string;platform_id:string|null;url:string|null;error:string|null;created:number;published_ids:string[]};
 export type Standard = {id:string;name:string;payload:Criteria;updated:number};
-export type Health = {tracks:number;analyzed:number;playlists:number;engine:{model:string;downloaded:boolean;loaded:boolean;cuda:boolean;device:string;torch:string;load_seconds:number|null;error:string|null;version?:string;precision?:'bf16'|'fp32';aux_models?:Record<string,{downloaded:boolean;loaded:boolean;error?:string|null}>}};
 export type Account = {connected:boolean;uid?:number|string;nickname?:string;avatar?:string;message?:string};
 export {initialCriteria} from './core/defaultCriteria.ts';
 export const duration=(seconds:number)=>`${Math.floor(seconds/60)}:${Math.floor(seconds%60).toString().padStart(2,'0')}`;

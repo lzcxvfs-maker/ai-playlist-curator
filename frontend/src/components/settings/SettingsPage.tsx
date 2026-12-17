@@ -2,7 +2,6 @@ import {useEffect, useId, useMemo, useRef, useState, type CSSProperties, type JS
 import {
   ArrowLeft,
   Bot,
-  Check,
   Disc3,
   ImagePlus,
   Monitor,
@@ -20,14 +19,12 @@ import {
 } from 'lucide-react';
 import {
   api,
-  launcherPrefsApi,
   modelApi,
   musicApi,
   themeApi,
   friendly,
   type Account,
   type AtmosphereMaterial,
-  type LauncherCloseBehavior,
   type ModelSettings,
 } from '../../core/api';
 import type {CommandBus} from '../../core/commandBus';
@@ -71,7 +68,7 @@ const SETTINGS_NAV_ITEMS: readonly NavItem[] = [
   {id: 'netease', label: '网易云账号', description: '扫码登录与连接状态', icon: Disc3},
   {id: 'model', label: '对话模型', description: '助手服务地址与访问密钥', icon: Bot},
   {id: 'engine', label: '音频与分析', description: '后台预分析与曲库上限', icon: SlidersHorizontal},
-  {id: 'desktop', label: '桌面与引导', description: '关闭窗口行为与新手引导', icon: Monitor},
+  {id: 'desktop', label: '桌面与引导', description: '启动、退出与新手引导', icon: Monitor},
 ];
 
 export type SettingsPageProps = {
@@ -160,12 +157,6 @@ export function SettingsPage({
   const [criteriaNotice, setCriteriaNotice] = useState('');
   const [criteriaError, setCriteriaError] = useState('');
 
-  const [closeBehavior, setCloseBehavior] = useState<LauncherCloseBehavior>('exit');
-  const [prefsLoading, setPrefsLoading] = useState(false);
-  const [prefsSaving, setPrefsSaving] = useState(false);
-  const [prefsNotice, setPrefsNotice] = useState('');
-  const [prefsError, setPrefsError] = useState('');
-
   const activeOpenRef = useRef(open);
   const generation = useRef(0);
   const connectedCallback = useRef(onConnected);
@@ -211,8 +202,6 @@ export function SettingsPage({
     setMaterialError('');
     setCriteriaNotice('');
     setCriteriaError('');
-    setPrefsNotice('');
-    setPrefsError('');
     if (openModelSettings) {
       setActiveTab('model');
     } else {
@@ -270,30 +259,6 @@ export function SettingsPage({
       });
     return () => controller.abort();
   }, [open, reload]);
-
-  // Load TuneSeek.exe launcher close-behavior preference when Settings opens
-  useEffect(() => {
-    if (!open) return;
-    const controller = new AbortController();
-    setPrefsLoading(true);
-    setPrefsError('');
-    void launcherPrefsApi
-      .get(controller.signal)
-      .then(prefs => {
-        if (!controller.signal.aborted && (prefs.close_behavior === 'exit' || prefs.close_behavior === 'tray')) {
-          setCloseBehavior(prefs.close_behavior);
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setPrefsError('暂时未能读取桌面启动器偏好，可稍后重试。');
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setPrefsLoading(false);
-      });
-    return () => controller.abort();
-  }, [open]);
 
   const qrLogin = useQrLogin({
     active: open,
@@ -451,29 +416,6 @@ export function SettingsPage({
       setCriteriaError(friendly(e instanceof Error ? e.message : '恢复默认筛选条件失败，请重试。'));
     } finally {
       setResettingCriteria(false);
-    }
-  }
-
-  async function handleChangeCloseBehavior(next: LauncherCloseBehavior) {
-    if (prefsSaving || next === closeBehavior) return;
-    const prev = closeBehavior;
-    setCloseBehavior(next);
-    setPrefsSaving(true);
-    setPrefsError('');
-    setPrefsNotice('');
-    try {
-      const saved = await launcherPrefsApi.set(next);
-      setCloseBehavior(saved.close_behavior);
-      setPrefsNotice(
-        saved.close_behavior === 'tray'
-          ? '已保存：关闭窗口时退到系统托盘待命（TuneSeek.exe 下次关闭时生效）'
-          : '已保存：关闭窗口时自动退出并释放显存（TuneSeek.exe 下次关闭时生效）',
-      );
-    } catch (e) {
-      setCloseBehavior(prev);
-      setPrefsError(friendly(e instanceof Error ? e.message : '保存关闭窗口偏好失败，请重试。'));
-    } finally {
-      setPrefsSaving(false);
     }
   }
 
@@ -1156,63 +1098,11 @@ export function SettingsPage({
 
                   {activeTab === 'desktop' && (
                     <div className="settings-tab-stack" data-settings-panel="desktop">
-                      <section className="settings-card" data-entity-id="launcher-prefs">
-                        <div className="settings-card-head">
-                          <div>
-                            <h2>TuneSeek.exe 关闭窗口行为</h2>
-                            <p className="settings-card-desc">
-                              仅在使用独立桌面启动器时生效。用 start.bat 启动的服务，请双击 stop.bat 退出。
-                            </p>
-                          </div>
-                          {prefsLoading && <span className="settings-inline-badge">读取中…</span>}
-                        </div>
-
-                        <div className="settings-choice-grid" role="radiogroup" aria-label="关闭窗口行为">
-                          <button
-                            type="button"
-                            role="radio"
-                            aria-checked={closeBehavior === 'exit'}
-                            className="settings-choice-card"
-                            data-close-behavior="exit"
-                            data-active={closeBehavior === 'exit'}
-                            disabled={prefsSaving}
-                            onClick={() => void handleChangeCloseBehavior('exit')}
-                          >
-                            <span className="settings-choice-head">
-                              <strong>关闭窗口时自动退出并释放显存</strong>
-                              {closeBehavior === 'exit' && <Check size={15} className="settings-choice-check" aria-hidden="true"/>}
-                            </span>
-                            <small>关闭全部窗口后自动停止本地推理服务，立即释放 GPU 显存与内存。</small>
-                          </button>
-
-                          <button
-                            type="button"
-                            role="radio"
-                            aria-checked={closeBehavior === 'tray'}
-                            className="settings-choice-card"
-                            data-close-behavior="tray"
-                            data-active={closeBehavior === 'tray'}
-                            disabled={prefsSaving}
-                            onClick={() => void handleChangeCloseBehavior('tray')}
-                          >
-                            <span className="settings-choice-head">
-                              <strong>关闭窗口时退到系统托盘待命</strong>
-                              {closeBehavior === 'tray' && <Check size={15} className="settings-choice-check" aria-hidden="true"/>}
-                            </span>
-                            <small>保持后台服务待命，双击右下角托盘图标即可快速唤回窗口。</small>
-                          </button>
-                        </div>
-
-                        {prefsNotice && (
-                          <p className="settings-feedback" role="status">
-                            {prefsNotice}
-                          </p>
-                        )}
-                        {prefsError && (
-                          <p className="settings-feedback is-error" role="alert">
-                            {prefsError}
-                          </p>
-                        )}
+                      <section className="settings-card">
+                        <h2>启动与退出</h2>
+                        <p className="settings-card-desc">
+                          双击 start.bat 启动。关闭网页后服务仍在运行，双击同目录的 stop.bat 可停止服务并释放显存。
+                        </p>
                       </section>
 
                       {onReplaySetup && (

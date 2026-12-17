@@ -286,11 +286,6 @@ class ThemeMaterialRequest(BaseModel):
     atmosphere_material: AtmosphereMaterial | None = None
 
 
-class LauncherPrefsRequest(BaseModel):
-    model_config = {'extra': 'forbid'}
-    close_behavior: Literal['exit', 'tray']
-
-
 def _clean_theme_name(value: str) -> str:
     trimmed = value.strip()
     if not trimmed:

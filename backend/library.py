@@ -21,22 +21,6 @@ _active_daily_syncs: dict[int, int] = {}
 _next_sync_token = 0
 
 
-def current_delete_epoch() -> int:
-    """Return the monotonic in-process track deletion epoch."""
-    with _delete_epoch_lock:
-        return _delete_epoch
-
-
-def register_daily_sync(epoch: int | None = None) -> int:
-    """Pin deleted-track history at or after `epoch` until unregistered."""
-    global _next_sync_token
-    with _delete_epoch_lock:
-        _next_sync_token += 1
-        token = _next_sync_token
-        _active_daily_syncs[token] = _delete_epoch if epoch is None else int(epoch)
-        return token
-
-
 def begin_daily_sync() -> tuple[int, int]:
     """Atomically capture current delete epoch and register an active sync."""
     global _next_sync_token

@@ -5,7 +5,6 @@ import mimetypes
 import re
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 from contextlib import asynccontextmanager
@@ -21,12 +20,12 @@ from starlette.datastructures import UploadFile as StarletteUploadFile
 from starlette.formparsers import MultiPartException
 from pydantic import BaseModel, StrictBool
 from .config import DATA, ROOT
-from . import config, db, platform, jobs, library, sessions, events, themes, daily, publish_review
+from . import db, platform, jobs, library, sessions, events, themes, daily, publish_review
 from .schemas import (
     SessionCreateRequest, SessionPatchRequest, SessionRecord, RescoreRequest,
     CalibrateAxesRequest, AnalysisSettings, BackgroundAnalyzeRequest,
     ApplyThemeRequest, ApplyThemeResponse,
-    ThemeMaterialRequest, LauncherPrefsRequest,
+    ThemeMaterialRequest,
     CustomThemeCreateRequest, CustomThemePatchRequest, ThemeCriteriaUpdateRequest, ThemeSongRequest, ThemeObject,
     DailySyncRequest, DailyAnalyzeRequest,
 )
@@ -219,29 +218,6 @@ def put_theme_material(theme_id: str, request: ThemeMaterialRequest):
         return themes.set_theme_material(theme_id, request.atmosphere_material)
     except KeyError as exc:
         raise HTTPException(404, '主题不存在。') from exc
-
-
-@app.get('/api/launcher-prefs')
-def get_launcher_prefs():
-    try:
-        prefs = json.loads((config.DATA / 'launcher-prefs.json').read_text(encoding='utf-8-sig'))
-    except (OSError, ValueError):
-        prefs = {}
-    raw = prefs.get('close_behavior') if isinstance(prefs, dict) else None
-    return {'close_behavior': 'tray' if raw == 'tray' else 'exit'}
-
-
-@app.put('/api/launcher-prefs')
-def put_launcher_prefs(request: LauncherPrefsRequest):
-    path = config.DATA / 'launcher-prefs.json'
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
-        temp_path = Path(tmp.name)
-    try:
-        temp_path.write_text(request.model_dump_json(), encoding='utf-8')
-        temp_path.replace(path)
-    finally:
-        temp_path.unlink(missing_ok=True)
-    return request.model_dump()
 
 
 @app.post('/api/themes', response_model=ThemeObject)

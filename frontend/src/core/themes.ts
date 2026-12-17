@@ -1,6 +1,6 @@
 import {useSyncExternalStore} from 'react';
 import type {CompactTrack} from '../api';
-import {api, type AtmosphereMaterial} from './api';
+import {themeApi, type AtmosphereMaterial} from './api';
 export type {AtmosphereMaterial};
 
 export type BuiltinThemeId =
@@ -415,8 +415,6 @@ export function applyThemeToDom(themeId: ThemeId, themes?: ThemePreset[]): void 
   );
 }
 
-export const applyBand = applyThemeToDom;
-
 export function previewThemeMaterial(baseBand: BuiltinThemeId, material: AtmosphereMaterial | null): void {
   const root = document.documentElement;
   root.dataset.band = baseBand;
@@ -449,7 +447,7 @@ function syncDom() {
     lastTitles.set(preset.id, heroTitle);
     titleThemeId = preset.id;
   }
-  applyBand(state.themeId, state.themes);
+  applyThemeToDom(state.themeId, state.themes);
 }
 
 export function getAtmosphereState(): AtmosphereState {
@@ -498,7 +496,7 @@ export function recordSavedTheme(saved: ThemePreset) {
 export async function refreshThemes(signal?: AbortSignal): Promise<ThemePreset[]> {
   const reqSeq = ++refreshReqSeq;
   try {
-    const response = await api<{themes: ThemePreset[]; default_theme_id?: string}>('/themes', undefined, undefined, signal);
+    const response = await themeApi.list(signal);
     if (signal?.aborted || reqSeq !== refreshReqSeq) {
       return state.themes;
     }

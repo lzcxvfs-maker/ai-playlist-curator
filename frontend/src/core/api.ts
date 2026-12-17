@@ -1,5 +1,5 @@
 export {initialCriteria, duration} from '../api';
-export type {Track, CompactTrack, Health, Account, Job, SegmentPoint, FilterMode, ResultComponents, TrackTier, TierCounts} from '../api';
+export type {Track, CompactTrack, Account, Job, SegmentPoint, FilterMode, ResultComponents, TrackTier, TierCounts} from '../api';
 import type {Criteria as BaseCriteria, Standard as BaseStandard, Playlist as BasePlaylist, Result, Track, CompactTrack, Account, TrackTier, TierCounts} from '../api';
 import type {BuiltinThemeId, ThemeId, ThemePreset} from './themes';
 export type {BuiltinThemeId, ThemeId, ThemePreset};
@@ -232,17 +232,8 @@ export type DailyAnalyzeResponse = {
 
 export type ApplyThemeResult = Session & {rescore?: Scores | null};
 
-export type LauncherCloseBehavior = 'exit' | 'tray';
-export type LauncherPrefs = {close_behavior: LauncherCloseBehavior};
-
-export const launcherPrefsApi = {
-  get: (signal?: AbortSignal) => api<LauncherPrefs>('/launcher-prefs', undefined, undefined, signal),
-  set: (close_behavior: LauncherCloseBehavior) =>
-    api<LauncherPrefs>('/launcher-prefs', {close_behavior}, 'PUT'),
-};
-
 export const themeApi = {
-  list: (signal?: AbortSignal) => api<{themes: ThemePreset[]; default_theme_id: string}>('/themes', undefined, undefined, signal),
+  list: (signal?: AbortSignal) => api<{themes: ThemePreset[]; default_theme_id?: string}>('/themes', undefined, undefined, signal),
   create: (body: CustomThemeCreateInput) => api<ThemePreset>('/themes', body, 'POST'),
   patch: (themeId: string, body: CustomThemePatchInput) => api<ThemePreset>(`/themes/${encodeURIComponent(themeId)}`, body, 'PATCH'),
   remove: (themeId: string) => api<{id: string; deleted: boolean}>(`/themes/${encodeURIComponent(themeId)}`, undefined, 'DELETE'),
