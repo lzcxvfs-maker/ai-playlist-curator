@@ -1,0 +1,653 @@
+﻿param(
+  [switch]$UseOfficial,
+  [switch]$SkipModels,
+  [switch]$RebuildFrontend,
+  [string]$TorchVariant = ''
+)
+
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$OutputEncoding = [System.Text.Encoding]::UTF8
+Set-Location -LiteralPath $PSScriptRoot
+
+$env:PYTHONUTF8 = '1'
+$env:PIP_CACHE_DIR = Join-Path $PSScriptRoot '.cache\pip'
+$env:npm_config_cache = Join-Path $PSScriptRoot '.cache\npm'
+$env:PIP_DISABLE_PIP_VERSION_CHECK = '1'
+
+$tmpRoot = Join-Path $PSScriptRoot '.cache\tmp'
+$dlRoot = Join-Path $PSScriptRoot '.cache\downloads'
+$toolsRoot = Join-Path $PSScriptRoot '.tools'
+New-Item -ItemType Directory -Force -Path $tmpRoot, $dlRoot, $toolsRoot | Out-Null
+$env:TEMP = $tmpRoot
+$env:TMP = $tmpRoot
+
+# Live-verified domestic China mirrors (direct without VPN/proxy)
+$PYTHON_URL_CN = 'https://registry.npmmirror.com/-/binary/python-build-standalone/20261208/cpython-3.11.18+20261208-x86_64-pc-windows-msvc-install_only.tar.gz'
+$NODE_URL_CN = 'https://registry.npmmirror.com/-/binary/node/latest-v22.x/node-v22.20.0-win-x64.zip'
+$NODE_URL_OFFICIAL = 'https://nodejs.org/dist/v22.20.0/node-v22.20.0-win-x64.zip'
+$FFMPEG_URL_CN = 'https://registry.npmmirror.com/-/binary/ffmpeg-builds/v8.1.4/ffmpeg-8.1.4-win32-x64-gpl-shared.tar.xz'
+$FFMPEG_URL_FALLBACK = 'https://gh-proxy.com/https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip'
+
+$PYPI_TSINGHUA = 'https://pypi.tuna.tsinghua.edu.cn/simple'
+$PYPI_ALIYUN = 'https://mirrors.aliyun.com/pypi/simple/'
+$PYPI_OFFICIAL = 'https://pypi.org/simple'
+
+$NPM_CN = 'https://registry.npmmirror.com'
+$NPM_OFFICIAL = 'https://registry.npmjs.org'
+
+$TORCH_SJTU_BASE = 'https://mirror.sjtu.edu.cn/pytorch-wheels'
+$TORCH_ALIYUN_BASE = 'https://mirrors.aliyun.com/pytorch-wheels'
+$TORCH_OFFICIAL_BASE = 'https://download.pytorch.org/whl'
+
+if ($UseOfficial) {
+  $pypiPrimary = $PYPI_OFFICIAL
+  $pypiFallback = $PYPI_TSINGHUA
+  $npmRegistry = $NPM_OFFICIAL
+  $npmFallback = $NPM_CN
+} else {
+  $pypiPrimary = $PYPI_TSINGHUA
+  $pypiFallback = $PYPI_ALIYUN
+  $npmRegistry = $NPM_CN
+  $npmFallback = $NPM_OFFICIAL
+}
+
+function Write-Step([string]$Message) {
+  Write-Host ''
+  Write-Host "============================================================" -ForegroundColor Cyan
+  Write-Host "[TuneSeek] $Message" -ForegroundColor Cyan
+  Write-Host "============================================================" -ForegroundColor Cyan
+}
+
+function Check-Exit([string]$Context = '命令执行失败') {
+  if ($LASTEXITCODE -ne 0) {
+    throw "$Context (退出码: $LASTEXITCODE)"
+  }
+}
+
+function Prepend-ToolsPath {
+  foreach ($rel in @('.tools\python\Scripts', '.tools\python', '.tools\node', '.tools\ffmpeg\bin')) {
+    $dir = Join-Path $PSScriptRoot $rel
+    if (Test-Path -LiteralPath $dir) {
+      $parts = @($env:PATH -split ';') | Where-Object { $_ -ne '' }
+      $exists = $false
+      foreach ($p in $parts) {
+        if ($p.TrimEnd('\').Equals($dir.TrimEnd('\'), [System.StringComparison]::OrdinalIgnoreCase)) {
+          $exists = $true
+          break
+        }
+      }
+      if (-not $exists) {
+        $env:PATH = "$dir;$env:PATH"
+      }
+    }
+  }
+}
+
+function Download-Archive {
+  param(
+    [Parameter(Mandatory = $true)][string[]]$Urls,
+    [Parameter(Mandatory = $true)][string]$DestPath,
+    [Parameter(Mandatory = $true)][string]$Label
+  )
+  if ((Test-Path -LiteralPath $DestPath) -and ((Get-Item -LiteralPath $DestPath).Length -gt 0)) {
+    Write-Host "[缓存] 已存在 $Label 安装包：$DestPath"
+    return $DestPath
+  }
+  $partPath = "$DestPath.part"
+  $curlCmd = Get-Command 'curl.exe' -ErrorAction SilentlyContinue
+  $lastError = $null
+  foreach ($url in $Urls) {
+    Write-Host "[下载] $Label <- $url"
+    try {
+      if ($curlCmd) {
+        & $curlCmd.Source -fL --retry 3 --retry-delay 2 --connect-timeout 25 -C - -o $partPath $url
+        if ($LASTEXITCODE -ne 0) {
+          Remove-Item -LiteralPath $partPath -Force -ErrorAction SilentlyContinue
+          & $curlCmd.Source -fL --retry 3 --retry-delay 2 --connect-timeout 25 -o $partPath $url
+        }
+        if ($LASTEXITCODE -ne 0) {
+          throw "curl.exe 下载失败 (退出码: $LASTEXITCODE)"
+        }
+      } else {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $prevProgress = $ProgressPreference
+        try {
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest -Uri $url -OutFile $partPath -UseBasicParsing
+        } finally {
+          $ProgressPreference = $prevProgress
+        }
+      }
+      if (-not (Test-Path -LiteralPath $partPath) -or ((Get-Item -LiteralPath $partPath).Length -eq 0)) {
+        throw '下载结果为空文件'
+      }
+      Move-Item -LiteralPath $partPath -Destination $DestPath -Force
+      return $DestPath
+    } catch {
+      $lastError = $_
+      Write-Warning "下载源失败 ($url): $_"
+      Remove-Item -LiteralPath $partPath -Force -ErrorAction SilentlyContinue
+    }
+  }
+  throw "无法下载 $Label：$lastError"
+}
+
+function Get-PythonMinorVersion([string]$PythonExe) {
+  if (-not $PythonExe -or -not (Test-Path -LiteralPath $PythonExe)) { return $null }
+  if ($PythonExe -match 'WindowsApps\\python(\d+(\.\d+)?)?\.exe$') { return $null }
+  $prevEap = $ErrorActionPreference
+  try {
+    $ErrorActionPreference = 'Continue'
+    $out = & $PythonExe -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')" 2>$null
+    if ($LASTEXITCODE -eq 0 -and $out) {
+      $ver = ($out | Select-Object -First 1).ToString().Trim()
+      if ($ver -match '^\d+\.\d+$') { return $ver }
+    }
+  } catch {
+    return $null
+  } finally {
+    $ErrorActionPreference = $prevEap
+  }
+  return $null
+}
+
+function Ensure-PortablePython {
+  $portablePy = Join-Path $PSScriptRoot '.tools\python\python.exe'
+  $ver = Get-PythonMinorVersion $portablePy
+  if ($ver -in @('3.11', '3.12')) {
+    Write-Host "[就绪] 使用项目便携 Python $ver ($portablePy)"
+    return $portablePy
+  }
+
+  $sysPy = Get-Command 'python' -ErrorAction SilentlyContinue
+  if ($sysPy) {
+    $sysVer = Get-PythonMinorVersion $sysPy.Source
+    if ($sysVer -in @('3.11', '3.12')) {
+      Write-Host "[就绪] 检测到兼容系统 Python $sysVer ($($sysPy.Source))"
+      return $sysPy.Source
+    }
+  }
+
+  $pyLauncher = Get-Command 'py' -ErrorAction SilentlyContinue
+  if ($pyLauncher) {
+    foreach ($tag in @('-3.11', '-3.12')) {
+      $prevEap = $ErrorActionPreference
+      try {
+        $ErrorActionPreference = 'Continue'
+        $exe = & $pyLauncher.Source $tag -c "import sys; print(sys.executable)" 2>$null
+        if ($LASTEXITCODE -eq 0 -and $exe) {
+          $candidate = ($exe | Select-Object -First 1).ToString().Trim()
+          $candVer = Get-PythonMinorVersion $candidate
+          if ($candVer -in @('3.11', '3.12')) {
+            Write-Host "[就绪] 检测到系统 Python $candVer ($candidate)"
+            return $candidate
+          }
+        }
+      } catch {
+      } finally {
+        $ErrorActionPreference = $prevEap
+      }
+    }
+  }
+
+  Write-Host '[准备] 未检测到 Python 3.11/3.12，正在从国内镜像下载便携版 Python 3.11.18...'
+  $archive = Join-Path $dlRoot 'cpython-3.11.18-win64.tar.gz'
+  Download-Archive -Urls @($PYTHON_URL_CN) -DestPath $archive -Label 'Python 3.11.18 便携版' | Out-Null
+
+  $extractDir = Join-Path $tmpRoot 'extract-python'
+  if (Test-Path -LiteralPath $extractDir) { Remove-Item -LiteralPath $extractDir -Recurse -Force }
+  New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
+
+  $tarCmd = Get-Command 'tar.exe' -ErrorAction SilentlyContinue
+  if (-not $tarCmd) { throw '未找到系统内置 tar.exe，无法解压便携 Python。' }
+  & $tarCmd.Source -xzf $archive -C $extractDir
+  Check-Exit '解压便携 Python 失败'
+
+  $foundExe = Get-ChildItem -LiteralPath $extractDir -Filter 'python.exe' -Recurse -Depth 2 | Select-Object -First 1
+  if (-not $foundExe) { throw '解压后的 Python 包中未找到 python.exe' }
+
+  $destDir = Join-Path $PSScriptRoot '.tools\python'
+  if (Test-Path -LiteralPath $destDir) { Remove-Item -LiteralPath $destDir -Recurse -Force }
+  Move-Item -LiteralPath $foundExe.Directory.FullName -Destination $destDir
+  Remove-Item -LiteralPath $extractDir -Recurse -Force -ErrorAction SilentlyContinue
+
+  $ver = Get-PythonMinorVersion $portablePy
+  if (-not $ver) { throw '便携 Python 验证失败' }
+  Write-Host "[完成] 便携 Python $ver 已就绪 ($portablePy)"
+  return $portablePy
+}
+
+function Get-NodeMajorVersion([string]$NodeExe) {
+  if (-not $NodeExe -or -not (Test-Path -LiteralPath $NodeExe)) { return 0 }
+  $prevEap = $ErrorActionPreference
+  try {
+    $ErrorActionPreference = 'Continue'
+    $out = & $NodeExe -p "process.versions.node.split('.')[0]" 2>$null
+    if ($LASTEXITCODE -eq 0 -and $out) {
+      $major = 0
+      if ([int]::TryParse(($out | Select-Object -First 1).ToString().Trim(), [ref]$major)) {
+        return $major
+      }
+    }
+  } catch {
+    return 0
+  } finally {
+    $ErrorActionPreference = $prevEap
+  }
+  return 0
+}
+
+function Ensure-PortableNode {
+  $portableNode = Join-Path $PSScriptRoot '.tools\node\node.exe'
+  $portableCli = Join-Path $PSScriptRoot '.tools\node\node_modules\npm\bin\npm-cli.js'
+  $portableNpm = Join-Path $PSScriptRoot '.tools\node\npm.cmd'
+  if ((Get-NodeMajorVersion $portableNode) -ge 22 -and ((Test-Path -LiteralPath $portableCli) -or (Test-Path -LiteralPath $portableNpm))) {
+    Write-Host "[就绪] 使用项目便携 Node.js ($portableNode)"
+    return
+  }
+
+  $sysNode = Get-Command 'node.exe' -ErrorAction SilentlyContinue
+  if (-not $sysNode) { $sysNode = Get-Command 'node' -ErrorAction SilentlyContinue }
+  $sysCli = if ($sysNode) { Join-Path (Split-Path -Parent $sysNode.Source) 'node_modules\npm\bin\npm-cli.js' } else { $null }
+  $sysNpm = Get-Command 'npm.cmd' -ErrorAction SilentlyContinue
+  if (-not $sysNpm) { $sysNpm = Get-Command 'npm' -ErrorAction SilentlyContinue }
+  if ($sysNode -and (($sysCli -and (Test-Path -LiteralPath $sysCli)) -or $sysNpm)) {
+    $major = Get-NodeMajorVersion $sysNode.Source
+    if ($major -ge 22) {
+      Write-Host "[就绪] 检测到兼容系统 Node.js v$major ($($sysNode.Source))"
+      return
+    }
+  }
+
+  Write-Host '[准备] 未检测到 Node.js 22+，正在从国内镜像下载便携版 Node.js 22.20.0...'
+  $archive = Join-Path $dlRoot 'node-v22.20.0-win-x64.zip'
+  $urls = if ($UseOfficial) { @($NODE_URL_OFFICIAL, $NODE_URL_CN) } else { @($NODE_URL_CN, $NODE_URL_OFFICIAL) }
+  Download-Archive -Urls $urls -DestPath $archive -Label 'Node.js 22.20.0 LTS 便携版' | Out-Null
+
+  $extractDir = Join-Path $tmpRoot 'extract-node'
+  if (Test-Path -LiteralPath $extractDir) { Remove-Item -LiteralPath $extractDir -Recurse -Force }
+  New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
+
+  $tarCmd = Get-Command 'tar.exe' -ErrorAction SilentlyContinue
+  $extracted = $false
+  if ($tarCmd) {
+    & $tarCmd.Source -xf $archive -C $extractDir
+    if ($LASTEXITCODE -eq 0) { $extracted = $true }
+  }
+  if (-not $extracted) {
+    Expand-Archive -LiteralPath $archive -DestinationPath $extractDir -Force
+  }
+
+  $foundNode = Get-ChildItem -LiteralPath $extractDir -Filter 'node.exe' -Recurse -Depth 2 | Select-Object -First 1
+  if (-not $foundNode) { throw '解压后的 Node.js 包中未找到 node.exe' }
+
+  $destDir = Join-Path $PSScriptRoot '.tools\node'
+  if (Test-Path -LiteralPath $destDir) { Remove-Item -LiteralPath $destDir -Recurse -Force }
+  Move-Item -LiteralPath $foundNode.Directory.FullName -Destination $destDir
+  Remove-Item -LiteralPath $extractDir -Recurse -Force -ErrorAction SilentlyContinue
+
+  $major = Get-NodeMajorVersion $portableNode
+  if ($major -lt 22) { throw '便携 Node.js 验证失败' }
+  Write-Host "[完成] 便携 Node.js v$major 已就绪 ($portableNode)"
+}
+
+function Ensure-PortableFFmpeg([string]$PythonExe) {
+  $portableFfmpeg = Join-Path $PSScriptRoot '.tools\ffmpeg\bin\ffmpeg.exe'
+  $portableFfprobe = Join-Path $PSScriptRoot '.tools\ffmpeg\bin\ffprobe.exe'
+  if ((Test-Path -LiteralPath $portableFfmpeg) -and (Test-Path -LiteralPath $portableFfprobe)) {
+    Write-Host "[就绪] 使用项目便携 FFmpeg ($portableFfmpeg)"
+    return
+  }
+
+  $sysFfmpeg = Get-Command 'ffmpeg' -ErrorAction SilentlyContinue
+  $sysFfprobe = Get-Command 'ffprobe' -ErrorAction SilentlyContinue
+  if ($sysFfmpeg -and $sysFfprobe) {
+    Write-Host "[就绪] 检测到系统 FFmpeg ($($sysFfmpeg.Source))"
+    return
+  }
+
+  Write-Host '[准备] 未检测到 FFmpeg/ffprobe，正在从国内镜像下载便携版 FFmpeg 8.1.4...'
+  $extractDir = Join-Path $tmpRoot 'extract-ffmpeg'
+  if (Test-Path -LiteralPath $extractDir) { Remove-Item -LiteralPath $extractDir -Recurse -Force }
+  New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
+
+  $tarXzPath = Join-Path $dlRoot 'ffmpeg-8.1.4-win32-x64-gpl-shared.tar.xz'
+  $zipPath = Join-Path $dlRoot 'ffmpeg-win64-gpl.zip'
+  $archive = $null
+  $isTarXz = $true
+  try {
+    $archive = Download-Archive -Urls @($FFMPEG_URL_CN) -DestPath $tarXzPath -Label 'FFmpeg 8.1.4 便携版'
+    $isTarXz = $true
+  } catch {
+    Write-Warning "FFmpeg 主镜像下载失败，切换备用源：$FFMPEG_URL_FALLBACK"
+    $archive = Download-Archive -Urls @($FFMPEG_URL_FALLBACK) -DestPath $zipPath -Label 'FFmpeg 备用便携版'
+    $isTarXz = $false
+  }
+
+  Write-Host '[解压] 正在通过 Python 解压 FFmpeg（自动保留全部共享库 DLL）...'
+  $extractScript = @'
+import sys, tarfile, zipfile
+from pathlib import Path
+archive = Path(sys.argv[1])
+dest = Path(sys.argv[2])
+mode = sys.argv[3]
+dest.mkdir(parents=True, exist_ok=True)
+if mode == 'tarxz':
+    with tarfile.open(archive, 'r:xz') as tf:
+        if hasattr(tarfile, 'data_filter'):
+            tf.extractall(dest, filter='data')
+        else:
+            tf.extractall(dest)
+else:
+    with zipfile.ZipFile(archive, 'r') as zf:
+        zf.extractall(dest)
+'@
+  $modeArg = if ($isTarXz) { 'tarxz' } else { 'zip' }
+  & $PythonExe -c $extractScript $archive $extractDir $modeArg
+  Check-Exit '解压便携 FFmpeg 失败'
+
+  $foundFfmpeg = Get-ChildItem -LiteralPath $extractDir -Filter 'ffmpeg.exe' -Recurse -Depth 3 | Select-Object -First 1
+  if (-not $foundFfmpeg) { throw '解压后的 FFmpeg 包中未找到 ffmpeg.exe' }
+
+  $destDir = Join-Path $PSScriptRoot '.tools\ffmpeg'
+  if (Test-Path -LiteralPath $destDir) { Remove-Item -LiteralPath $destDir -Recurse -Force }
+  if ($foundFfmpeg.Directory.Name -ieq 'bin') {
+    Move-Item -LiteralPath $foundFfmpeg.Directory.Parent.FullName -Destination $destDir
+  } else {
+    New-Item -ItemType Directory -Force -Path (Join-Path $destDir 'bin') | Out-Null
+    Move-Item -Path (Join-Path $foundFfmpeg.Directory.FullName '*') -Destination (Join-Path $destDir 'bin')
+  }
+  Remove-Item -LiteralPath $extractDir -Recurse -Force -ErrorAction SilentlyContinue
+
+  $prevEap = $ErrorActionPreference
+  try {
+    $ErrorActionPreference = 'Continue'
+    & $portableFfmpeg -version >$null 2>&1
+    $ffCode = $LASTEXITCODE
+    & $portableFfprobe -version >$null 2>&1
+    $fpCode = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $prevEap
+  }
+  if ($ffCode -ne 0 -or $fpCode -ne 0) {
+    throw "便携 FFmpeg/ffprobe 校验失败 (ffmpeg=$ffCode, ffprobe=$fpCode)"
+  }
+  Write-Host "[完成] 便携 FFmpeg + ffprobe 已就绪 ($portableFfmpeg)"
+}
+
+function Select-TuneSeekCuda([int]$Major,[int]$Minor,[int]$Capability) {
+  $level = 10 * $Major + $Minor
+  if ($level -lt 126 -or ($Capability -gt 0 -and $Capability -lt 50)) { return 'cpu' }
+  if ($Capability -ge 100 -and $level -lt 128) { return 'cpu' }
+  if ($Capability -gt 0 -and $Capability -lt 75) { return 'cu126' }
+  if ($level -ge 130) { return 'cu130' }
+  if ($level -ge 128) { return 'cu128' }
+  return 'cu126'
+}
+
+function Detect-TorchVariant {
+  $override = $TorchVariant
+  if (-not $override -and $env:TUNESEEK_TORCH_VARIANT) {
+    $override = $env:TUNESEEK_TORCH_VARIANT
+  }
+  if ($override) {
+    $clean = $override.Trim().ToLowerInvariant()
+    if ($clean -notin @('cu130', 'cu128', 'cu126', 'cpu')) {
+      throw "不支持的 PyTorch 变体：$override（可选值：cu130, cu128, cu126, cpu）"
+    }
+    Write-Host "[配置] 使用指定的 PyTorch 版本变体：$clean"
+    return $clean
+  }
+
+  $smiCmd = Get-Command 'nvidia-smi' -ErrorAction SilentlyContinue
+  $smiPath = if ($smiCmd) { $smiCmd.Source } elseif (Test-Path -LiteralPath 'C:\Windows\System32\nvidia-smi.exe') { 'C:\Windows\System32\nvidia-smi.exe' } else { $null }
+  if (-not $smiPath) {
+    Write-Host '[检测] 未发现 NVIDIA 驱动，将使用 CPU 轻量分析。'
+    return 'cpu'
+  }
+
+  $prevEap = $ErrorActionPreference
+  $smiOutput = ''
+  $smiExit = 1
+  try {
+    $ErrorActionPreference = 'Continue'
+    $smiOutput = (& $smiPath 2>&1) -join "`n"
+    $smiExit = $LASTEXITCODE
+  } catch {
+    $smiExit = 1
+  } finally {
+    $ErrorActionPreference = $prevEap
+  }
+
+  if ($smiExit -eq 0 -and $smiOutput -match 'CUDA Version:\s*(\d+)\.(\d+)') {
+    $major = [int]$Matches[1]
+    $minor = [int]$Matches[2]
+    Write-Host "[检测] 检测到 NVIDIA 显卡，驱动支持 CUDA $major.$minor"
+    $sm = 0
+    try {
+      $cap = & $smiPath --query-gpu=compute_cap --format=csv,noheader 2>$null | Select-Object -First 1
+      if ($cap -match '^\s*(\d+)\.(\d+)') { $sm = 10 * [int]$Matches[1] + [int]$Matches[2] }
+    } catch { $sm = 0 }
+    $choice = Select-TuneSeekCuda $major $minor $sm
+    if ($choice -eq 'cpu') { Write-Warning '当前显卡与驱动组合不支持本包的 GPU 版本。建议更新 NVIDIA 驱动后重试。' }
+    Write-Host "[检测] GPU 架构 SM $sm，选择 PyTorch $choice"
+    return $choice
+  }
+
+  Write-Host '[检测] 未检测到可用 NVIDIA GPU，将自动安装 CPU 版 PyTorch。'
+  return 'cpu'
+}
+
+function Invoke-Npm {
+  param(
+    [Parameter(Mandatory = $true)][string[]]$NpmArgs,
+    [string]$ProjectRoot = $PSScriptRoot
+  )
+  # Invoke node.exe + npm-cli.js directly (with npm.cmd fallback) to bypass
+  # Windows npm.ps1 argument-slicing bugs (e.g. "& npm ci" -> Unknown command: "pm")
+  # and cmd.exe batch parsing under chcp 65001 + Chinese directory paths.
+  if (-not $ProjectRoot) { $ProjectRoot = (Get-Location).Path }
+  $hasNativePref = Test-Path 'Variable:PSNativeCommandUseErrorActionPreference'
+  if ($hasNativePref) {
+    $prevNativePref = $PSNativeCommandUseErrorActionPreference
+    $PSNativeCommandUseErrorActionPreference = $false
+  }
+  try {
+    $portableNode = Join-Path $ProjectRoot '.tools\node\node.exe'
+    $portableCli = Join-Path $ProjectRoot '.tools\node\node_modules\npm\bin\npm-cli.js'
+    if ((Test-Path -LiteralPath $portableNode) -and (Test-Path -LiteralPath $portableCli)) {
+      & $portableNode $portableCli @NpmArgs
+      return
+    }
+
+    $sysNode = Get-Command 'node.exe' -ErrorAction SilentlyContinue
+    if ($sysNode) {
+      $sysCli = Join-Path (Split-Path -Parent $sysNode.Source) 'node_modules\npm\bin\npm-cli.js'
+      if (Test-Path -LiteralPath $sysCli) {
+        & $sysNode.Source $sysCli @NpmArgs
+        return
+      }
+    }
+
+    $npmCmd = Get-Command 'npm.cmd' -ErrorAction SilentlyContinue
+    if ($npmCmd) {
+      & $npmCmd.Source @NpmArgs
+      return
+    }
+
+    throw '未找到可用的 npm.cmd 或 npm-cli.js，请重新运行 setup.bat 准备便携 Node.js。'
+  } finally {
+    if ($hasNativePref) {
+      $PSNativeCommandUseErrorActionPreference = $prevNativePref
+    }
+  }
+}
+
+function Invoke-PipWithFallback {
+  param(
+    [Parameter(Mandatory = $true)][string]$PythonExe,
+    [Parameter(Mandatory = $true)][string[]]$PipArgs,
+    [Parameter(Mandatory = $true)][string]$Label
+  )
+  Write-Host "[pip] $Label (主镜像: $pypiPrimary)"
+  & $PythonExe -m pip @PipArgs -i $pypiPrimary
+  if ($LASTEXITCODE -eq 0) { return }
+  Write-Warning "$Label 主镜像失败，正在切换备用镜像：$pypiFallback"
+  & $PythonExe -m pip @PipArgs -i $pypiFallback
+  Check-Exit "$Label 失败"
+}
+
+function Test-TuneSeekTorch([string]$PythonExe, [string]$Variant) {
+  # A successful import alone also matches a CPU-only installation.
+  $check = @'
+import sys
+try:
+    import torch, torchvision, torchaudio
+    if sys.argv[1] != 'cpu':
+        if not torch.cuda.is_available():
+            raise RuntimeError('CUDA unavailable')
+        torch.ones(1, device='cuda').add_(1).item()
+        print('GPU:', torch.cuda.get_device_name(0), '| PyTorch', torch.__version__)
+    else:
+        print('PyTorch', torch.__version__)
+except Exception as exc:
+    print('PyTorch:', str(exc)[:250])
+    sys.exit(1)
+'@
+  & $PythonExe -c $check $Variant | Out-Host
+  return ($LASTEXITCODE -eq 0)
+}
+
+function Install-PyTorch([string]$PythonExe, [string]$Variant) {
+  # Pin the build tag too. A fallback index may otherwise supply a CPU wheel.
+  $pkgs = @("torch==2.11.0+$Variant", "torchvision==0.26.0+$Variant", "torchaudio==2.11.0+$Variant")
+  $attempts = if ($UseOfficial) {
+    @(
+      @{ Name = "PyTorch 官方源 ($Variant)"; Args = @('install') + $pkgs + @('--index-url', "$TORCH_OFFICIAL_BASE/$Variant") },
+      @{ Name = "上海交大镜像 ($Variant)"; Args = @('install') + $pkgs + @('--index-url', "$TORCH_SJTU_BASE/$Variant", '--extra-index-url', $pypiPrimary) },
+      @{ Name = "阿里云镜像 ($Variant)"; Args = @('install') + $pkgs + @('-f', "$TORCH_ALIYUN_BASE/$Variant/", '-i', $pypiPrimary) }
+    )
+  } else {
+    @(
+      @{ Name = "上海交大镜像 ($Variant)"; Args = @('install') + $pkgs + @('--index-url', "$TORCH_SJTU_BASE/$Variant", '--extra-index-url', $pypiPrimary) },
+      @{ Name = "阿里云镜像 ($Variant)"; Args = @('install') + $pkgs + @('-f', "$TORCH_ALIYUN_BASE/$Variant/", '-i', $pypiPrimary) },
+      @{ Name = "PyTorch 官方源 ($Variant)"; Args = @('install') + $pkgs + @('--index-url', "$TORCH_OFFICIAL_BASE/$Variant") }
+    )
+  }
+
+  foreach ($attempt in $attempts) {
+    Write-Host "[PyTorch] 正在尝试通过 $($attempt.Name) 安装..."
+    & $PythonExe -m pip @($attempt.Args)
+    if ($LASTEXITCODE -eq 0) {
+      if (-not (Test-TuneSeekTorch $PythonExe $Variant)) {
+        throw "PyTorch ($Variant) 无法运行。请检查 NVIDIA 驱动后重试。"
+      }
+      Write-Host "[完成] PyTorch ($Variant) 已安装并通过运行检测。"
+      return
+    }
+    Write-Warning "$($attempt.Name) 安装失败 (退出码: $LASTEXITCODE)，尝试下一个镜像源..."
+  }
+  throw "PyTorch ($Variant) 所有镜像源均安装失败，请检查网络连接后重试 setup.bat。"
+}
+
+# ============================================================================
+# Step 1: 准备便携运行时工具 (Python 3.11 / Node.js 22 / FFmpeg 8.1)
+# ============================================================================
+Write-Step '步骤 1/7：检查并准备 Python 3.11、Node.js 22 与 FFmpeg 运行环境'
+Prepend-ToolsPath
+$basePython = Ensure-PortablePython
+Ensure-PortableNode
+Ensure-PortableFFmpeg -PythonExe $basePython
+Prepend-ToolsPath
+
+# ============================================================================
+# Step 2: 创建项目隔离虚拟环境 .venv 并升级 pip
+# ============================================================================
+Write-Step '步骤 2/7：初始化项目独立 Python 虚拟环境 (.venv)'
+$projectPython = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
+if (-not (Test-Path -LiteralPath $projectPython)) {
+  Write-Host "[创建] 正在使用 $basePython 创建 .venv..."
+  & $basePython -m venv .venv
+  Check-Exit '创建 .venv 失败'
+} else {
+  Write-Host "[就绪] 已存在项目虚拟环境：$projectPython"
+}
+Invoke-PipWithFallback -PythonExe $projectPython -PipArgs @('install', '--upgrade', 'pip') -Label '升级 pip'
+
+# ============================================================================
+# Step 3: 自动检测显卡并安装 PyTorch
+# ============================================================================
+Write-Step '步骤 3/7：检测显卡/CUDA 并安装 PyTorch'
+$variant = Detect-TorchVariant
+if (-not (Test-TuneSeekTorch $projectPython $variant)) {
+  try {
+    Install-PyTorch -PythonExe $projectPython -Variant $variant
+  } catch {
+    if ($variant -eq 'cpu' -or $TorchVariant -or $env:TUNESEEK_TORCH_VARIANT) { throw }
+    Write-Warning $_.Exception.Message
+    if ((Read-Host 'GPU 环境未就绪。输入 CPU 可改用轻量分析，直接回车退出后重试 GPU') -ne 'CPU') { throw }
+    $variant = 'cpu'
+    Install-PyTorch -PythonExe $projectPython -Variant $variant
+  }
+}
+
+# ============================================================================
+# Step 4: 安装 Python 依赖与节拍模型运行时包
+# ============================================================================
+Write-Step '步骤 4/7：安装 Python 依赖及 Beat This! 运行库'
+Invoke-PipWithFallback -PythonExe $projectPython -PipArgs @('install', '-r', 'requirements.txt') -Label '安装 requirements.txt'
+Invoke-PipWithFallback -PythonExe $projectPython -PipArgs @('install', '--no-deps', 'beat-this==1.1.0', 'rotary-embedding-torch==0.9.2') -Label '安装 beat-this 与 rotary-embedding-torch'
+
+& $projectPython -c "import torch, torchaudio, muq, beat_this; print('[校验] Python 核心依赖正常：torch', torch.__version__, '| CUDA:', torch.cuda.is_available())"
+Check-Exit 'Python 核心依赖导入校验失败'
+if ($variant -ne 'cpu' -and -not (Test-TuneSeekTorch $projectPython $variant)) {
+  throw 'GPU 检测未通过，请检查 NVIDIA 驱动并重新运行安装程序。'
+}
+
+# ============================================================================
+# Step 5: 安装 Node.js 依赖 (npm ci)
+# ============================================================================
+Write-Step '步骤 5/7：安装 Node.js 依赖'
+Write-Host "[npm] npm ci --registry=$npmRegistry"
+Invoke-Npm -NpmArgs @('ci', "--registry=$npmRegistry")
+if ($LASTEXITCODE -ne 0) {
+  Write-Warning "主 npm 镜像失败，尝试切换备用源：$npmFallback"
+  Invoke-Npm -NpmArgs @('ci', "--registry=$npmFallback")
+  Check-Exit 'npm ci 安装失败'
+}
+
+# ============================================================================
+# Step 6: 下载并校验 AI 模型（约 5.14 GiB，支持断点续传）
+# ============================================================================
+Write-Step '步骤 6/7：下载并离线校验 AI 模型（约 5.14 GiB，支持断点续传）'
+if ($SkipModels) {
+  Write-Host '[跳过] 已指定 -SkipModels，跳过模型下载与校验。'
+} else {
+  if (-not $env:HF_ENDPOINT) {
+    $env:HF_ENDPOINT = if ($UseOfficial) { 'https://huggingface.co' } else { 'https://hf-mirror.com' }
+  }
+  Write-Host "[模型] HF 源：$env:HF_ENDPOINT（直连，如已配置 MODEL_PROXY 将自动遵循）"
+  & $projectPython scripts/download_models.py
+  Check-Exit 'AI 模型下载失败（可重新双击 setup.bat 断点续传）'
+  & $projectPython scripts/verify_models.py --no-write-report
+  Check-Exit 'AI 模型完整性校验失败'
+}
+
+# ============================================================================
+# Step 7: 按需构建前端静态资源
+# ============================================================================
+Write-Step '步骤 7/7：检查前端页面资源'
+$distIndex = Join-Path $PSScriptRoot 'frontend\dist\index.html'
+if ($RebuildFrontend -or -not (Test-Path -LiteralPath $distIndex)) {
+  Write-Host '[构建] 正在编译前端界面 (npm run build)...'
+  Invoke-Npm -NpmArgs @('run', 'build')
+  Check-Exit '前端构建失败'
+} else {
+  Write-Host '[就绪] 已存在预构建前端 (frontend/dist/index.html)，跳过重复编译。'
+}
+
+Write-Host ''
+Write-Host '============================================================' -ForegroundColor Green
+Write-Host '安装完成！以后可双击安装目录中的 start.bat 启动。' -ForegroundColor Green
+Write-Host '============================================================' -ForegroundColor Green

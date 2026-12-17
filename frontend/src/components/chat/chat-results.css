@@ -1,0 +1,79 @@
+.chat-result-setup > summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 12px;
+  width: fit-content;
+  padding-block: 4px;
+}
+.chat-result-setup > summary:hover { color: var(--text-primary); }
+.chat-result-setup .inline-action-card { margin-top: 6px; }
+.chat-results {
+  flex: 1 0 100%;
+  min-width: 0;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 5px;
+  container-type: inline-size;
+}
+.chat-results-tools,
+.chat-results-tools label,
+.chat-result-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chat-results-tools { flex-wrap: wrap; padding: 5px 0; }
+.chat-results-tools label {
+  flex: 1 1 130px;
+  min-width: 0;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+.chat-results-tools input {
+  background: transparent;
+  color: var(--text-primary);
+  border: none;
+  padding: 0;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.chat-results-tools .track-pager { margin: 0; }
+.chat-result-track {
+  width: 100%;
+  padding: 6px;
+  border-radius: 7px;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.chat-result-track:hover, .chat-result-track[data-playing="true"] { background: var(--accent-positive-soft); }
+.chat-result-track:focus-visible { outline: 2px solid var(--accent-positive); }
+.chat-result-track > svg, .chat-result-track small, .chat-result-track[data-playing="true"] strong { color: var(--accent-positive); }
+.chat-result-cover {
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  overflow: hidden;
+  border-radius: 5px;
+  color: var(--text-muted);
+  background: var(--border-subtle);
+}
+.chat-result-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.chat-result-title { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.chat-result-title > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-result-title strong { font-weight: 550; }
+.chat-result-title span, .chat-result-time { font-size: 12px; color: var(--text-muted); }
+.chat-result-time { font-variant-numeric: tabular-nums; }
+.chat-result-title [role="alert"] { color: var(--text-primary); white-space: normal; }
+@container (max-width: 290px) {
+  .chat-result-time { display: none; }
+  .chat-result-track { gap: 6px; padding-inline: 0; }
+}

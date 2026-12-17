@@ -1,0 +1,221 @@
+.hero-landing {
+  --mx: 50%;
+  --my: 44%;
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  background: var(--hero-backdrop);
+}
+.hero-note-field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  contain: strict;
+  will-change: transform;
+}
+.hero-corners {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  min-height: 60px;
+  padding: 0 clamp(16px, 2.6vw, 42px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+.hero-corners > * { pointer-events: auto; }
+.hero-controls, .hero-controls > button, .hero-history > button { display: flex; align-items: center; }
+.hero-controls { gap: 5px; }
+:root:not([data-band="default"]) .hero-controls {
+  padding: 3px 6px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--bg-canvas) 74%, transparent);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(10px);
+}
+.hero-controls > button, .hero-history > button {
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  border-radius: 8px;
+  padding-inline: 9px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.hero-controls > button:hover, .hero-history > button:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.hero-controls > button:active, .hero-history > button:active { scale: .98; }
+.hero-controls .v3-icon-button { margin-left: 4px; }
+.hero-history { position: relative; }
+.hero-history-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(270px, 80vw);
+  max-height: min(400px, 65dvh);
+  overflow: auto;
+  padding: 14px 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(16px);
+}
+.hero-stack { position: relative; z-index: 1; width: min(720px, calc(100% - 32px)); margin: auto 0; padding-block: 76px 36px; text-align: center; }
+.hero-landing h1 {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.2vw, 42px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.05em;
+  margin: 0 0 32px;
+  color: var(--text-primary);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.hero-title--art {
+  display: grid;
+  place-items: center;
+}
+.hero-title-art {
+  display: block;
+  max-height: clamp(56px, 11vw, 108px);
+  max-width: min(560px, 88vw);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.hero-landing .composer {
+  min-height: 126px;
+  padding: 17px 16px 13px 20px;
+  border: 1px solid var(--hero-composer-border);
+  border-radius: 22px;
+  background: var(--hero-composer-bg);
+  box-shadow: var(--hero-composer-shadow);
+  backdrop-filter: blur(18px);
+  text-align: left;
+}
+.hero-landing .composer:focus-within { border-color: color-mix(in srgb, var(--accent-positive) 55%, var(--bg-canvas)); }
+.hero-landing .composer textarea {
+  min-height: 54px;
+  padding: 1px 3px;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.hero-landing .composer textarea:focus { outline: none; }
+.hero-landing .composer-tools { margin-top: 6px; flex-wrap: nowrap; }
+.hero-landing .composer-attachments { gap: 8px; }
+.hero-landing .scope-trigger.button, .attachment-menu > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  height: 34px;
+  width: auto;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-weight: 450;
+  color: var(--text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.hero-landing .scope-trigger.button { background: var(--bg-subtle); }
+.attachment-menu { position: relative; }
+.attachment-options {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 4px);
+  left: 0;
+  padding: 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+}
+.hero-landing .attachment-options .button {
+  width: 100%;
+  height: 38px;
+  justify-content: flex-start;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.hero-landing .composer-actions .primary {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 50%;
+}
+.hero-landing .composer-actions .primary:disabled { background: var(--text-primary); color: var(--bg-canvas); opacity: .73; }
+.hero-entries {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 16px;
+}
+.hero-entry-sep {
+  color: var(--text-muted);
+  opacity: 0.45;
+  font-size: 13px;
+  user-select: none;
+}
+.hero-entries button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 11px;
+  min-height: 34px;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  background: transparent;
+  font-weight: 500;
+  font-size: 13px;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.hero-entries button:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+.hero-entries button:active { scale: .98; }
+@media (max-width: 560px) {
+  .hero-entries { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); }
+  .hero-entries .hero-entry-sep { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-controls > button, .hero-history > button, .hero-entries button { transition: none; }
+}
+@media (max-width: 560px) {
+  .hero-controls { gap: 2px; }
+  .hero-controls > button, .hero-history > button { padding-inline: 6px; }
+  .hero-daily-trigger { padding: 4px 8px; font-size: 12px; gap: 4px; }
+  .hero-landing h1 { margin-bottom: 24px; }
+  .hero-history-popover { right: -72px; }
+  .hero-entries { gap: 6px; }
+  .hero-entries button { padding: 0 10px; gap: 5px; }
+}

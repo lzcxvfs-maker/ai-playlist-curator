@@ -1,0 +1,320 @@
+:root {
+  color-scheme: light dark;
+
+  --bg-canvas: light-dark(#FFFFFF, #16181d);
+  --bg-surface: light-dark(#F6F7F9, #1c1e24);
+  --bg-elevated: light-dark(#FFFFFF, #24262d);
+  --bg-subtle: light-dark(#eff1f5, #262931);
+  --bg-hover: light-dark(rgba(17, 18, 22, 0.05), rgba(255, 255, 255, 0.06));
+  --bg-active: light-dark(rgba(17, 18, 22, 0.09), rgba(255, 255, 255, 0.11));
+  --text-primary: light-dark(#1d212b, #f1f2f6);
+  --text-secondary: light-dark(#505969, #b2b6c1);
+  --text-muted: light-dark(#636b79, #9a9fab);
+  --border-subtle: light-dark(rgba(17, 18, 22, 0.08), rgba(255, 255, 255, 0.09));
+  --border-strong: light-dark(rgba(17, 18, 22, 0.16), rgba(255, 255, 255, 0.18));
+  --accent-positive: light-dark(#3859ae, #aac2ff);
+  --accent-positive-soft: light-dark(#e8edf9, #2b364d);
+  --accent-positive-text: light-dark(#ffffff, #142236);
+  --btn-primary-bg: light-dark(#2e50a6, #3d64cf);
+  --btn-primary-bg-hover: light-dark(#24428e, #4b73e0);
+  --btn-primary-text: light-dark(#ffffff, #ffffff);
+  --brand-ink: light-dark(#334c8a, #b5caff);
+  --brand-grad-a: light-dark(#3b63f6, #7496ff);
+  --brand-grad-b: light-dark(#5b5cf0, #9084ff);
+  --brand-grad-c: light-dark(#8b5cf6, #b694ff);
+  --sidebar-canvas: light-dark(#f5f6f9, #1b1d23);
+  --sidebar-width: 248px;
+  --accent-negative: light-dark(#475569, #8EA4C4);
+  --accent-negative-soft: light-dark(rgba(71, 85, 105, 0.10), rgba(142, 164, 196, 0.15));
+  --color-cloud-write: light-dark(#C82829, #E5484D);
+  --cloud-write-surface: light-dark(#C82829, #BC3037);
+  --color-cloud-write-text: light-dark(#FFFFFF, #FFFFFF);
+  --beacon-red: light-dark(#C82829, #E5484D);
+  --beacon-red-soft: light-dark(rgba(200, 40, 41, 0.12), rgba(229, 72, 77, 0.20));
+  --qr-plate: #FFFFFF;
+
+  --shadow-ink: light-dark(rgba(17, 18, 22, 0.08), rgba(0, 0, 0, 0.28));
+  --shadow-soft-ink: light-dark(rgba(17, 18, 22, 0.04), rgba(0, 0, 0, 0.16));
+  --shadow-sm: 0 2px 8px var(--shadow-soft-ink), 0 1px 2px var(--shadow-ink);
+  --shadow-md: 0 16px 48px var(--shadow-ink), 0 4px 12px var(--shadow-soft-ink);
+  --shadow-composer: 0 18px 64px var(--shadow-ink), 0 3px 14px var(--shadow-soft-ink);
+  --ambient-tint: var(--accent-positive-soft);
+  --backdrop: light-dark(rgba(17, 18, 22, 0.24), rgba(0, 0, 0, 0.56));
+
+  /* Hero air-light field tokens (default: 清透空气柔光) */
+  --hero-ground: light-dark(#fafbfd, #171a22);
+  --hero-glow: light-dark(rgb(255 255 255 / 0.94), rgb(77 86 110 / 0.16));
+  --mist-blue: light-dark(rgb(186 214 252 / 0.62), rgb(65 88 142 / 0.38));
+  --mist-lilac: light-dark(rgb(218 206 250 / 0.54), rgb(84 74 128 / 0.28));
+  --mist-horizon: light-dark(rgb(206 228 252 / 0.58), rgb(92 84 112 / 0.20));
+  --cursor-aura: light-dark(rgb(106 142 248 / 0.14), rgb(118 148 255 / 0.14));
+  --hero-composer-bg: light-dark(rgb(255 255 255 / 0.92), rgb(37 40 49 / 0.92));
+  --hero-composer-border: light-dark(rgb(112 132 168 / 0.24), rgb(207 220 252 / 0.16));
+  --hero-composer-shadow: 0 12px 42px light-dark(rgb(77 104 151 / 0.09), rgb(0 0 0 / 0.20)), 0 2px 6px var(--shadow-soft-ink);
+  --hero-entry-bg: light-dark(rgb(255 255 255 / 0.72), rgb(38 42 52 / 0.72));
+  --hero-backdrop:
+    radial-gradient(560px circle at var(--mx, 50%) var(--my, 44%), var(--cursor-aura), transparent 68%),
+    radial-gradient(ellipse at 50% 32%, var(--hero-glow), transparent 49%),
+    radial-gradient(ellipse 52% 38% at 0% 57%, var(--mist-blue), transparent),
+    radial-gradient(ellipse 59% 42% at 95% 78%, var(--mist-lilac), transparent),
+    radial-gradient(ellipse 64% 29% at 27% 100%, var(--mist-horizon), transparent),
+    var(--hero-ground);
+
+  /* Atmosphere optical layer tokens (default: no image, pure air-light) */
+  --atmo-blur: 0px;
+  --atmo-saturate: 1;
+  --atmo-brightness: 1;
+  --atmo-scale: 1.04;
+  --atmo-opacity: 0;
+  --atmo-hero-opacity: 0;
+  --atmo-workspace-opacity: 0;
+  --atmo-grain-opacity: 0;
+  --atmo-overlay: radial-gradient(ellipse at 50% 36%, transparent 30%, light-dark(rgb(255 255 255 / 0.12), rgb(10 12 18 / 0.24)) 100%);
+  --atmo-tint-layer: radial-gradient(ellipse 70% 55% at 50% 20%, var(--ambient-tint), transparent 72%);
+  --atmo-shell-bg: var(--bg-canvas);
+  --atmo-pane-bg: transparent;
+  --atmo-sidebar-bg: var(--sidebar-canvas);
+  --atmo-player-bg: var(--bg-elevated);
+
+  /* Canvas2D HeroNoteField linkage tokens (explicit light/dark RGB triplets for reliable Canvas2D parsing) */
+  --note-ink-base-light: 72 95 168;
+  --note-ink-base-dark: 156 172 224;
+  --note-ink-accent-light: 64 92 232;
+  --note-ink-accent-dark: 168 202 255;
+  --note-glow-a-light: 88 124 245;
+  --note-glow-a-dark: 124 152 255;
+  --note-glow-b-light: 146 118 245;
+  --note-glow-b-dark: 154 126 255;
+  --note-speed: 1;
+  --note-alpha-scale: 1;
+
+  /* Precision fader track + ticks (used by ConditionBar sliders without gradient in component CSS) */
+  --fader-ticks:
+    linear-gradient(var(--text-muted), var(--text-muted)) center / 1.5px 10px no-repeat,
+    linear-gradient(var(--border-strong), var(--border-strong)) 25% 50% / 1px 6px no-repeat,
+    linear-gradient(var(--border-strong), var(--border-strong)) 75% 50% / 1px 6px no-repeat,
+    linear-gradient(to right, var(--border-strong) 0 var(--fill-start, 50%), var(--axis-fill, var(--border-strong)) var(--fill-start, 50%) var(--fill-end, 50%), var(--border-strong) var(--fill-end, 50%) 100%) center / 100% 3px no-repeat;
+
+  /* Tracklist stem micro-bar palette (4 real HDemucs shares; zero Cloud-Village Red) */
+  --stem-vocals: light-dark(#3b63c4, #8cb4ff);
+  --stem-drums: light-dark(#b47a28, #e0aa58);
+  --stem-bass: light-dark(#5e6ad2, #a59eff);
+  --stem-other: light-dark(#7c8799, #8d97a8);
+
+  /* Waveform scrub bar tokens (crisp contrast across all 5 themes in light & dark) */
+  --wave-bar: color-mix(in srgb, var(--text-secondary) 46%, transparent);
+  --wave-bar-hover: color-mix(in srgb, var(--text-secondary) 68%, transparent);
+  --wave-bar-elapsed: var(--accent-positive);
+  --wave-playhead: var(--accent-positive);
+
+  /* Theme switcher preview swatches (pre-Claude rich atmospheric gradients) */
+  --swatch-default: linear-gradient(135deg, #dce6f9 0%, #7d96e8 52%, #242938 100%);
+  --swatch-rain_study: linear-gradient(135deg, #1d2620 0%, #3d483a 55%, #cfa063 100%);
+  --swatch-night_drive: linear-gradient(135deg, #2b86c5 0%, #4ec2e6 58%, #f2b45a 100%);
+
+  /* Fine film grain SVG pattern for atmospheric materials */
+  --atmo-grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+
+  --font-sans: 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Songti SC', 'Noto Serif SC', 'STSong', Georgia, var(--font-sans);
+  --text-brand: 20px;
+  --text-display: clamp(28px, 3vw, 40px);
+  --text-heading: 18px;
+  --text-body: 15px;
+  --text-sm: 13px;
+  --nav-height: 76px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-base: 200ms;
+  --dur-flip: 220ms;
+}
+
+/* Custom uploaded / default-base atmosphere image — eye-comfort frosted glass + adaptive veil */
+:root[data-custom-atmosphere="true"] {
+  --hero-ground: transparent;
+  --atmo-blur: 24px;
+  --atmo-saturate: 1.10;
+  --atmo-brightness: 0.66;
+  --atmo-scale: 1.09;
+  --atmo-hero-opacity: 0.80;
+  --atmo-workspace-opacity: 0.42;
+  --atmo-grain-opacity: 0.030;
+  --atmo-overlay:
+    radial-gradient(ellipse 72% 62% at 50% 44%, light-dark(rgb(250 251 254 / 0.54), rgb(14 16 22 / 0.34)) 0%, light-dark(rgb(240 243 249 / 0.82), rgb(10 12 18 / 0.80)) 100%);
+  --atmo-tint-layer:
+    radial-gradient(ellipse 68% 58% at 50% 28%, rgba(var(--custom-atmo-rgb, 118, 148, 255), 0.16), transparent 72%);
+  --atmo-pane-bg: light-dark(rgb(251 252 255 / 0.74), rgb(18 20 26 / 0.70));
+  --atmo-sidebar-bg: light-dark(rgb(246 248 252 / 0.82), rgb(20 22 29 / 0.80));
+  --atmo-player-bg: light-dark(rgb(252 253 255 / 0.90), rgb(24 27 35 / 0.90));
+  --hero-composer-bg: light-dark(rgb(255 255 255 / 0.82), rgb(26 29 38 / 0.78));
+  --hero-entry-bg: light-dark(rgb(255 255 255 / 0.70), rgb(28 31 40 / 0.68));
+  --note-alpha-scale: 0.42;
+}
+
+/* 1. 晚风自习室 (rain_study) — 专属光学材质：暖调磨砂哑光玻璃（柔和雾面磨砂 + 中心护眼暗角与边缘晚风暖光） */
+:root[data-band="rain_study"] {
+  --bg-canvas: light-dark(#f7f5f0, #141714);
+  --bg-surface: light-dark(#efece4, #1b201b);
+  --bg-elevated: light-dark(rgb(253 252 248 / 0.88), rgb(28 33 28 / 0.86));
+  --bg-subtle: light-dark(rgb(237 233 223 / 0.78), rgb(38 44 38 / 0.78));
+  --text-primary: light-dark(#22231c, #edeae1);
+  --text-secondary: light-dark(#565548, #b6b2a4);
+  --text-muted: light-dark(#6f6d60, #938f82);
+  --border-subtle: light-dark(rgba(36, 36, 28, 0.09), rgba(235, 224, 198, 0.09));
+  --border-strong: light-dark(rgba(36, 36, 28, 0.16), rgba(235, 224, 198, 0.18));
+  --accent-positive: light-dark(#87602e, #d8a96a);
+  --accent-positive-soft: light-dark(rgba(135, 96, 46, 0.11), rgba(216, 169, 106, 0.15));
+  --accent-positive-text: light-dark(#ffffff, #1b1710);
+  --btn-primary-bg: light-dark(#87602e, #d8a96a);
+  --btn-primary-bg-hover: light-dark(#725024, #e2b980);
+  --btn-primary-text: light-dark(#ffffff, #1b1710);
+  --brand-ink: light-dark(#745226, #e0b980);
+  --brand-grad-a: light-dark(#9a6f36, #ddb173);
+  --brand-grad-b: light-dark(#6b7c5a, #9cb28a);
+  --brand-grad-c: light-dark(#526856, #7ea088);
+  --sidebar-canvas: light-dark(rgb(246 243 236 / 0.80), rgb(20 24 20 / 0.80));
+  --ambient-tint: light-dark(rgba(154, 111, 54, 0.07), rgba(216, 169, 106, 0.11));
+
+  --hero-ground: transparent;
+  --hero-composer-bg: light-dark(rgb(254 253 250 / 0.80), rgb(25 29 25 / 0.76));
+  --hero-composer-border: light-dark(rgb(138 124 98 / 0.24), rgb(216 192 150 / 0.18));
+  --hero-entry-bg: light-dark(rgb(253 251 247 / 0.68), rgb(26 30 26 / 0.66));
+  --hero-backdrop:
+    radial-gradient(500px circle at var(--mx, 50%) var(--my, 44%), light-dark(rgb(196 150 82 / 0.11), rgb(220 172 104 / 0.12)), transparent 68%),
+    radial-gradient(ellipse 46% 38% at 88% 18%, light-dark(rgb(228 176 96 / 0.14), rgb(224 166 88 / 0.13)), transparent 72%);
+
+  --atmo-blur: 20px;
+  --atmo-saturate: 0.96;
+  --atmo-brightness: 0.68;
+  --atmo-scale: 1.09;
+  --atmo-hero-opacity: 0.78;
+  --atmo-workspace-opacity: 0.40;
+  --atmo-grain-opacity: 0.032;
+  --atmo-overlay:
+    radial-gradient(ellipse 64% 48% at 50% 44%, light-dark(rgb(252 248 238 / 0.30), rgb(16 20 16 / 0.34)) 0%, light-dark(rgb(236 226 208 / 0.16), rgb(12 15 12 / 0.80)) 100%);
+  --atmo-tint-layer:
+    radial-gradient(ellipse 52% 48% at 92% 16%, light-dark(rgb(226 178 104 / 0.14), rgb(224 168 92 / 0.16)), transparent 70%),
+    radial-gradient(ellipse 48% 42% at 10% 90%, light-dark(rgb(112 136 106 / 0.08), rgb(82 108 86 / 0.12)), transparent 72%);
+  --atmo-pane-bg: light-dark(rgb(249 247 242 / 0.76), rgb(20 24 20 / 0.70));
+  --atmo-sidebar-bg: light-dark(rgb(245 242 235 / 0.82), rgb(19 23 19 / 0.80));
+  --atmo-player-bg: light-dark(rgb(252 250 246 / 0.90), rgb(24 28 24 / 0.90));
+
+  --note-ink-base-light: 102 90 68;
+  --note-ink-base-dark: 196 178 146;
+  --note-ink-accent-light: 154 108 48;
+  --note-ink-accent-dark: 232 188 122;
+  --note-glow-a-light: 168 124 64;
+  --note-glow-a-dark: 218 172 106;
+  --note-glow-b-light: 104 128 96;
+  --note-glow-b-dark: 138 166 128;
+  --note-speed: 0.54;
+  --note-alpha-scale: 0.40;
+}
+
+/* 2. 公路兜风 (night_drive) — 专属光学材质：晴空通透琉璃（浅色晴空海天柔光 / 深色夜路霓虹尾灯流光） */
+:root[data-band="night_drive"] {
+  --bg-canvas: light-dark(#f1f7fb, #0b1119);
+  --bg-surface: light-dark(#e6f0f7, #121b26);
+  --bg-elevated: light-dark(rgb(252 254 255 / 0.88), rgb(19 28 40 / 0.84));
+  --bg-subtle: light-dark(rgb(227 239 248 / 0.78), rgb(27 39 54 / 0.76));
+  --text-primary: light-dark(#10202e, #eef4fa);
+  --text-secondary: light-dark(#3a5266, #a7bfd4);
+  --text-muted: light-dark(#546c82, #829cb4);
+  --border-subtle: light-dark(rgba(16, 32, 46, 0.09), rgba(164, 224, 242, 0.12));
+  --border-strong: light-dark(rgba(16, 32, 46, 0.17), rgba(164, 224, 242, 0.22));
+  --accent-positive: light-dark(#0f6d94, #64cfe6);
+  --accent-positive-soft: light-dark(rgba(15, 109, 148, 0.11), rgba(100, 207, 230, 0.16));
+  --accent-positive-text: light-dark(#ffffff, #081720);
+  --btn-primary-bg: light-dark(#0f6d94, #64cfe6);
+  --btn-primary-bg-hover: light-dark(#0b5878, #7fd9ec);
+  --btn-primary-text: light-dark(#ffffff, #081720);
+  --brand-ink: light-dark(#0f6d94, #7de0f7);
+  --brand-grad-a: light-dark(#1a84ad, #5cd2eb);
+  --brand-grad-b: light-dark(#2b86c5, #6fb6f5);
+  --brand-grad-c: light-dark(#d98a2b, #f5a65b);
+  --sidebar-canvas: light-dark(rgb(241 247 252 / 0.80), rgb(12 18 27 / 0.78));
+  --ambient-tint: light-dark(rgba(28, 138, 184, 0.09), rgba(100, 207, 230, 0.13));
+
+  --hero-ground: transparent;
+  --hero-composer-bg: light-dark(rgb(254 255 255 / 0.80), rgb(15 22 32 / 0.76));
+  --hero-composer-border: light-dark(rgb(56 124 158 / 0.24), rgb(116 204 228 / 0.24));
+  --hero-entry-bg: light-dark(rgb(252 254 255 / 0.68), rgb(17 25 36 / 0.68));
+  --hero-backdrop:
+    radial-gradient(540px circle at var(--mx, 50%) var(--my, 44%), light-dark(rgb(54 176 222 / 0.14), rgb(84 202 232 / 0.15)), transparent 68%),
+    radial-gradient(ellipse 48% 34% at 84% 84%, light-dark(rgb(245 186 92 / 0.15), rgb(242 120 68 / 0.14)), transparent 74%);
+
+  --atmo-blur: 16px;
+  --atmo-saturate: 1.18;
+  --atmo-brightness: 0.72;
+  --atmo-scale: 1.07;
+  --atmo-hero-opacity: 0.82;
+  --atmo-workspace-opacity: 0.42;
+  --atmo-grain-opacity: 0.020;
+  --atmo-overlay:
+    radial-gradient(ellipse 58% 42% at 50% 44%, light-dark(rgb(255 255 255 / 0.24), rgb(8 12 19 / 0.28)) 0%, light-dark(rgb(230 242 250 / 0.04), rgb(6 9 15 / 0.74)) 72%, light-dark(rgb(200 225 242 / 0.08), rgb(6 9 15 / 0.82)) 100%);
+  --atmo-tint-layer:
+    radial-gradient(ellipse 50% 42% at 18% 22%, light-dark(rgb(48 168 214 / 0.10), rgb(68 198 232 / 0.12)), transparent 70%),
+    radial-gradient(ellipse 46% 36% at 86% 82%, light-dark(rgb(245 186 92 / 0.13), rgb(240 112 68 / 0.14)), transparent 72%);
+  --atmo-pane-bg: light-dark(rgb(246 250 254 / 0.76), rgb(11 16 24 / 0.70));
+  --atmo-sidebar-bg: light-dark(rgb(241 247 252 / 0.82), rgb(12 17 26 / 0.80));
+  --atmo-player-bg: light-dark(rgb(250 253 255 / 0.90), rgb(15 21 31 / 0.90));
+
+  --note-ink-base-light: 26 106 138;
+  --note-ink-base-dark: 120 210 236;
+  --note-ink-accent-light: 212 132 38;
+  --note-ink-accent-dark: 245 174 96;
+  --note-glow-a-light: 46 156 198;
+  --note-glow-a-dark: 92 208 238;
+  --note-glow-b-light: 235 162 66;
+  --note-glow-b-dark: 242 128 78;
+  --note-speed: 1.18;
+  --note-alpha-scale: 0.44;
+}
+
+/* Explicit light-mode numeric optics (CSS light-dark() only supports <color>, never <number>) */
+:root:has(> head > meta[name="color-scheme"][content="light"])[data-custom-atmosphere="true"] {
+  --atmo-blur: 20px;
+  --atmo-saturate: 1.08;
+  --atmo-brightness: 0.96;
+  --atmo-hero-opacity: 0.62;
+  --atmo-workspace-opacity: 0.24;
+  --atmo-grain-opacity: 0.018;
+  --note-alpha-scale: 0.36;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"])[data-band="rain_study"] {
+  --atmo-blur: 14px;
+  --atmo-saturate: 1.08;
+  --atmo-brightness: 0.96;
+  --atmo-hero-opacity: 0.68;
+  --atmo-workspace-opacity: 0.22;
+  --atmo-grain-opacity: 0.018;
+  --note-alpha-scale: 0.36;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"])[data-band="night_drive"] {
+  --atmo-blur: 6px;
+  --atmo-saturate: 1.08;
+  --atmo-brightness: 0.92;
+  --atmo-hero-opacity: 0.88;
+  --atmo-workspace-opacity: 0.26;
+  --atmo-grain-opacity: 0.010;
+  --note-alpha-scale: 0.36;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"])[data-custom-atmosphere="true"] {
+    --atmo-blur: 20px; --atmo-saturate: 1.08; --atmo-brightness: 0.96; --atmo-hero-opacity: 0.62; --atmo-workspace-opacity: 0.24; --atmo-grain-opacity: 0.018; --note-alpha-scale: 0.36;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="light dark"])[data-band="rain_study"] {
+    --atmo-blur: 14px; --atmo-saturate: 1.08; --atmo-brightness: 0.96; --atmo-hero-opacity: 0.68; --atmo-workspace-opacity: 0.22; --atmo-grain-opacity: 0.018; --note-alpha-scale: 0.36;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="light dark"])[data-band="night_drive"] {
+    --atmo-blur: 6px; --atmo-saturate: 1.08; --atmo-brightness: 0.92; --atmo-hero-opacity: 0.88; --atmo-workspace-opacity: 0.26; --atmo-grain-opacity: 0.010; --note-alpha-scale: 0.36;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }

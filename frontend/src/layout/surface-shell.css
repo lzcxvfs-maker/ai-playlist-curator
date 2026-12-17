@@ -1,0 +1,124 @@
+html:has(.surface-shell) { scrollbar-gutter: auto; }
+.surface-frame { height: 100dvh; display: flex; flex-direction: column; }
+.surface-shell {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  /* Focus changes should scroll the conversation or the workspace, never both panes. */
+  overflow: clip;
+  background: var(--bg-canvas);
+}
+.surface-shell > .state-region { margin: auto; }
+body:has(.v2-player) .surface-frame { height: calc(100dvh - 72px); }
+.surface-frame > .import-status {
+  position: static;
+  flex: none;
+  max-width: none;
+  max-height: 30dvh;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0;
+  padding: 6px clamp(16px, 3vw, 40px);
+}
+.import-status .state-region { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.import-status .state-region > .button { margin-left: auto; }
+.surface-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+.surface-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  container-type: inline-size;
+}
+.surface-pane.workspace-pane { padding: 0; }
+.pane-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 10px clamp(12px, 2vw, 32px);
+  min-height: 56px;
+}
+.pane-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.surface-pane .stage-canvas { flex: 1; min-height: 0; min-width: 0; overflow: auto; scroll-padding-top: 88px; }
+.surface-pane .studio-main.v2-workspace {
+  max-width: 1060px;
+  padding: 16px clamp(20px, 4cqw, 54px) 40px;
+}
+.surface-pane .studio-main.v2-workspace[data-view="taste"] {
+  padding-bottom: 0;
+}
+.surface-main[data-split="false"] .surface-pane { animation: surface-arrive .18s ease-out; }
+@keyframes surface-arrive { from {opacity: .3; transform: translateY(3px);} to {opacity: 1; transform: translateY(0);} }
+.surface-main .chat-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: min(780px, calc(100% - 48px));
+  min-width: 0;
+  min-height: 0;
+  margin: 0 auto;
+}
+.surface-main .surface-divider {
+  position: relative;
+  align-self: stretch;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+.surface-divider::before, .surface-divider::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 4px;
+}
+.surface-divider::before { inset-block: 0; width: 1px; background: var(--border-subtle); }
+.surface-divider::after { top: calc(50% - 20px); height: 40px; width: 3px; background: var(--border-strong); }
+.surface-divider:hover::after, .surface-divider:focus-visible::after,
+.surface-main[data-resizing="true"] .surface-divider::after { background: var(--accent-positive); }
+.surface-main[data-resizing="true"], .surface-main[data-resizing="true"] * { cursor: col-resize; user-select: none; }
+.surface-divider:focus-visible { outline-offset: -3px; }
+
+@container (max-width: 720px) {
+  .surface-pane .studio-main.v2-workspace { padding-inline: 20px; }
+  .v2-workspace .taste-axes { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .v2-workspace .scope-folders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v2-workspace .scope-toolbar, .v2-workspace .v2-results-toolbar, .v2-workspace .v2-view-heading,
+  .v2-workspace .source-library-heading, .v2-workspace .playlist-preview-row { flex-wrap: wrap; }
+  .surface-main .chat-pane { width: calc(100% - 28px); }
+}
+@container (max-width: 450px) {
+  .surface-pane .studio-main.v2-workspace { padding-inline: 14px; }
+  .v2-workspace .taste-axes, .v2-workspace .scope-folders { grid-template-columns: minmax(0, 1fr); }
+  .v2-workspace .playlist-preview-toggle { flex-basis: 100%; }
+  .v2-workspace .saved-card { align-items: flex-start; flex-direction: column; }
+  .v2-workspace .studio-track-row { grid-template-columns: 36px minmax(0,1fr) 36px auto; gap: 6px; }
+  .v2-workspace .track-row-actions { flex-wrap: wrap; }
+  .pane-tools { gap: 0; padding-inline: 6px; }
+  .pane-tools button { min-width: 32px; padding-inline: 5px; }
+}

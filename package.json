@@ -1,0 +1,26 @@
+{
+  "name": "tuneseek",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite --config frontend/vite.config.ts --host 127.0.0.1",
+    "build": "tsc --noEmit -p frontend/tsconfig.json && vite build --config frontend/vite.config.ts",
+    "bridge": "node bridge/server.cjs"
+  },
+  "dependencies": {
+    "@music163/ncm-cli": "0.1.7",
+    "@neteasecloudmusicapienhanced/api": "4.41.1",
+    "axios": "1.21.1",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}

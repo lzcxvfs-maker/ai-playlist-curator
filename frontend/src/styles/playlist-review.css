@@ -1,0 +1,45 @@
+.playlist-review-disclosure { margin-block-start: 8px; }
+.playlist-review-disclosure summary { padding-block: 10px; font-size: var(--text-sm); }
+.playlist-review {
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+.playlist-review-filter,
+.playlist-review-pages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.playlist-review-filter { margin-block: 8px; color: var(--text-secondary); }
+.playlist-review-filter input,
+.playlist-review-pages select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  background: var(--bg-canvas);
+}
+.playlist-review-filter input { flex: 1 1 150px; }
+.playlist-review-list {
+  margin: 0;
+  padding-inline-start: 3.2em;
+  max-height: min(28dvh, 240px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.playlist-review-list li { padding-block: 5px; padding-inline-end: 4px; }
+.playlist-review-list li::marker,
+.playlist-review-list small,
+.playlist-review-empty { color: var(--text-secondary); }
+.playlist-review-pages { margin-block: 8px; justify-content: center; }
+.playlist-review-pages .button { padding-inline: 10px; }
+.quick-save-dialog[open] { max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; }
+.link-tracks .playlist-review-list { padding-inline-start: 0; list-style: none; }
+.link-tracks .playlist-review-list li { padding-block: 0; }
+.link-tracks .playlist-review-list .publish-link-meta :is(strong, small) { white-space: normal; }
