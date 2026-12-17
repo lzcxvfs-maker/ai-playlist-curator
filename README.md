@@ -4,6 +4,10 @@
 
 说说想听的感觉，或者指定几首喜欢和想避开的歌。TuneSeek 在本机分析音乐，按匹配度排列候选曲目，还能直接回听评分依据所在的片段。
 
+https://github.com/user-attachments/assets/fe5ce517-3226-4da1-ae16-d87c8c10a22b
+
+<sub>配乐　Elektronomia — Sky High · NCS</sub>
+
 [查看版本和文件校验值](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest) · [四个课程实验与报告](https://github.com/lzcxvfs-maker/deep-learning-course)
 
 ## 在 Windows 上安装
