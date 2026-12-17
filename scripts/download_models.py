@@ -72,6 +72,15 @@ def check_weight(path, expected):
         raise RuntimeError(f'Checkpoint integrity mismatch: {path}')
 
 
+def verify_partial(path, expected):
+    # A completed but corrupt .part must not keep all its range markers valid.
+    try:
+        check_weight(path, expected)
+    except RuntimeError:
+        path.unlink(missing_ok=True)
+        raise
+
+
 def get_model_proxy():
     proxy = os.environ.get('MODEL_PROXY', '').strip()
     if proxy.lower() in ('direct', 'none', ''):
@@ -273,7 +282,7 @@ def _download_ranged(opener, url, size, part, dest, folder, filename, expected, 
             if i % 16 == 0 or i == len(futures):
                 print(folder, f'{i}/{len(futures)} ranges', flush=True)
     if expected:
-        check_weight(part, expected)
+        verify_partial(part, expected)
     part.replace(dest)
     shutil.rmtree(marks, ignore_errors=True)
     print('downloaded', folder, filename, size, flush=True)
@@ -313,7 +322,7 @@ def _download_streamed(opener, url, part, dest, folder, filename, expected):
                 if content_length and written != content_length:
                     raise RuntimeError(f'Incomplete download {written}/{content_length}')
             if expected:
-                check_weight(stream_part, expected)
+                verify_partial(stream_part, expected)
             stream_part.replace(dest)
             if stream_part != part:
                 part.unlink(missing_ok=True)
@@ -372,10 +381,15 @@ def download(folder, repo, revision, filename, *, direct_url=None, expected=None
     dest = ROOT / 'models' / folder / filename
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists():
-        if expected:
-            check_weight(dest, expected)
-        print('cached', folder, filename, flush=True)
-        return
+        try:
+            if expected:
+                check_weight(dest, expected)
+        except RuntimeError:
+            # Keep the old file until the replacement has passed verification.
+            print('checksum mismatch, downloading again', folder, filename, flush=True)
+        else:
+            print('cached', folder, filename, flush=True)
+            return
     if opener is None:
         opener = build_http_opener()
     urls = build_candidate_urls(repo, revision, filename, direct_url=direct_url)

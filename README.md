@@ -1,33 +1,33 @@
 # TuneSeek · 拾音
 
-从自己的音乐里挑一张歌单。输入想听的感觉，或指定几首喜欢和想避开的歌，TuneSeek 会在本机分析录音、排列候选曲目，并给出可以试听核对的片段。
+**[下载 Windows 安装器（.exe）](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe)**　 ·　**[在线阅读技术报告](TECHNICAL_REPORT.md)**　 ·　**[下载离线技术报告（HTML）](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Technical-Report.html)**
 
-[下载源码 ZIP](https://github.com/lzcxvfs-maker/ai-playlist-curator/archive/refs/heads/main.zip) · [技术报告](TECHNICAL_REPORT.md) · [给安装 Agent 的指南](AGENTS.md) · [四个课程实验与报告](https://github.com/lzcxvfs-maker/deep-learning-course)
+说说想听的感觉，或者指定几首喜欢和想避开的歌。TuneSeek 在本机分析音乐，按匹配度排列候选曲目，还能直接回听评分依据所在的片段。
 
-## Windows 一键下载安装
+[查看版本和文件校验值](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest) · [四个课程实验与报告](https://github.com/lzcxvfs-maker/deep-learning-course)
 
-在 **Windows 10 / 11 x64 的 PowerShell** 中执行下面一行。无需 Git。命令从本仓库下载 main 分支，解压到当前用户的 `%LOCALAPPDATA%\TuneSeek` 下，运行 [setup.bat](setup.bat)。目标目录已存在时会停止，以免覆盖原来的安装。
+## 在 Windows 上安装
 
-```powershell
-& { $ErrorActionPreference='Stop'; $d=Join-Path $env:LOCALAPPDATA 'TuneSeek'; if(Test-Path -LiteralPath $d){throw 'TuneSeek already exists'}; $z=Join-Path $env:TEMP "$(New-Guid).zip"; try { Invoke-WebRequest -UseBasicParsing 'https://github.com/lzcxvfs-maker/ai-playlist-curator/archive/refs/heads/main.zip' -OutFile $z; Expand-Archive -LiteralPath $z -DestinationPath $d } finally { if(Test-Path -LiteralPath $z){Remove-Item -LiteralPath $z -ErrorAction Stop} }; & "$d\ai-playlist-curator-main\setup.bat" }
-```
+1. 在 **Windows 10 / 11 x64** 上下载并打开 `TuneSeek-Setup.exe`，选择一个空文件夹。首次安装需联网，五个模型权重共约 5.14 GiB，建议给程序、运行库和缓存预留至少 20 GB。
+2. 点击「开始安装」。默认自动检测显卡，可勾选「仅使用 CPU」。窗口会显示当前步骤与下载输出。网络中断后，重新打开同一版安装器，选回原目录重试。镜像访问困难时可勾选「优先使用官方源」。
+3. 完成后点击「打开 TuneSeek」。以后双击桌面快捷方式或安装目录中的 `start.bat`。退出后台服务请双击 `stop.bat`。
 
-安装完成后，按任意键结束安装程序。双击安装目录中的 `start.bat`，也可以在 PowerShell 中运行下面一行。
+安装器内含这一版程序源码，使用 Windows 自带的 PowerShell 调用[安装脚本](setup.ps1)，无需手动输入命令。尚未使用代码签名证书。下载时请核对[发布页](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest)的文件名和 SHA-256。学校电脑若限制运行程序或脚本，请遵循本机管理要求。
 
-```powershell
-& "$env:LOCALAPPDATA\TuneSeek\ai-playlist-curator-main\start.bat" --browser
-```
+<details>
+<summary>源码 ZIP、命令行与 Agent 安装指南</summary>
 
-已有 Git 也可以在可写目录执行这一行，安装位置为当前目录下的 `TuneSeek`。
+[下载源码 ZIP](https://github.com/lzcxvfs-maker/ai-playlist-curator/archive/refs/heads/main.zip) · [Agent 安装与验收指南](AGENTS.md) · [安装器源码](scripts/WindowsInstaller.cs)
+
+完整解压 ZIP，双击 `setup.bat`，完成后双击 `start.bat`。使用 Git 时也可以在可写目录运行下面的 PowerShell 命令。
 
 ```powershell
 git clone https://github.com/lzcxvfs-maker/ai-playlist-curator.git TuneSeek; if ($LASTEXITCODE -eq 0) { .\TuneSeek\setup.bat }
 ```
 
-- **手动下载**可以直接[下载 ZIP](https://github.com/lzcxvfs-maker/ai-playlist-curator/archive/refs/heads/main.zip) 并完整解压，再双击其中的 `setup.bat`。请先阅读[安装脚本](setup.ps1)，只运行自己信任的版本。
-- **首次安装**需要联网。脚本优先检测 Python 3.11 / 3.12、Node.js 22+、FFmpeg 和 FFprobe，缺少的工具装入项目目录。Python 依赖使用独立的 `.venv`。请为五个默认权重预留约 5.14 GiB，另留出运行库、下载缓存和音乐所需的空间。
-- **网络中断**后回到已经解压的目录再运行 `.\setup.bat`。默认优先使用国内镜像，`.\setup.bat -UseOfficial` 可切换主要包源。没有合适的 NVIDIA 环境可选择 `.\setup.bat -TorchVariant cpu`，分析覆盖范围见[技术报告](TECHNICAL_REPORT.md#音频分析)。
-- **启动与退出**使用同目录的 `start.bat` 和 `stop.bat`。网页默认地址是 [127.0.0.1:8765](http://127.0.0.1:8765/)，若端口已被占用，以启动器输出为准。关闭网页后后台服务可能仍在运行。
+脚本优先检测 Python 3.11 / 3.12、Node.js 22+、FFmpeg 和 FFprobe，缺少的工具装到项目内，Python 依赖使用独立的 `.venv`。运行 `.\setup.bat -UseOfficial` 可切换主要下载源，`.\setup.bat -TorchVariant cpu` 可指定 [CPU 轻量分析](TECHNICAL_REPORT.md#音频分析)。网页默认地址为 [127.0.0.1:8765](http://127.0.0.1:8765/)，端口被占用时以启动器输出为准。
+
+</details>
 
 ## 第一次试用
 

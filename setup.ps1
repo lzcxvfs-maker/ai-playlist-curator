@@ -24,10 +24,15 @@ $env:TMP = $tmpRoot
 
 # Live-verified domestic China mirrors (direct without VPN/proxy)
 $PYTHON_URL_CN = 'https://registry.npmmirror.com/-/binary/python-build-standalone/20261208/cpython-3.11.18+20261208-x86_64-pc-windows-msvc-install_only.tar.gz'
-$NODE_URL_CN = 'https://registry.npmmirror.com/-/binary/node/latest-v22.x/node-v22.20.0-win-x64.zip'
+$PYTHON_URL_OFFICIAL = 'https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.11.18%2B20261208-x86_64-pc-windows-msvc-install_only.tar.gz'
+$PYTHON_HASH = '9a4d936b6e4a476bb389c05dc4b09bdc5af438dc9324fc0f780a8060d1449141'
+$NODE_HASH = 'bb819d6eb8f5bfda294bbc83a7e4ec6539da67c4233d54b0d655b9248b15e29d'
+$NODE_URL_CN = 'https://registry.npmmirror.com/-/binary/node/v22.20.0/node-v22.20.0-win-x64.zip'
 $NODE_URL_OFFICIAL = 'https://nodejs.org/dist/v22.20.0/node-v22.20.0-win-x64.zip'
 $FFMPEG_URL_CN = 'https://registry.npmmirror.com/-/binary/ffmpeg-builds/v8.1.4/ffmpeg-8.1.4-win32-x64-gpl-shared.tar.xz'
-$FFMPEG_URL_FALLBACK = 'https://gh-proxy.com/https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip'
+$FFMPEG_HASH = 'ca2260598a5292494b94ca83ec68aa9b3505c42339589b39979a4c5e3ad88169'
+$FFMPEG_URL_FALLBACK = 'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-16-13-58/ffmpeg-N-130073-g2a475454f8-win64-gpl.zip'
+$FFMPEG_BACKUP_HASH = '6fb2f10776fca7cf66e2cd7f6a42b6a437a0f5034448cfcc249b41094b8d50fc'
 
 $PYPI_TSINGHUA = 'https://pypi.tuna.tsinghua.edu.cn/simple'
 $PYPI_ALIYUN = 'https://mirrors.aliyun.com/pypi/simple/'
@@ -88,11 +93,15 @@ function Download-Archive {
   param(
     [Parameter(Mandatory = $true)][string[]]$Urls,
     [Parameter(Mandatory = $true)][string]$DestPath,
+    [Parameter(Mandatory = $true)][string]$Sha256,
     [Parameter(Mandatory = $true)][string]$Label
   )
-  if ((Test-Path -LiteralPath $DestPath) -and ((Get-Item -LiteralPath $DestPath).Length -gt 0)) {
-    Write-Host "[缓存] 已存在 $Label 安装包：$DestPath"
-    return $DestPath
+  if (Test-Path -LiteralPath $DestPath -PathType Leaf) {
+    if ((Get-FileHash -LiteralPath $DestPath -Algorithm SHA256).Hash -eq $Sha256) {
+      Write-Host "[缓存] 已验证 $Label 安装包：$DestPath"
+      return $DestPath
+    }
+    Write-Warning "$Label 缓存校验失败，正在重新下载。"
   }
   $partPath = "$DestPath.part"
   $curlCmd = Get-Command 'curl.exe' -ErrorAction SilentlyContinue
@@ -121,6 +130,9 @@ function Download-Archive {
       }
       if (-not (Test-Path -LiteralPath $partPath) -or ((Get-Item -LiteralPath $partPath).Length -eq 0)) {
         throw '下载结果为空文件'
+      }
+      if ((Get-FileHash -LiteralPath $partPath -Algorithm SHA256).Hash -ne $Sha256) {
+        throw "$Label 下载内容的 SHA-256 校验失败"
       }
       Move-Item -LiteralPath $partPath -Destination $DestPath -Force
       return $DestPath
@@ -191,9 +203,10 @@ function Ensure-PortablePython {
     }
   }
 
-  Write-Host '[准备] 未检测到 Python 3.11/3.12，正在从国内镜像下载便携版 Python 3.11.18...'
+  Write-Host '[准备] 未检测到 Python 3.11/3.12，正在下载便携版 Python 3.11.18...'
   $archive = Join-Path $dlRoot 'cpython-3.11.18-win64.tar.gz'
-  Download-Archive -Urls @($PYTHON_URL_CN) -DestPath $archive -Label 'Python 3.11.18 便携版' | Out-Null
+  $urls = if ($UseOfficial) { @($PYTHON_URL_OFFICIAL, $PYTHON_URL_CN) } else { @($PYTHON_URL_CN, $PYTHON_URL_OFFICIAL) }
+  Download-Archive -Urls $urls -Sha256 $PYTHON_HASH -DestPath $archive -Label 'Python 3.11.18 便携版' | Out-Null
 
   $extractDir = Join-Path $tmpRoot 'extract-python'
   if (Test-Path -LiteralPath $extractDir) { Remove-Item -LiteralPath $extractDir -Recurse -Force }
@@ -260,10 +273,10 @@ function Ensure-PortableNode {
     }
   }
 
-  Write-Host '[准备] 未检测到 Node.js 22+，正在从国内镜像下载便携版 Node.js 22.20.0...'
+  Write-Host '[准备] 未检测到 Node.js 22+，正在下载便携版 Node.js 22.20.0...'
   $archive = Join-Path $dlRoot 'node-v22.20.0-win-x64.zip'
   $urls = if ($UseOfficial) { @($NODE_URL_OFFICIAL, $NODE_URL_CN) } else { @($NODE_URL_CN, $NODE_URL_OFFICIAL) }
-  Download-Archive -Urls $urls -DestPath $archive -Label 'Node.js 22.20.0 LTS 便携版' | Out-Null
+  Download-Archive -Urls $urls -Sha256 $NODE_HASH -DestPath $archive -Label 'Node.js 22.20.0 LTS 便携版' | Out-Null
 
   $extractDir = Join-Path $tmpRoot 'extract-node'
   if (Test-Path -LiteralPath $extractDir) { Remove-Item -LiteralPath $extractDir -Recurse -Force }
@@ -317,11 +330,11 @@ function Ensure-PortableFFmpeg([string]$PythonExe) {
   $archive = $null
   $isTarXz = $true
   try {
-    $archive = Download-Archive -Urls @($FFMPEG_URL_CN) -DestPath $tarXzPath -Label 'FFmpeg 8.1.4 便携版'
+    $archive = Download-Archive -Urls @($FFMPEG_URL_CN) -Sha256 $FFMPEG_HASH -DestPath $tarXzPath -Label 'FFmpeg 8.1.4 便携版'
     $isTarXz = $true
   } catch {
     Write-Warning "FFmpeg 主镜像下载失败，切换备用源：$FFMPEG_URL_FALLBACK"
-    $archive = Download-Archive -Urls @($FFMPEG_URL_FALLBACK) -DestPath $zipPath -Label 'FFmpeg 备用便携版'
+    $archive = Download-Archive -Urls @($FFMPEG_URL_FALLBACK) -Sha256 $FFMPEG_BACKUP_HASH -DestPath $zipPath -Label 'FFmpeg 备用便携版'
     $isTarXz = $false
   }
 
@@ -586,6 +599,9 @@ if (-not (Test-TuneSeekTorch $projectPython $variant)) {
   } catch {
     if ($variant -eq 'cpu' -or $TorchVariant -or $env:TUNESEEK_TORCH_VARIANT) { throw }
     Write-Warning $_.Exception.Message
+    if ([Environment]::GetCommandLineArgs() -contains '-NonInteractive') {
+      throw 'GPU 安装或检测未通过。请检查网络和显卡驱动，或勾选“仅使用 CPU”后重试。'
+    }
     if ((Read-Host 'GPU 环境未就绪。输入 CPU 可改用轻量分析，直接回车退出后重试 GPU') -ne 'CPU') { throw }
     $variant = 'cpu'
     Install-PyTorch -PythonExe $projectPython -Variant $variant
@@ -610,10 +626,10 @@ if ($variant -ne 'cpu' -and -not (Test-TuneSeekTorch $projectPython $variant)) {
 # ============================================================================
 Write-Step '步骤 5/7：安装 Node.js 依赖'
 Write-Host "[npm] npm ci --registry=$npmRegistry"
-Invoke-Npm -NpmArgs @('ci', "--registry=$npmRegistry")
+Invoke-Npm -NpmArgs @('ci', '--no-audit', '--no-fund', "--registry=$npmRegistry")
 if ($LASTEXITCODE -ne 0) {
   Write-Warning "主 npm 镜像失败，尝试切换备用源：$npmFallback"
-  Invoke-Npm -NpmArgs @('ci', "--registry=$npmFallback")
+  Invoke-Npm -NpmArgs @('ci', '--no-audit', '--no-fund', "--registry=$npmFallback")
   Check-Exit 'npm ci 安装失败'
 }
 
