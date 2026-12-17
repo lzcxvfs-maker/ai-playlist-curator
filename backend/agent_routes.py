@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from . import agent, agent_config, official
+from . import agent, agent_config
 
 router = APIRouter(prefix='/api')
 
@@ -22,23 +22,3 @@ def agent_test():
 @router.post('/agent/chat')
 def agent_chat(request: agent.ChatRequest):
     return agent.chat(request)
-
-@router.get('/netease/official/config')
-def official_status():
-    return official.config_status()
-
-@router.post('/netease/official/config')
-def official_save(request: official.OfficialConfig):
-    return official.save_config(request)
-
-@router.delete('/netease/official/config')
-def official_clear():
-    return official.clear_config()
-
-@router.get('/netease/official/probe')
-def official_probe():
-    return official.diagnostic()
-
-@router.post('/netease/official/login')
-def official_login():
-    return official.diagnostic(login=True)

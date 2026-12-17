@@ -36,7 +36,7 @@ flowchart TD
 
 当前版本通过社区维护的 [NeteaseCloudMusicApiEnhanced](https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced) 连接网易云音乐，依赖版本为 [`@neteasecloudmusicapienhanced/api@4.41.1`](package.json)。扫码登录、歌曲搜索、每日推荐、获取播放地址、读取歌单和用户确认后的歌单写入均走这条路径。
 
-以每日推荐为例，[Python 平台适配层](backend/platform.py)通过本机 HTTP 请求调用 [Node.js 网关](bridge/server.cjs)的 `recommend_songs` 接口。网关使用[初始化后的 Enhanced SDK](bridge/sdk.cjs)获取推荐列表。[日推模块](backend/daily.py)再处理推荐数据，供[每日推荐页](frontend/src/components/themes/DailyRecsPage.tsx)展示。当前前端不调用网易云音乐官方 CLI，使用这些功能无需配置开放平台 AppID 或私钥。
+以每日推荐为例，[Python 平台适配层](backend/platform.py)通过本机 HTTP 请求调用 [Node.js 网关](bridge/server.cjs)的 `recommend_songs` 接口。网关使用[初始化后的 Enhanced SDK](bridge/sdk.cjs)获取推荐列表。[日推模块](backend/daily.py)再处理推荐数据，供[每日推荐页](frontend/src/components/themes/DailyRecsPage.tsx)展示。使用这些功能无需配置开放平台 AppID 或私钥。
 
 [启动器](scripts/launcher.py)默认在本机为网页和后端选用 8765 端口，为 Node.js 连接层选用 8766 端口。网关只监听 `127.0.0.1`，验证本机令牌，并将允许操作限定为 16 个 SDK 接口。网关剔除调用方提供的代理地址、请求域名和传输方式等参数。若 SDK 未完成音频初始化，获取播放地址的接口返回明确的失败状态。此时仍可用有权使用的本地文件验证分析流程。
 

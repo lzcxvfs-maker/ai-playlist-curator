@@ -2,22 +2,11 @@
 import ctypes
 import json
 import os
-import subprocess
 import threading
 from ctypes import wintypes
 from .config import DATA
 
 secret_lock = threading.RLock()
-
-def protect_directory(path):
-    """Credentials inherit only the current user's ACL, not the workspace ACL."""
-    path.mkdir(parents=True, exist_ok=True)
-    if os.name == 'nt':
-        flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
-        sid = subprocess.run(['whoami', '/user', '/fo', 'csv', '/nh'], capture_output=True, check=True, creationflags=flags).stdout.decode(errors='replace').strip().split(',')[-1].strip('"')
-        subprocess.run(['icacls', str(path), '/inheritance:r', '/grant:r', f'*{sid}:(OI)(CI)F'], capture_output=True, check=True, creationflags=flags)
-    else:
-        path.chmod(0o700)
 
 def write_secret(path, value):
     with secret_lock:
