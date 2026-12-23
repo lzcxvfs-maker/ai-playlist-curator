@@ -27,7 +27,7 @@ def main():
                  'scripts/download_models.py', 'scripts/launcher.py', 'scripts/verify_models.py',
                  'setup.bat', 'setup.ps1', 'start.bat', 'start.ps1', 'stop.bat',
                  'package.json', 'package-lock.json', 'requirements.txt',
-                 'LICENSE', 'README.md', 'README.en.md', 'docs/media/tuneseek-en.jpg',
+                 'LICENSE', 'README.md', 'README.zh-CN.md', 'docs/media/tuneseek-en.jpg',
                  'docs/media/TuneSeek-Home-EN.png', 'docs/media/TuneSeek-Filters-EN.png',
                  'docs/audio-analysis.md', 'AGENTS.md', '.gitignore')
     ico = OUT / 'TuneSeek.ico'

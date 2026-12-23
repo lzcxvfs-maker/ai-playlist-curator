@@ -2,86 +2,96 @@
 
 <img src="frontend/public/icon-192.png" width="76" alt="">
 
-# 拾音 · TuneSeek
+# TuneSeek · 拾音
 
-**从自己的音乐库里选歌，听听每首歌为什么入选。**
+**Analyze your music locally and sort tracks into playlists by sound.**
 
-**简体中文** · [English](README.en.md)
+**English** · [简体中文](README.zh-CN.md)
 
-[**下载 Windows 版**](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe)　·　[版本与校验值](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest)　·　[上手示例](#做一张夜驾歌单)　·　[评分原理](docs/audio-analysis.md)　·　[反馈问题](https://github.com/lzcxvfs-maker/ai-playlist-curator/issues)
+[**Download for Windows**](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe) · [Releases & checksums](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest) · [Quick start](#make-a-night-drive-playlist) · [How it works](#how-it-works) · [Issues](https://github.com/lzcxvfs-maker/ai-playlist-curator/issues)
 
 </div>
 
-拾音是一款 Windows 歌单工具。用一句话描述想听的音乐，或选几首歌作为参考，拾音就会在本机分析音频、按匹配度排序。你可以查看每首歌的人声和乐器占比，点击波形试听任意片段，再决定保留哪些歌。
+TuneSeek recognizes musical features in your recordings, including tempo and the relative strength of vocals, drums and bass. Describe the playlist you want, pick reference tracks, or adjust the sound controls.
 
-**手动筛选本地音乐无需网易云账号或对话 API 密钥。** 安装器和应用都支持简体中文与英文。
+For each playlist, TuneSeek sorts tracks into **Recommended**, **Borderline** and **Not recommended**. Compare the vocal and instrument mix, click a waveform to listen and save your choices as a playlist or export them as M3U8.
 
-https://github.com/user-attachments/assets/fe5ce517-3226-4da1-ae16-d87c8c10a22b
+**Windows 10/11 x64 · English and Simplified Chinese.** Local filtering works without an account or a chat API key.
 
-<sub>[33 秒英文演示](README.en.md#watch-the-demo) · [首页截图](docs/media/TuneSeek-Home-EN.png) · [筛选界面](docs/media/TuneSeek-Filters-EN.png)　｜　配乐 [Elektronomia — Sky High](https://ncs.io/skyhigh)，由 NoCopyrightSounds 提供</sub>
+## Watch the demo
 
-## 在 Windows 上安装
+[![Watch the illustrated demo of TuneSeek building a three-track Night Drive playlist](docs/media/tuneseek-en.jpg)](https://github.com/lzcxvfs-maker/ai-playlist-curator/raw/refs/heads/main/docs/media/TuneSeek-English.mp4)
 
-**Windows 10 / 11 x64** · 建议预留 **20 GB**，另计音乐文件。首次安装需要联网下载运行库和五个模型文件，模型共约 **5.14 GiB**。仅使用 CPU 也需要这些模型。
+[English walkthrough (MP4, 33 s, 7.4 MiB)](https://github.com/lzcxvfs-maker/ai-playlist-curator/raw/refs/heads/main/docs/media/TuneSeek-English.mp4) · [Chinese demo](README.zh-CN.md) · [Home screenshot](docs/media/TuneSeek-Home-EN.png) · [Filters screenshot](docs/media/TuneSeek-Filters-EN.png)
 
-1. 下载 [TuneSeek-Setup.exe](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe)。安装器尚未签名，运行前请与[发布页](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest)上的 SHA-256 核对。
-2. 选择空文件夹，点击 **开始安装**。默认检测 NVIDIA 显卡，也可选 **仅使用 CPU**。如果装过旧版，请保留旧目录和数据，另选空目录安装。
-3. 点击 **打开 TuneSeek**。下次用桌面快捷方式或 `start.bat` 启动。要停止后台服务，运行 `stop.bat`。
+<sub>Soundtrack · [Sky High by Elektronomia](https://ncs.io/skyhigh), provided by NoCopyrightSounds.</sub>
+
+<a name="在-windows-上安装"></a>
+
+## Install on Windows
+
+Use **Windows 10 or 11 x64** with at least **20 GB free** plus space for imported music. First-time setup downloads the runtime dependencies and five model files. The models total **5.14 GiB**, including in CPU mode.
+
+1. Download [TuneSeek-Setup.exe](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe). The installer is unsigned. Compare its SHA-256 with the [release notes](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest) before running it.
+2. Choose **English**, select an empty folder and click **Install**. Setup detects compatible NVIDIA hardware. You can also select **CPU only**. Keep any earlier installation and its data in a separate folder.
+3. Click **Open TuneSeek**. Use the desktop shortcut or `start.bat` next time. Run `stop.bat` to stop the background services.
 
 <details>
-<summary>校验下载、恢复安装与切换语言</summary>
+<summary>Verify the download, resume setup or change languages</summary>
 
-在安装器所在目录打开 PowerShell，运行下面的命令，将输出的 Hash 与同一版本的发布页对照。
+In the folder containing the installer, run this PowerShell command and compare the hash with the one published for the same release.
 
 ```powershell
 Get-FileHash .\TuneSeek-Setup.exe -Algorithm SHA256
 ```
 
-- 下载中断时，重新打开同一版安装器并选回原目录。镜像连接失败时，可勾选 **优先使用官方源**。
-- 应用首次启动跟随浏览器语言。在首页、设置或新手引导中点 **English** 或 **中文** 切换，应用会记住选择。切换会刷新页面，请先保存编辑。
+- If a download stops, run the same installer again and choose the same folder. Try **Prefer official sources** if a mirror is unavailable.
+- The app follows your browser language on first launch. Select **English** or **中文** on Home, in Settings or during the welcome tour. TuneSeek remembers your choice. Save your edits first because switching languages reloads the app.
 
 </details>
 
-## 做一张夜驾歌单
+## Make a night drive playlist
 
-> 想要鼓点清晰、低音厚实的电子乐，开车时听，尽量少一点人声。
+> Electronic music for a night drive, with crisp drums, deep bass and very little singing.
 
-1. **导入音乐。** 打开 **选择歌曲 → 导入本地音乐**，选几首 MP3、FLAC、WAV 或 M4A。拾音会把文件复制到 `data/audio` 并开始分析。
-2. **设定听感。** 在 **筛选条件 → 筛选描述** 输入上面的句子。把 **人声比重** 调向 **偏纯音乐**，展开 **更多维度** 调整鼓点和低频，然后点 **开始筛选**。
-3. **比较两首歌。** 在 **筛选结果** 里挑两首分数接近的歌，打开 **匹配依据** 对比人声占比。哪怕整首歌的人声很少，副歌也可能有一段演唱。点曲目旁的波形，听一听再决定。
-4. **保存歌单。** 至少有一首歌入选时，点 **保存为歌单 → 确认保存**。进入 **已存歌单 → 更多操作 → 导出**，即可生成 M3U8 文件，供其他播放器读取。
+1. **Import a few tracks.** Go to **Select tracks → Import local music** and pick a few MP3, FLAC, WAV or M4A files. TuneSeek copies them into `data/audio` and queues them for analysis.
+2. **Describe the sound.** Paste the example into **Filters → Description**. Move **Vocals** toward **Instrumental**. Open **More controls** to adjust **Drums** and **Bass**, then click **Start filtering**.
+3. **Compare two close matches.** In **Results**, open **Match details** for two tracks near the cutoff. A track can have very little singing overall and still have a vocal hook in the chorus. Click the waveform to hear that part before you decide.
+4. **Save and export.** With at least one track selected, click **Save as playlist → Save**. To use the list in another player, go to **Saved playlists → More options → Export** for an M3U8 file.
 
-| 你听到的结果 | 可以怎么调 |
+| What you hear | What to try |
 | --- | --- |
-| 氛围不太对，很难用文字描述 | 在 **更像这几首** 和 **避开这几首** 中各加一首参考曲。 |
-| 整体很合适，只有一首例外 | 用曲目旁的 **更多操作 → 固定入选** 或 **不选此曲**。 |
-| 排序合适，但入选的歌太少 | 降低入选线。只改分数线时，拾音会复用有效的分析缓存。 |
-| 另一批歌也想按同样的条件筛选 | 在 **筛选条件** 点 **保存配方**，下次从 **已存配方** 打开。 |
+| The mood is off, but you can't put it into words | Add a reference to **More like these** and another to **Avoid these**. |
+| You disagree with one result | Open **More options** on that track and select **Pin track** or **Exclude track**. |
+| The order sounds right, but the list is too short | Lower the cutoff. TuneSeek reuses valid cached features without analyzing the audio again. |
+| You want the same sound from a different set of tracks | Click **Save recipe** in **Filters** and reopen it from **Saved recipes**. |
 
 <details>
-<summary>查看筛选工作台和九项听感调节</summary>
+<summary>View the Filters workspace and find all nine sound controls</summary>
 
-![拾音英文筛选界面，显示参考曲、节奏、张力、人声和入选线](docs/media/TuneSeek-Filters-EN.png)
+![TuneSeek filters showing reference tracks, tempo, energy, vocals and the cutoff](docs/media/TuneSeek-Filters-EN.png)
 
-默认显示节奏快慢、松弛与张力、人声比重。展开 **更多维度** 可调音色明暗、层次饱满、鼓点律动、低频厚度、情绪氛围和空间感。
+Tempo, Energy and Vocals are visible by default. **More controls** reveals Brightness, Texture, Drums, Bass, Mood and Space.
 
 </details>
 
-## 本地数据与可选服务
+## Local data and optional services
 
-- **本地文件**　单曲时长限 1 秒至 30 分钟，大小上限为 300 MiB。M3U8 只记录曲目信息、本机路径或平台链接。分享前请检查路径是否包含个人信息。
-- **网易云音乐**　[本地网关](bridge/server.cjs)启动时会初始化[社区 SDK](https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced)，即使未登录也可能联网。搜索、每日推荐和云歌单功能取决于平台与账号权限。保存本地歌单不会自动发布到网易云，写入云歌单前请核对曲目。
-- **对话选歌**　在 **设置 → 对话模型** 接入兼容 Chat Completions 的本地或远程服务。安装器不含对话模型。远程服务可能收到消息、附图和相关曲目信息。
+- **Local files.** Each recording must be between 1 second and 30 minutes long and at most 300 MiB. An M3U8 export lists track metadata and local paths or platform links. The audio stays on your computer. Check the paths for personal information before sharing.
+- **Music services.** The [local bridge](bridge/server.cjs) may contact a music service at startup, even when signed out. Local playlists stay on your computer unless you choose to publish them. Review the [connection details](docs/audio-analysis.md#music-service-connection) and track list before publishing.
+- **Chat.** Connect a local or remote Chat Completions service under **Settings → Chat model**. The installer does not include a chat model. A remote provider may receive messages, attached images and relevant track information.
 
-## 匹配分是怎么算的
+## How it works
 
-[音频引擎](backend/engine.py)将音乐按片段编码，估计节拍和人声、鼓、贝斯等声部强度。[评分器](backend/classifier.py)综合文字描述、正负参考曲和听感偏好来排序。分数表示歌曲与**本次条件**的接近程度。CPU 轻量模式只分析部分片段，可能漏掉短暂的人声。
+The [audio engine](backend/engine.py) uses MuQ and MuQ-MuLan to compare descriptions with short passages of music. HDemucs estimates the mix of vocals and instruments. Beat This! estimates the tempo. CPU mode samples fewer passages and can miss brief vocals.
 
-[分析流程、缓存与局限](docs/audio-analysis.md) · [模型下载清单](scripts/download_models.py) · [结果界面](frontend/src/components/workspace/TrackList.tsx)
+The [classifier](backend/classifier.py) combines those features with your description, reference tracks and preferences. Each score measures how well a track fits **this playlist**. The same recording might fit a night drive and fall below the cutoff for quiet reading. If a reference track is also a candidate, TuneSeek skips the comparison with itself.
 
-## 从源码运行
+[Analysis and caching (中文)](docs/audio-analysis.md) · [Model manifest](scripts/download_models.py) · [Results view](frontend/src/components/workspace/TrackList.tsx)
 
-在 Windows 的可写目录用 PowerShell 执行以下命令，或完整解压[源码 ZIP](https://github.com/lzcxvfs-maker/ai-playlist-curator/archive/refs/heads/main.zip) 后双击 `setup.bat`。
+## Run from source
+
+In a writable directory on Windows, run the following in PowerShell. You can also extract the [source ZIP](https://github.com/lzcxvfs-maker/ai-playlist-curator/archive/refs/heads/main.zip) and double-click `setup.bat`.
 
 ```powershell
 git clone https://github.com/lzcxvfs-maker/ai-playlist-curator.git TuneSeek
@@ -89,37 +99,37 @@ Set-Location TuneSeek
 .\setup.bat
 ```
 
-安装成功后运行 `.\start.bat`。用 `.\start.bat --browser` 可在浏览器中打开，默认地址为 [127.0.0.1:8765](http://127.0.0.1:8765/)，实际端口以启动器输出为准。
+After setup succeeds, run `.\start.bat` or use `.\start.bat --browser` to open a browser tab. The default address is [127.0.0.1:8765](http://127.0.0.1:8765/). If that port is busy, use the address printed by the launcher.
 
 <details>
-<summary>依赖、安装参数与模型校验</summary>
+<summary>Dependencies, setup options and model verification</summary>
 
-[安装脚本](setup.ps1)检查 Python 3.11 / 3.12、Node.js 22+、FFmpeg 和 FFprobe，可将缺少的工具安装到项目内。Python 依赖使用独立的 `.venv`。
+[Setup](setup.ps1) checks for Python 3.11 or 3.12, Node.js 22+, FFmpeg and FFprobe. It can install missing tools inside the project and keeps Python packages in `.venv`.
 
-- `.\setup.bat -TorchVariant cpu` 选择 CPU 模式。
-- `.\setup.bat -UseOfficial` 优先使用官方源。
-- 安装前可用 `$env:TUNESEEK_LANG = 'zh'` 或 `'en'` 指定安装脚本语言。
-- 安装后用 `.\.venv\Scripts\python.exe -B scripts\verify_models.py --no-write-report` 校验权重。
+- `.\setup.bat -TorchVariant cpu` selects CPU mode.
+- `.\setup.bat -UseOfficial` prioritizes official download sources.
+- Set `$env:TUNESEEK_LANG = 'en'` or `'zh'` before setup to override the installer language.
+- Run `.\.venv\Scripts\python.exe -B scripts\verify_models.py --no-write-report` to verify the downloaded weights.
 
-[安装与验收指南](AGENTS.md) · [图形安装器源码](https://github.com/lzcxvfs-maker/ai-playlist-curator/blob/main/scripts/WindowsInstaller.cs)
+[Installation checks (中文)](AGENTS.md) · [Windows installer source](https://github.com/lzcxvfs-maker/ai-playlist-curator/blob/main/scripts/WindowsInstaller.cs)
 
 </details>
 
-## 参与开发
+## Contributing
 
-[React 工作台](frontend/src/layout/StudioView.tsx) · [FastAPI 接口](backend/main.py) · [SQLite 数据库](backend/db.py) · [后台分析任务](backend/jobs.py)
+[React workspace](frontend/src/layout/StudioView.tsx) · [FastAPI routes](backend/main.py) · [SQLite storage](backend/db.py) · [Analysis jobs](backend/jobs.py)
 
-在源码根目录使用 Python 3.11 或 3.12 和 Node.js 22.6+ 运行[语言与播放限制测试](https://github.com/lzcxvfs-maker/ai-playlist-curator/tree/main/tests)，无需下载音乐模型。
+Run the [language and playback restriction tests](https://github.com/lzcxvfs-maker/ai-playlist-curator/tree/main/tests) from the repository root with Python 3.11 or 3.12 and Node.js 22.6+. These tests run without model downloads.
 
 ```powershell
 python -B -m unittest discover -s tests
 node --experimental-strip-types --test tests/locale.test.mjs
 ```
 
-遇到问题请[提交 Issue](https://github.com/lzcxvfs-maker/ai-playlist-curator/issues/new)，附上拾音版本、Windows 版本、CPU 或 GPU 模式、复现步骤和预期结果。反馈筛选偏差时，写明条件和片段时间点就很有帮助。请隐去账号、路径、Cookie 和密钥，只分享有权分发的音频。
+[Open an issue](https://github.com/lzcxvfs-maker/ai-playlist-curator/issues/new) with the TuneSeek and Windows versions, CPU or GPU mode, steps to reproduce and the expected result. For a surprising match, include the filters and a timestamp. Remove personal paths, account details, cookies and keys. Only share audio you have permission to distribute.
 
-## 许可与致谢
+## License and credits
 
-拾音原创代码采用 [MIT 许可证](LICENSE)。第三方依赖、模型权重、图标、音乐和演示素材各自保留原许可。[MuQ](https://huggingface.co/OpenMuQ/MuQ-large-msd-iter) 和 [MuQ-MuLan](https://huggingface.co/OpenMuQ/MuQ-MuLan-large) 的模型卡标注权重采用 **CC BY-NC 4.0**，商用前请单独核对。
+TuneSeek's original source code uses the [MIT License](LICENSE). Third-party dependencies, weights, icons, music and demo assets retain their own terms. The [MuQ](https://huggingface.co/OpenMuQ/MuQ-large-msd-iter) and [MuQ-MuLan](https://huggingface.co/OpenMuQ/MuQ-MuLan-large) model cards specify **CC BY-NC 4.0** for their weights. Check those terms before commercial use.
 
-感谢 [MuQ](https://github.com/tencent-ailab/MuQ)、[XLM-RoBERTa](https://huggingface.co/FacebookAI/xlm-roberta-base)、[HDemucs](https://github.com/facebookresearch/demucs)、[Beat This!](https://github.com/CPJKU/beat_this)、[librosa](https://github.com/librosa/librosa) 和 [Lucide](https://github.com/lucide-icons/lucide)。
+Built with [MuQ](https://github.com/tencent-ailab/MuQ), [XLM-RoBERTa](https://huggingface.co/FacebookAI/xlm-roberta-base), [HDemucs](https://github.com/facebookresearch/demucs), [Beat This!](https://github.com/CPJKU/beat_this), [librosa](https://github.com/librosa/librosa) and [Lucide](https://github.com/lucide-icons/lucide).

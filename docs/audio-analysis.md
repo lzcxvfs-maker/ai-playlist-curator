@@ -1,6 +1,6 @@
 # 音频分析与评分
 
-[中文使用说明](../README.md) · [English guide](../README.en.md)
+[English guide](../README.md) · [中文使用说明](../README.zh-CN.md)
 
 想筛选“适合安静阅读的器乐”时，先用这句话描述氛围，再把人声和鼓点偏好调低。文字描述负责表达场景，听感偏好可以压低含有明显演唱或强鼓点的曲目。比较入选线附近的几首歌，能更快判断应该修改哪项条件。
 
@@ -43,6 +43,10 @@ CPU 轻量模式可以节省计算时间，也可能漏掉短暂出现的人声�
 导入本地音乐后即可手动筛选。启动器同时会启动[本地网关](../bridge/server.cjs)，初始化[网易云音乐社区 SDK](../bridge/sdk.cjs) 时可能联网。扫码登录、搜索、每日推荐和云歌单写入依赖平台及账号权限。发布之前请核对[可以写入的曲目](../backend/publish_review.py)。
 
 对话服务与音乐模型分开配置。使用远端对话服务时，消息、主动提交的图片及任务相关的曲目上下文可能发送给相应服务商。
+
+### Music service connection
+
+The [local bridge](../bridge/server.cjs) initializes the community [NetEase Cloud Music SDK](https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced) on startup and may contact the service even if you have not signed in. Search, daily recommendations and publishing depend on service availability and account permissions. Review the [eligible tracks](../backend/publish_review.py) before confirming a cloud write.
 
 ## 如何排查匹配偏差
 
