@@ -55,7 +55,7 @@ async def lifespan(app):
     yield
     jobs.shutdown_background()
 
-app = FastAPI(title='tuneseek · 音频智能歌单', version='1.0.0', lifespan=lifespan,
+app = FastAPI(title='tuneseek · 音频智能歌单', version='1.1.0', lifespan=lifespan,
               default_response_class=DisplayJSONResponse)
 app.include_router(agent_router)
 

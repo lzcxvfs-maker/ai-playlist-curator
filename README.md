@@ -4,7 +4,7 @@
 
 **[下载 Windows 安装器（.exe）](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe)**　 ·　**[音频分析与评分说明](TECHNICAL_REPORT.md)**
 
-**[当前源码版](https://github.com/lzcxvfs-maker/ai-playlist-curator/archive/refs/heads/main.zip)支持简体中文和英文。** 首页、设置和新手引导中可点 **English** 或 **中文** 切换。首次打开跟随浏览器语言，之后会记住选择。切换时会刷新页面，请先保存编辑。原来的 v1.0.0 安装包仍是中文版，双语版可按下方说明从源码安装。
+**从 [v1.1.0](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/tag/v1.1.0) 起，Windows 安装器和应用都支持简体中文和英文。** 应用首次打开跟随浏览器语言，在首页、设置或新手引导中点 **English** 或 **中文** 即可切换，之后会记住选择。切换时会刷新页面，请先保存编辑。[英文首页](docs/media/TuneSeek-Home-EN.png) · [英文筛选工作台](docs/media/TuneSeek-Filters-EN.png)
 
 说说想听的感觉，或者指定几首喜欢和想避开的歌。拾音在本机分析音乐，按匹配度排列候选曲目，还能直接回听影响评分的片段。
 
@@ -18,7 +18,7 @@ https://github.com/user-attachments/assets/fe5ce517-3226-4da1-ae16-d87c8c10a22b
 
 ## 在 Windows 上安装
 
-1. 在 **Windows 10 / 11 x64** 上下载并打开 `TuneSeek-Setup.exe`，选择一个空文件夹。首次安装需联网，五个模型权重共约 5.14 GiB，建议给程序、运行库和缓存预留至少 20 GB。
+1. 在 **Windows 10 / 11 x64** 上下载并打开 `TuneSeek-Setup.exe`，可在安装器内选择「简体中文」或「English」。请使用空文件夹。如果原来装过 v1.0.0，请保留旧目录和数据，另选空目录安装。首次安装需联网，五个模型权重共约 5.14 GiB，建议给程序、运行库和缓存预留至少 20 GB。
 2. 点击「开始安装」。默认自动检测显卡，可勾选「仅使用 CPU」。窗口会显示当前步骤与下载输出。网络中断后，重新打开同一版安装器，选回原目录重试。镜像访问困难时可勾选「优先使用官方源」。
 3. 完成后点击「打开 TuneSeek」。以后双击桌面快捷方式或安装目录中的 `start.bat`。退出后台服务请双击 `stop.bat`。
 

@@ -12,9 +12,9 @@ Try *“music for a night drive, with punchy drums and very little singing.”* 
 
 [Download the English demo (MP4, 33 s, 7.4 MiB)](https://github.com/lzcxvfs-maker/ai-playlist-curator/raw/refs/heads/main/docs/media/TuneSeek-English.mp4) · [Original Chinese demo](README.md)
 
-The [current source](#install-on-windows) supports English and Simplified Chinese. The app starts in the browser’s language and remembers your choice. Click **English** or **中文** on Home, in Settings or during the welcome tour. Save your edits first, as switching languages reloads the app. Track titles, personal playlists and previous conversations keep their original text.
+Starting with [v1.1.0](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/tag/v1.1.0), both the Windows installer and the app support English and Simplified Chinese. The app starts in the browser’s language and remembers your choice. Click **English** or **中文** on Home, in Settings or during the welcome tour. Save your edits first, as switching languages reloads the app. Track titles, personal playlists and previous conversations keep their original text.
 
-The illustrated demo predates the bilingual interface. The original **v1.0.0** installer is in Chinese. To use English, install from the current source below.
+The illustrated demo predates the bilingual interface. See the [English home screen](docs/media/TuneSeek-Home-EN.png) and [filter controls](docs/media/TuneSeek-Filters-EN.png) in the app.
 
 <sub>[Elektronomia — Sky High](https://ncs.io/skyhigh) (NCS Release) · Music provided by NoCopyrightSounds.</sub>
 
@@ -22,11 +22,11 @@ The illustrated demo predates the bilingual interface. The original **v1.0.0** i
 
 Use **Windows 10 or 11 (x64)**. Plan for at least **20 GB of free space** plus room for imported music. The first setup needs an internet connection and downloads five model weights totaling about **5.14 GiB**, even in CPU mode.
 
-For the [bilingual source build](#install-the-bilingual-version-from-source), follow the PowerShell instructions below. If you have the original v1.0.0 installer, use these steps.
+If you already use v1.0.0, keep its folder and data intact. Install the new version in a separate empty folder.
 
 1. Download [TuneSeek-Setup.exe](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe). The installer is unsigned. Compare its SHA-256 with the [release notes](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest) before running it.
-2. Choose an empty destination and click **开始安装** (Install). Setup detects compatible NVIDIA hardware. Select **仅使用 CPU** for CPU mode. If interrupted, rerun the same installer and choose the same location.
-3. Click **打开 TuneSeek** (Open TuneSeek). For subsequent sessions, use the desktop shortcut or `start.bat`. Run `stop.bat` in the same folder to stop the background services.
+2. Select **English** in the installer, choose an empty folder and click **Install**. Setup detects compatible NVIDIA hardware. Select **CPU only** for CPU mode. If interrupted, rerun the same installer and choose the same location.
+3. Click **Open TuneSeek**. For subsequent sessions, use the desktop shortcut or `start.bat`. Run `stop.bat` in the same folder to stop the background services.
 
 ### Install the bilingual version from source
 
