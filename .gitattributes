@@ -3,3 +3,4 @@
 *.ps1 text eol=crlf
 *.jpg binary
 *.png binary
+/docs/media/TuneSeek-English.mp4 binary export-ignore

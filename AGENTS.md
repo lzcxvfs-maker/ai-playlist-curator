@@ -1,15 +1,15 @@
 # TuneSeek 安装与验收指南
 
-只需下载安装时，可在 Windows 10 / 11 x64 上直接使用[图形安装器](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe)。同一版本可以在原目录重试。新版本请另选空目录，保留旧安装和数据。只需查看报告可[在线阅读](TECHNICAL_REPORT.md)或[下载离线版](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Technical-Report.html)。
+只需下载安装时，可在 Windows 10 / 11 x64 上直接使用[图形安装器](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe)。同一版本可以在原目录重试。新版本请另选空目录，保留旧安装和数据。分析原理与模型要求见[技术说明](TECHNICAL_REPORT.md)。
 
-以下流程适用于从 [TuneSeek 公开仓库](https://github.com/lzcxvfs-maker/ai-playlist-curator) 安装 Windows 源码版的 Agent。[用户安装入口](README.md) · [技术报告](TECHNICAL_REPORT.md) · [课程仓库](https://github.com/lzcxvfs-maker/deep-learning-course)
+以下流程适用于从 [TuneSeek 公开仓库](https://github.com/lzcxvfs-maker/ai-playlist-curator) 安装 Windows 源码版的 Agent。[用户安装入口](README.md) · [英文说明](README.en.md) · [技术说明](TECHNICAL_REPORT.md)
 
 ## 安装前先确认位置
 
 - 使用普通用户权限的 Windows 10 / 11 x64、PowerShell 5.1 或更高版本。确认有 `tar.exe`、联网条件和可写空间。默认五个模型权重合计约 5.14 GiB，Python、PyTorch、Node 依赖、缓存和音乐另占空间。
 - 若已在正确仓库，先检查 `setup.bat`、`setup.ps1`、`package-lock.json`、`backend\main.py`、`frontend\src` 和 `bridge\server.cjs`。确认使用者要操作的目录。存在安装时在原处继续，不覆盖本地修改、数据或正在运行的服务。
 - 新安装从[这个 ZIP](https://github.com/lzcxvfs-maker/ai-playlist-curator/archive/refs/heads/main.zip) 获取，在新目录完整解压，进入含 `setup.bat` 的那一层。也可以在可写父目录用 `git clone https://github.com/lzcxvfs-maker/ai-playlist-curator.git TuneSeek` 后进入 `TuneSeek`。两种来源选一种即可。有 Git 时记录 `git rev-parse HEAD`，使用 ZIP 时记录来源和下载日期。
-- 不把课程仓库当作程序目录。使用仓库附带的安装脚本，不向全局 Python 环境安装库，不替换显卡驱动或系统 CUDA。
+- 确认安装目录来自拾音源码仓库。使用仓库附带的安装脚本，不向全局 Python 环境安装库，不替换显卡驱动或系统 CUDA。
 
 ## 安装
 

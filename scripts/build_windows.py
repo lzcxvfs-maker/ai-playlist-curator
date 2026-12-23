@@ -26,7 +26,8 @@ def main():
     source = git('archive', '--format=zip', tree, '--', 'backend', 'bridge', 'frontend',
                  'scripts/download_models.py', 'scripts/launcher.py', 'scripts/verify_models.py',
                  'setup.bat', 'setup.ps1', 'start.bat', 'start.ps1', 'stop.bat',
-                 'package.json', 'package-lock.json', 'requirements.txt', 'README.md',
+                 'package.json', 'package-lock.json', 'requirements.txt',
+                 'LICENSE', 'README.md', 'README.en.md', 'docs/media/tuneseek-en.jpg',
                  'TECHNICAL_REPORT.md', 'AGENTS.md', '.gitignore')
     ico = OUT / 'TuneSeek.ico'
     app = OUT / 'app.zip'
