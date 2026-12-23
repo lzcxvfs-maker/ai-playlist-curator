@@ -1,3 +1,4 @@
+import {tr} from '../../core/i18n';
 import {useId, useRef, useState} from 'react';
 import {Volume2, VolumeX} from 'lucide-react';
 import {duration} from '../../core/api';
@@ -65,7 +66,7 @@ export function PlayerWaveform({player, total, hero = false}: {player: Player; t
           aria-hidden="true"
         />
       )}
-      <label className="sr-only" htmlFor={progressId}>{hero ? '播放进度' : '试听进度'}</label>
+      <label className="sr-only" htmlFor={progressId}>{hero ? tr('播放进度', 'Playback position') : tr('试听进度', 'Preview position')}</label>
       <input
         id={progressId}
         type="range"
@@ -95,10 +96,10 @@ export function PlayerVolume({player}: {player: Player}) {
   const muted = player.muted || player.volume === 0;
   return (
     <>
-      <Button aria-label={muted ? '取消静音' : '静音'} onClick={toggleMute}>
+      <Button aria-label={muted ? tr('取消静音', 'Unmute') : tr('静音', 'Mute')} onClick={toggleMute}>
         {muted ? <VolumeX size={18} aria-hidden="true"/> : <Volume2 size={18} aria-hidden="true"/>}
       </Button>
-      <label className="sr-only" htmlFor={volumeId}>音量</label>
+      <label className="sr-only" htmlFor={volumeId}>{tr('音量', 'Volume')}</label>
       <input
         id={volumeId}
         type="range"
@@ -106,7 +107,7 @@ export function PlayerVolume({player}: {player: Player}) {
         max={1}
         step={0.05}
         value={muted ? 0 : player.volume}
-        aria-valuetext={muted ? '已静音' : `${Math.round(player.volume * 100)}%`}
+        aria-valuetext={muted ? tr('已静音', 'Muted') : `${Math.round(player.volume * 100)}%`}
         onChange={event => setVolume(Number(event.target.value))}
       />
     </>

@@ -1,3 +1,4 @@
+import {tr} from '../../core/i18n';
 import {useEffect, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {X} from 'lucide-react';
@@ -25,7 +26,7 @@ export function ToastRegion({message, action, dismiss}: Notice & {dismiss?: () =
     <span role="status" aria-live="polite">{message}</span>
     {action && <>
       <button type="button" onClick={() => {dismiss?.(); action.run();}}>{action.label}</button>
-      <button type="button" aria-label="关闭提示" onClick={dismiss}><X size={15} aria-hidden="true"/></button>
+      <button type="button" aria-label={tr('关闭提示', 'Dismiss')} onClick={dismiss}><X size={15} aria-hidden="true"/></button>
     </>}
   </div>;
   const settings = message && document.querySelector('dialog.settings-page-dialog[open]');

@@ -1,3 +1,4 @@
+import {tr} from '../../core/i18n';
 import {useState, type CSSProperties} from 'react';
 import {Eye, LayoutPanelLeft, Send} from 'lucide-react';
 import type {AtmosphereMaterial} from '../../core/api';
@@ -71,13 +72,13 @@ export function SettingsVisualPreview({
     <section
       className="settings-card settings-preview-card"
       data-settings-preview="true"
-      aria-label="实时视觉效果预览"
+      aria-label={tr('实时视觉效果预览', 'Live preview')}
     >
       <div className="settings-preview-head">
         <div className="settings-preview-meta">
           <div className="settings-preview-title-row">
             <Eye size={16} aria-hidden="true"/>
-            <h2>实时视觉效果预览</h2>
+            <h2>{tr('实时视觉效果预览', 'Live preview')}</h2>
             <span className="settings-preview-theme-pill">
               <span
                 className={swatchRgb ? 'theme-swatch-dot is-custom-rgb' : `theme-swatch-dot swatch-${visualBand}`}
@@ -87,23 +88,23 @@ export function SettingsVisualPreview({
               {preset.name}
             </span>
             <span className="settings-material-status" data-customized={hasSavedMaterial || unsavedMaterial}>
-              {unsavedMaterial ? '已调整 · 未保存' : hasSavedMaterial ? '已自定义材质' : materialDescriptor.label}
+              {unsavedMaterial ? tr('已调整 · 未保存', 'Edited · Unsaved') : hasSavedMaterial ? tr('已自定义材质', 'Custom effects') : materialDescriptor.label}
             </span>
           </div>
           <p className="settings-card-desc">
-            切换主题、深浅外观或调节左侧雾面参数时，画面与玻璃质感会在此实时同步。
+            {tr('切换主题、深浅外观或调节左侧雾面参数时，画面与玻璃质感会在此实时同步。', 'Switch themes, change light or dark mode, or adjust the glass effects to see changes here.')}
           </p>
         </div>
 
         <div className="settings-preview-controls">
-          <div className="settings-preview-mode-group" role="group" aria-label="预览页面形态">
+          <div className="settings-preview-mode-group" role="group" aria-label={tr('预览页面形态', 'Preview page')}>
             <button
               type="button"
               className="settings-preview-mode-btn"
               aria-pressed={previewMode === 'hero'}
               onClick={() => setPreviewMode('hero')}
             >
-              首页效果
+              {tr('首页效果', 'Home')}
             </button>
             <button
               type="button"
@@ -112,18 +113,18 @@ export function SettingsVisualPreview({
               onClick={() => setPreviewMode('workspace')}
             >
               <LayoutPanelLeft size={13} aria-hidden="true"/>
-              工作台效果
+              {tr('工作台效果', 'Workspace')}
             </button>
           </div>
 
           <SegmentedControl
-            label="外观"
+            label={tr('外观', 'Appearance')}
             value={colorMode}
             onChange={onColorModeChange}
             options={[
-              {value: 'dark', label: '深色'},
-              {value: 'light', label: '浅色'},
-              {value: 'system', label: '跟随系统'},
+              {value: 'dark', label: tr('深色', 'Dark')},
+              {value: 'light', label: tr('浅色', 'Light')},
+              {value: 'system', label: tr('跟随系统', 'System')},
             ]}
           />
         </div>
@@ -163,8 +164,8 @@ export function SettingsVisualPreview({
             <div className="settings-preview-hero-top" aria-hidden="true">
               <span className="settings-preview-brand">TuneSeek</span>
               <div className="settings-preview-top-pills">
-                <span>每日推荐</span>
-                <span>历史</span>
+                <span>{tr('每日推荐', 'Daily Picks')}</span>
+                <span>{tr('历史', 'History')}</span>
               </div>
             </div>
 
@@ -181,7 +182,7 @@ export function SettingsVisualPreview({
               )}
 
               <div className="settings-preview-composer" aria-hidden="true">
-                <span>说说想听什么感觉，或直接让助手帮你整理</span>
+                <span>{tr('说说想听什么感觉，或直接让助手帮你整理', 'Describe a sound or ask me to organize your music')}</span>
                 <span className="settings-preview-send">
                   <Send size={11}/>
                 </span>
@@ -198,19 +199,19 @@ export function SettingsVisualPreview({
           <div className="settings-preview-ws" aria-hidden="true">
             <aside className="settings-preview-sidebar">
               <div className="settings-preview-brand">TuneSeek</div>
-              <div className="settings-preview-nav-item is-active">筛选条件</div>
-              <div className="settings-preview-nav-item">筛选结果</div>
-              <div className="settings-preview-nav-item">选择歌曲</div>
+              <div className="settings-preview-nav-item is-active">{tr('筛选条件', 'Filters')}</div>
+              <div className="settings-preview-nav-item">{tr('筛选结果', 'Results')}</div>
+              <div className="settings-preview-nav-item">{tr('选择歌曲', 'Select tracks')}</div>
             </aside>
             <div className="settings-preview-ws-main">
               <div className="settings-preview-ws-bar">
-                <span>氛围工作台 · {preset.name}</span>
-                <span className="settings-preview-cta">开始筛选</span>
+                <span>{tr('氛围工作台 ·', 'Workspace ·')} {preset.name}</span>
+                <span className="settings-preview-cta">{tr('开始筛选', 'Filter tracks')}</span>
               </div>
               <div className="settings-preview-ws-card">
                 <div className="settings-preview-track-dot"/>
                 <div className="settings-preview-track-info">
-                  <strong>{preset.theme_song?.title || '夜风与弦乐的留白'}</strong>
+                  <strong>{preset.theme_song?.title || tr('夜风与弦乐的留白', 'Night breeze and strings')}</strong>
                   <div className="settings-preview-wave">
                     {MINI_WAVE_HEIGHTS.map((height, idx) => (
                       <span
@@ -224,8 +225,8 @@ export function SettingsVisualPreview({
                 <span className="settings-preview-score">92%</span>
               </div>
               <div className="settings-preview-player">
-                <span>正在预览声学玻璃层次</span>
-                <span className="settings-preview-player-pill">试听</span>
+                <span>{tr('正在预览声学玻璃层次', 'Previewing glass effects')}</span>
+                <span className="settings-preview-player-pill">{tr('试听', 'Preview')}</span>
               </div>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import {tr} from '../core/i18n';
 import {useEffect, useRef} from 'react';
 import {Square} from 'lucide-react';
 import type {Job} from '../core/api';
@@ -147,38 +148,38 @@ export function AnalyzingStage({job, totalFallback, onCancel}: Props) {
   const liveMessage = job?.message
     ? friendly(job.message)
     : phase === 'scoring'
-      ? '正在整理契合度与三档归类…'
-      : '正在对曲库进行全曲逐段声学分析…';
+      ? tr('正在整理契合度与三档归类…', "Calculating match scores and grouping results…")
+      : tr('正在对曲库进行全曲逐段声学分析…', "Analyzing each track in your library, section by section…");
 
   return (
     <section
       className="analyzing-stage"
       data-sop-step="3"
       data-analyzing-phase={phase}
-      aria-label="步骤 3 / 4 · 正在分析音频"
+      aria-label={tr("步骤 3 / 4 · 正在分析音频", "Step 3 of 4 · Analyzing audio")}
       role="status"
       aria-live="polite"
     >
       <div className="analyzing-card">
-        <span className="sop-step-pill">步骤 3 / 4 · 正在聆听分析</span>
+        <span className="sop-step-pill">{tr("步骤 3 / 4 · 正在聆听分析", "Step 3 of 4 · Analyzing tracks")}</span>
 
         <div className="analyzing-visual">
           <AnalyzingRingsCanvas progressRatio={ratio}/>
           <span className="analyzing-pct">{pct}%</span>
         </div>
 
-        <h1 className="analyzing-title">全曲逐段分析</h1>
+        <h1 className="analyzing-title">{tr("全曲逐段分析", "Full-track analysis")}</h1>
         <p className="analyzing-subtitle">{liveMessage}</p>
 
         <div className="analyzing-progress-wrap">
-          <progress aria-label="音频分析进度" value={activeDone} max={activeTotal}/>
+          <progress aria-label={tr("音频分析进度", "Audio analysis progress")} value={activeDone} max={activeTotal}/>
           <span className="analyzing-progress-count">{activeDone} / {activeTotal}</span>
         </div>
 
         {onCancel && job && (
           <div className="analyzing-actions">
             <Button variant="secondary" onClick={onCancel}>
-              <Square size={13} aria-hidden="true"/>停止分析
+              <Square size={13} aria-hidden="true"/>{tr("停止分析", "Stop analysis")}
             </Button>
           </div>
         )}

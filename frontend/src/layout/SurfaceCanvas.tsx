@@ -1,3 +1,4 @@
+import {isEnglish, tr} from '../core/i18n';
 import {useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode} from 'react';
 import {Columns2, PanelLeftClose, PanelRightClose} from 'lucide-react';
 import './surface-shell.css';
@@ -80,30 +81,30 @@ export function SurfaceCanvas({surface, split, workspace, dialogue, undoControls
 
   return <div ref={canvas} className="surface-main" data-split={split} data-resizing={dragging}
     style={split ? {gridTemplateColumns: `minmax(0, ${ratio}fr) 12px minmax(0, ${100 - ratio}fr)`} : undefined}>
-    {surface === 'workspace' && <section id="workspace-pane" className="surface-pane workspace-pane" aria-label="工作台">
+    {surface === 'workspace' && <section id="workspace-pane" className="surface-pane workspace-pane" aria-label={tr("工作台", "Workspace")}>
       <div className="pane-tools">
         {undoControls}
         {split && <button type="button" onClick={() => onFocus('chat')}>
-          <PanelLeftClose size={16} aria-hidden="true"/><span>返回纯对话</span>
+          <PanelLeftClose size={16} aria-hidden="true"/><span>{tr("返回纯对话", "Back to chat")}</span>
         </button>}
         {!split && <button type="button" onClick={onExpand}>
-          <Columns2 size={16} aria-hidden="true"/><span>展开对话</span>
+          <Columns2 size={16} aria-hidden="true"/><span>{tr("展开对话", "Expand chat")}</span>
         </button>}
       </div>
       {workspace}
     </section>}
-    {split && <div role="separator" aria-label="调整工作台和对话宽度" aria-orientation="vertical"
+    {split && <div role="separator" aria-label={tr("调整工作台和对话宽度", "Resize workspace and chat")} aria-orientation="vertical"
       aria-controls="workspace-pane" aria-valuemin={minimum} aria-valuemax={maximum} aria-valuenow={ratio}
-      aria-valuetext={`工作台 ${ratio}%`} tabIndex={0} className="surface-divider"
+      aria-valuetext={(isEnglish ? `Workspace ${ratio}%` : `工作台 ${ratio}%`)} tabIndex={0} className="surface-divider"
       onPointerDown={start} onPointerMove={move} onLostPointerCapture={finish}
       onPointerUp={finish} onPointerCancel={finish} onKeyDown={keyResize}
       onDoubleClick={() => {resize(defaultRatio); save();}}/>}
-    {(surface === 'chat' || split) && <section className="surface-pane dialogue-pane" aria-label="对话助手" data-entity-id="chat">
+    {(surface === 'chat' || split) && <section className="surface-pane dialogue-pane" aria-label={tr("对话助手", "Chat assistant")} data-entity-id="chat">
       <div className="pane-tools">
         {!split && undoControls}
         <button type="button" onClick={split ? () => onFocus('workspace') : onExpand}>
           {split ? <PanelRightClose size={16} aria-hidden="true"/> : <Columns2 size={16} aria-hidden="true"/>}
-          <span>{split ? '收起对话' : '展开工作台'}</span>
+          <span>{split ? tr('收起对话', "Collapse chat") : tr('展开工作台', "Expand workspace")}</span>
         </button>
       </div>
       <div className="chat-pane">{dialogue}</div>

@@ -1,3 +1,4 @@
+import {tr} from './i18n';
 import {useSyncExternalStore} from 'react';
 import {api, type Track} from './api';
 import {getAtmosphereState} from './themes';
@@ -172,7 +173,7 @@ function getAudio() {
   element.addEventListener('stalled',()=>{if(element.readyState<3){mediaActivelyPlaying=false;dailyLockMayContinuePlayback=false;enforceDailyLockOnElement(element);}});
   element.addEventListener('emptied',()=>{mediaActivelyPlaying=false;dailyLockMayContinuePlayback=false;enforceDailyLockOnElement(element);});
   element.addEventListener('ended',()=>{mediaActivelyPlaying=false;dailyLockMayContinuePlayback=false;const endedId=state.track?.id;update({playing:false});if(endedId)window.dispatchEvent(new CustomEvent('player-track-ended',{detail:{trackId:endedId}}));});
-  element.addEventListener('error',()=>{mediaActivelyPlaying=false;dailyLockMayContinuePlayback=false;if(state.track&&element.getAttribute('src'))update({loading:false,playing:false,error:'这首歌暂时无法播放，可以试试下一首。'});});
+  element.addEventListener('error',()=>{mediaActivelyPlaying=false;dailyLockMayContinuePlayback=false;if(state.track&&element.getAttribute('src'))update({loading:false,playing:false,error:tr('这首歌暂时无法播放，可以试试下一首。', "This track is unavailable. Try the next one.")});});
   document.addEventListener('keydown',event=>{
     if(event.defaultPrevented||event.code!=='Space'||event.repeat||event.ctrlKey||event.metaKey||event.altKey||!state.track)return;
     const target=event.target as HTMLElement|null;
@@ -282,13 +283,13 @@ async function loadTrack(track:Track,start:number) {
           return;
         }
         if(dailySkippedAny){
-          const exhaustedMsg='当前日推队列中其余曲目均暂不可播，已停止连播。';
+          const exhaustedMsg=tr('当前日推队列中其余曲目均暂不可播，已停止连播。', "No other tracks in Daily Picks are playable. Playback stopped.");
           update({loading:false,playing:false,error:exhaustedMsg});
           window.dispatchEvent(new CustomEvent('player-daily-exhausted',{detail:{lastTrack:track,message:exhaustedMsg}}));
           return;
         }
       }
-      const errMsg=timedOut?'试听准备时间有些长，请重试或换一首歌。':!track.playable&&track.source!=='local'?'这首歌受平台权限限制，无法完整播放。':'这首歌暂时无法播放，可以试试下一首。';
+      const errMsg=timedOut?tr('试听准备时间有些长，请重试或换一首歌。', "The preview is taking too long. Retry or choose another track."):!track.playable&&track.source!=='local'?tr('这首歌受平台权限限制，无法完整播放。', "NetEase restricts full playback of this track."):tr('这首歌暂时无法播放，可以试试下一首。', "This track is unavailable. Try the next one.");
       update({loading:false,playing:false,error:errMsg});
     }
   }
@@ -389,7 +390,7 @@ async function startPlayback(element:HTMLAudioElement) {
     }
   }catch{
     if(dailyQueueLocked&&state.queueSource==='daily'){update({playing:false,loading:false});return;}
-    update({loading:false,error:'暂时无法继续播放，请重试。'});
+    update({loading:false,error:tr('暂时无法继续播放，请重试。', "Couldn’t resume playback. Please try again.")});
   }
 }
 export async function resumePlayback() {

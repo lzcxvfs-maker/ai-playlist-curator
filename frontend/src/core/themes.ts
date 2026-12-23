@@ -1,3 +1,4 @@
+import {isEnglish, tr} from './i18n';
 import {useSyncExternalStore} from 'react';
 import type {CompactTrack} from '../api';
 import {themeApi, type AtmosphereMaterial} from './api';
@@ -58,9 +59,9 @@ const CUSTOM_THEME_ID_RE = /^custom_[a-zA-Z0-9_-]{4,40}$/;
 const ACCENT_RGB_RE = /^\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*$/;
 
 export const THEME_MATERIALS: Record<BuiltinThemeId, MaterialDescriptor> = {
-  default: {label: '清透空气柔光', detail: '极简呼吸光场'},
-  rain_study: {label: '暖调磨砂哑光玻璃', detail: '护眼磨砂与晚风暖光'},
-  night_drive: {label: '晴空通透琉璃', detail: '海岸阳光与清爽微光'},
+  default: {label: tr('清透空气柔光', "Soft light"), detail: tr('极简呼吸光场', "A subtle pulse of light")},
+  rain_study: {label: tr('暖调磨砂哑光玻璃', "Warm frosted glass"), detail: tr('护眼磨砂与晚风暖光', "A soft glow at dusk")},
+  night_drive: {label: tr('晴空通透琉璃', "Clear glass"), detail: tr('海岸阳光与清爽微光', "Sunlight by the coast")},
 };
 
 export const PRESET_ATMOSPHERE_MATERIALS: Record<BuiltinThemeId, AtmosphereMaterial> = {
@@ -72,13 +73,13 @@ export const PRESET_ATMOSPHERE_MATERIALS: Record<BuiltinThemeId, AtmosphereMater
 export const BUILTIN_THEMES: ThemePreset[] = [
   {
     id: 'default',
-    name: '原声',
-    tagline: '听见同频之声',
+    name: tr('原声', "Original"),
+    tagline: tr('听见同频之声', "Find your sound"),
     alt_taglines: [
-      '留一点空白给耳朵',
-      '从第一声呼吸听起',
-      '一首歌的留白',
-      '此刻，听见回声',
+      tr('留一点空白给耳朵', "Leave room to listen"),
+      tr('从第一声呼吸听起', "Start with a breath"),
+      tr('一首歌的留白', "The space between notes"),
+      tr('此刻，听见回声', "Listen for the echo"),
     ],
     image: null,
     title_image: null,
@@ -99,13 +100,13 @@ export const BUILTIN_THEMES: ThemePreset[] = [
   },
   {
     id: 'rain_study',
-    name: '晚风自习室',
-    tagline: '窗外起晚风，耳机里很安静。',
+    name: tr('晚风自习室', "Evening Study"),
+    tagline: tr('窗外起晚风，耳机里很安静。', "A quiet night in headphones"),
     alt_taglines: [
-      '落日收进页边，只剩旋律。',
-      '灯下，翻过安静一页。',
-      '笔尖走过一阵晚风。',
-      '一盏灯，一片专注。',
+      tr('落日收进页边，只剩旋律。', "Just you and the melody"),
+      tr('灯下，翻过安静一页。', "Turn a page in the lamplight"),
+      tr('笔尖走过一阵晚风。', "A breeze across the page"),
+      tr('一盏灯，一片专注。', "One light. One thought."),
     ],
     image: '/themes/rain_study.jpg',
     title_image: null,
@@ -135,13 +136,13 @@ export const BUILTIN_THEMES: ThemePreset[] = [
   },
   {
     id: 'night_drive',
-    name: '公路兜风',
-    tagline: '油门踩下去，困意甩在后视镜里。',
+    name: tr('公路兜风', "Road Trip"),
+    tagline: tr('油门踩下去，困意甩在后视镜里。', "Turn it up and hit the road"),
     alt_taglines: [
-      '高架风声配鼓点，一路清醒到底。',
-      '迎着海风踩节拍，一路清醒不犯困。',
-      '引擎与低音同频，前方一路绿灯。',
-      '放首提神的歌，把长路开短一点。',
+      tr('高架风声配鼓点，一路清醒到底。', "A beat for the open road"),
+      tr('迎着海风踩节拍，一路清醒不犯困。', "Ride the coastal breeze"),
+      tr('引擎与低音同频，前方一路绿灯。', "Bass in sync with the engine"),
+      tr('放首提神的歌，把长路开短一点。', "A song to shorten the drive"),
     ],
     image: '/themes/night_drive.jpg',
     title_image: null,
@@ -243,9 +244,9 @@ function sanitizeThemeItem(raw: Partial<ThemePreset>): ThemePreset | null {
     : [];
   return {
     id: raw.id,
-    name: (typeof raw.name === 'string' && raw.name.trim()) ? raw.name.trim() : fallbackBuiltin.name,
-    tagline: typeof raw.tagline === 'string' ? raw.tagline : fallbackBuiltin.tagline,
-    alt_taglines: isBuiltin && !alternatives.length ? fallbackBuiltin.alt_taglines : alternatives,
+    name: isBuiltin && isEnglish ? fallbackBuiltin.name : (typeof raw.name === 'string' && raw.name.trim()) ? raw.name.trim() : fallbackBuiltin.name,
+    tagline: isBuiltin && isEnglish ? fallbackBuiltin.tagline : typeof raw.tagline === 'string' ? raw.tagline : fallbackBuiltin.tagline,
+    alt_taglines: isBuiltin && (isEnglish || !alternatives.length) ? fallbackBuiltin.alt_taglines : alternatives,
     image: isBuiltin ? fallbackBuiltin.image : (typeof raw.image === 'string' && raw.image.trim() ? raw.image.trim() : null),
     title_image: typeof raw.title_image === 'string' && raw.title_image.startsWith(`/api/themes/${raw.id}/title-image?v=`)
       ? raw.title_image : null,
@@ -276,7 +277,7 @@ export function getThemeMaterial(theme: ThemePreset): MaterialDescriptor {
   }
   const base = THEME_MATERIALS[theme.base_theme_id] || THEME_MATERIALS.default;
   return {
-    label: theme.image ? `自定义背景 · ${base.label}` : `自定义 · ${base.label}`,
+    label: theme.image ? (isEnglish ? `Custom background · ${base.label}` : `自定义背景 · ${base.label}`) : (isEnglish ? `Custom · ${base.label}` : `自定义 · ${base.label}`),
     detail: theme.tagline || base.detail,
   };
 }
@@ -578,7 +579,7 @@ export async function setCustomAtmosphere(image: File | string, source: 'upload'
   const src = typeof image === 'string' ? image : await readAtmosphereFile(image);
   const rgb = await extractDominantRgb(src);
   if (revision !== atmosphereRevision) return false;
-  if (!rgb && source === 'upload') throw new Error('未能读取图片颜色，请选择含有可见内容的图片。');
+  if (!rgb && source === 'upload') throw new Error(tr('未能读取图片颜色，请选择含有可见内容的图片。', "Couldn’t sample the image colors. Choose an image with visible content."));
   state = {...state, customImage: src, customSource: source, customRgb: rgb};
   syncDom();
   emit();
@@ -604,25 +605,25 @@ export async function themeImageBlob(file: File): Promise<Blob> {
   if (signature.startsWith('\x89PNG\r\n\x1a\n')) mime = 'image/png';
   else if (signature.startsWith('\xff\xd8\xff')) mime = 'image/jpeg';
   else if (signature.startsWith('RIFF') && signature.slice(8) === 'WEBP') mime = 'image/webp';
-  else throw new Error('请选择有效的 JPG、PNG 或 WebP 图片。');
+  else throw new Error(tr('请选择有效的 JPG、PNG 或 WebP 图片。', "Choose a valid JPG, PNG or WebP image."));
   return file.slice(0, file.size, mime);
 }
 
 export async function readAtmosphereFile(file: File): Promise<string> {
-  if (file.size > 12 * 1024 * 1024) throw new Error('图片超过 12MB，请换一张轻一些的图片');
+  if (file.size > 12 * 1024 * 1024) throw new Error(tr('图片超过 12MB，请换一张轻一些的图片', "Choose an image smaller than 12 MB."));
   const blob = await themeImageBlob(file);
   const url = URL.createObjectURL(blob);
   try {
     const img = new Image();
     img.src = url;
-    await img.decode().catch(() => { throw new Error('图片解码失败，请选择完整的 JPG、PNG 或 WebP 图片。'); });
+    await img.decode().catch(() => { throw new Error(tr('图片解码失败，请选择完整的 JPG、PNG 或 WebP 图片。', "Couldn’t decode the image. Choose a valid JPG, PNG or WebP file.")); });
     const maxEdge = 1600;
     const ratio = Math.min(1, maxEdge / Math.max(img.naturalWidth, img.naturalHeight));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(img.naturalWidth * ratio));
     canvas.height = Math.max(1, Math.round(img.naturalHeight * ratio));
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('暂时无法读取这张图片');
+    if (!ctx) throw new Error(tr('暂时无法读取这张图片', "Couldn’t read this image."));
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     return canvas.toDataURL(blob.type, 0.86);
   } finally {

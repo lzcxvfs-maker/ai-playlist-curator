@@ -1,3 +1,5 @@
+import {presetDescription} from '../core/criteriaLabels';
+import {isEnglish, tr} from '../core/i18n';
 import {FavoriteButton, Favorites} from '../components/Favorites';
 import {useContext,useCallback,useEffect,useId,useLayoutEffect,useMemo,useRef,useState,type JSX} from 'react';
 import {Check,Cloud,Download,Music2,MoreHorizontal,Plus,Trash2,X,Folder,FolderInput,Pencil,ChevronDown,ChevronRight} from 'lucide-react';
@@ -113,7 +115,7 @@ function FolderCheckbox({folder,selected,disabled,onToggle}:{folder:LibraryFolde
     <input
       ref={ref}
       type="checkbox"
-      aria-label={`选择文件夹《${folder.name}》`}
+      aria-label={(isEnglish ? `Select folder “${folder.name}”` : `选择文件夹《${folder.name}》`)}
       disabled={disabled || !total}
       checked={allSelected}
       onChange={event => onToggle(event.target.checked)}
@@ -138,11 +140,11 @@ function SavedRows<T extends {id:string;name:string}>({items,label,target,childr
     setRequested(index<0?0:Math.floor(index/TRACK_PAGE_SIZE));
   },[target,items,setRequested]);
   return <>
-    {items.length>TRACK_PAGE_SIZE&&<input type="search" aria-label={'搜索'+label} placeholder={'搜索'+label}
+    {items.length>TRACK_PAGE_SIZE&&<input type="search" aria-label={tr('搜索', "Search ")+label} placeholder={tr('搜索', "Search ")+label}
       value={query} onChange={event=>{setQuery(event.target.value);setRequested(0);}}/>}
-    <TrackPager label={label} page={page} unit="项"/>
+    <TrackPager label={label} page={page} unit={tr("项", "items")}/>
     {page.items.map(children)}
-    {!matches.length&&query&&<p role="status">没有匹配的{label}</p>}
+    {!matches.length&&query&&<p role="status">{tr("没有匹配的", "No matching ")}{label}</p>}
   </>;
 }
 
@@ -215,7 +217,7 @@ export function StudioView(p:StudioViewProps):JSX.Element {
           setSavedResponse(savedRequest);
         }
       }).catch(()=>{
-        if(!controller.signal.aborted)setError('读取失败，请重试');
+        if(!controller.signal.aborted)setError(tr('读取失败，请重试', "Couldn’t load. Try again."));
       }).finally(()=>{
         if(!controller.signal.aborted)setFetching(false);
       });
@@ -225,7 +227,7 @@ export function StudioView(p:StudioViewProps):JSX.Element {
       void musicApi.playlists(controller.signal).then(result=>{
         if(!controller.signal.aborted)setCloudLists(result.playlists);
       }).catch(()=>{
-        if(!controller.signal.aborted)setError('读取歌单失败');
+        if(!controller.signal.aborted)setError(tr('读取歌单失败', "Couldn’t load playlists"));
       }).finally(()=>{
         if(!controller.signal.aborted)setFetching(false);
       });
@@ -246,7 +248,7 @@ export function StudioView(p:StudioViewProps):JSX.Element {
       const inset=item?Math.max(20,(pane.clientHeight-anchor.offsetHeight)/2):20;
       pane.scrollTop=!item&&target.kind==='playlist'?0:pane.scrollTop+offset-inset;
     }
-    if(target.id&&!item)p.onNotice('这条记录已不在列表中，可能已撤销或删除。');
+    if(target.id&&!item)p.onNotice(tr('这条记录已不在列表中，可能已撤销或删除。', "This item may have been deleted or undone."));
   }
   useEffect(()=>{
     const target=p.savedTarget;
@@ -270,7 +272,7 @@ export function StudioView(p:StudioViewProps):JSX.Element {
     if(!ids.length){
       const response=await p.bus.execute({
         type:'import.cloud',actor:'user',tier:'T2',targetKey:'library',
-        summary:`导入《${playlist.name}》`,
+        summary:(isEnglish ? `Import “${playlist.name}”` : `导入《${playlist.name}》`),
         do:()=>musicApi.importPlaylist(playlist.id),
       });
       if('result' in response&&response.result){
@@ -281,7 +283,7 @@ export function StudioView(p:StudioViewProps):JSX.Element {
       }
     }
     if(ids.length){
-      await p.onChange(prev=>({scope_ids:[...new Set([...prev.scope_ids,...ids])]}),'导入歌单到曲目');
+      await p.onChange(prev=>({scope_ids:[...new Set([...prev.scope_ids,...ids])]}),tr('导入歌单到曲目', "Import playlist tracks"));
     }
   }
 
@@ -290,7 +292,7 @@ export function StudioView(p:StudioViewProps):JSX.Element {
   const scored=new Map(p.scores?.results.map(r=>[r.track_id,r]));
   const ranks=new Map(p.scores?.results.map((r,i)=>[r.track_id,i]));
   const list=p.payload.scope_ids.map(id=>lookup.get(id)).filter((t):t is Track=>!!t&&!restricted.has(t.id)&&(p.resultView==='all'||(p.resultView==='accepted'?!!scored.get(t.id)?.accepted:!!scored.get(t.id)?.included)));
-  list.sort((a,b)=>sort==='title'?a.title.localeCompare(b.title,'zh-CN'):(ranks.get(a.id)??1e9)-(ranks.get(b.id)??1e9));
+  list.sort((a,b)=>sort==='title'?a.title.localeCompare(b.title,isEnglish?'en':'zh-CN'):(ranks.get(a.id)??1e9)-(ranks.get(b.id)??1e9));
   const positiveRefs=p.payload.criteria.positive_ids.map(id=>lookup.get(id)).filter((t):t is Track=>!!t&&!restricted.has(t.id));
   const running=!!p.job&&['queued','running'].includes(p.job.status);
   const scanning=running||!!p.screening||!!p.analysisPending;
@@ -359,14 +361,14 @@ export function StudioView(p:StudioViewProps):JSX.Element {
   const directTemplateActive=Boolean(p.templateDirectMode&&activeThemePreset.has_preset);
 
   const steps = [
-    {id: 'library' as const, num: 1, label: TAB_LABELS.scope, count: `${p.payload.scope_ids.length} 首`, done: p.payload.scope_ids.length > 0},
+    {id: 'library' as const, num: 1, label: TAB_LABELS.scope, count: (isEnglish ? `${p.payload.scope_ids.length} tracks` : `${p.payload.scope_ids.length} 首`), done: p.payload.scope_ids.length > 0},
     {id: 'taste' as const, num: 2, label: TAB_LABELS.taste, count: '', done: hasFeeling},
-    {id: 'results' as const, num: 3, label: TAB_LABELS.results, count: scanning ? '分析中' : hasResults ? `${selected} 首` : '', done: !scanning && selected > 0},
+    {id: 'results' as const, num: 3, label: TAB_LABELS.results, count: scanning ? tr('分析中', "Analyzing") : hasResults ? (isEnglish ? `${selected} tracks` : `${selected} 首`) : '', done: !scanning && selected > 0},
   ];
 
-  return <section className="studio-main v2-workspace" aria-label="音乐工作台" data-view={activeTab}>
+  return <section className="studio-main v2-workspace" aria-label={tr("音乐工作台", "Music workspace")} data-view={activeTab}>
     {activeTab !== 'saved' ? (
-      <nav className="workflow-stepper" aria-label="选歌步骤">
+      <nav className="workflow-stepper" aria-label={tr("选歌步骤", "Playlist steps")}>
         {steps.map((step, index) => {
           const isCurrent = activeTab === step.id;
           const isSkipped = step.id === 'taste' && directTemplateActive;
@@ -384,7 +386,7 @@ export function StudioView(p:StudioViewProps):JSX.Element {
                 {(step.done || isSkipped) && !isCurrent ? <Check size={13}/> : step.num}
               </span>
               <span>{step.label}</span>
-              {isSkipped && <span className="workflow-step-skip-tag">直出时套用</span>}
+              {isSkipped && <span className="workflow-step-skip-tag">{tr("直出时套用", "Quick mode preset")}</span>}
               {step.count && <span className="workflow-step-count">({step.count})</span>}
             </button>
           </span>;
@@ -415,43 +417,43 @@ export function StudioView(p:StudioViewProps):JSX.Element {
       </nav>
     ) : (
       <header className="v2-view-heading saved-heading">
-        <h1>歌单与配方</h1>
-        {loadedSaved&&!fetching&&<nav aria-label="跳到已保存内容">
-          <button onClick={p.onOpenPlaylists}>歌单 {playlists.length}</button>
-          <button onClick={p.onOpenRecipes}>配方 {standards.length}</button>
+        <h1>{tr("歌单与配方", "Playlists & recipes")}</h1>
+        {loadedSaved&&!fetching&&<nav aria-label={tr("跳到已保存内容", "Jump to saved items")}>
+          <button onClick={p.onOpenPlaylists}>{tr("歌单", "Playlist")} {playlists.length}</button>
+          <button onClick={p.onOpenRecipes}>{tr("配方", "Recipe")} {standards.length}</button>
         </nav>}
       </header>
     )}
 
-    {p.takeover&&<div className="takeover-card"><span>你接管了操作，助手已暂停</span><Button variant="secondary" onClick={p.onResume}>让它继续</Button><Button variant="ghost" onClick={p.onKeep}>放弃剩余步骤</Button></div>}
+    {p.takeover&&<div className="takeover-card"><span>{tr("你接管了操作，助手已暂停", "You took over. The assistant is paused.")}</span><Button variant="secondary" onClick={p.onResume}>{tr("让它继续", "Resume")}</Button><Button variant="ghost" onClick={p.onKeep}>{tr("放弃剩余步骤", "Cancel remaining steps")}</Button></div>}
 
     {activeTab==='library'&&<div className="tracks-unified">
-      <section className="tracks-import-zone" aria-label="导入音乐来源">
+      <section className="tracks-import-zone" aria-label={tr("导入音乐来源", "Music sources")}>
         <div className="tracks-import-header">
-          <h2>导入音乐</h2>
+          <h2>{tr("导入音乐", "Import music")}</h2>
           <div className="row-actions">
-            <Button variant="secondary" onClick={p.onImport}>导入本地音乐</Button>
-            <Button variant="secondary" onClick={()=>setReuseRequest({favoritesOnly:false})}>已有曲库</Button>
+            <Button variant="secondary" onClick={p.onImport}>{tr("导入本地音乐", "Import local music")}</Button>
+            <Button variant="secondary" onClick={()=>setReuseRequest({favoritesOnly:false})}>{tr("已有曲库", "Existing library")}</Button>
           </div>
         </div>
         <section className="v2-cloud">
           <header>
-            <h3>网易云</h3>
+            <h3>{tr("网易云", "NetEase")}</h3>
             {p.connected===true&&<Button variant="secondary" disabled={working} onClick={()=>void run(async()=>{
               const result=await musicApi.importLikes();
-              await p.onAddToLibrary(result.tracks,{folderId:'netease:likes',folderName:'我喜欢的音乐',folderKind:'likes',addToScope:true});
+              await p.onAddToLibrary(result.tracks,{folderId:'netease:likes',folderName:tr('我喜欢的音乐', "Liked music"),folderKind:'likes',addToScope:true});
               p.onImported('likes',result.tracks.map(t=>t.id));
-            })}>导入喜欢</Button>}
+            })}>{tr("导入喜欢", "Import likes")}</Button>}
           </header>
           {p.connected===true?<>
-            {fetching&&<p role="status">读取中…</p>}
+            {fetching&&<p role="status">{tr("读取中…", "Loading…")}</p>}
             <PlaylistPreviewList playlists={cloudLists} onImport={importPlaylist} imported={validImported} scopeIds={scopeSet} tracks={p.tracks}/>
-          </>:<Button variant="secondary" onClick={p.onOpenSettings}>连接网易云</Button>}
+          </>:<Button variant="secondary" onClick={p.onOpenSettings}>{tr("连接网易云", "Connect NetEase")}</Button>}
           <details className="cloud-search">
-            <summary>搜索单曲</summary>
+            <summary>{tr("搜索单曲", "Search tracks")}</summary>
             <form onSubmit={event=>{event.preventDefault();void run(async()=>setSongs((await musicApi.search(cloudQuery)).songs));}}>
-              <input aria-label="搜索歌曲或歌手" value={cloudQuery} onChange={event=>setCloudQuery(event.target.value)} placeholder="歌曲或歌手"/>
-              <Button variant="secondary" type="submit" disabled={working||!cloudQuery.trim()}>搜索</Button>
+              <input aria-label={tr("搜索歌曲或歌手", "Search tracks or artists")} value={cloudQuery} onChange={event=>setCloudQuery(event.target.value)} placeholder={tr("歌曲或歌手", "Track or artist")}/>
+              <Button variant="secondary" type="submit" disabled={working||!cloudQuery.trim()}>{tr("搜索", "Search")}</Button>
             </form>
             {songs?.map(song=><div className="preview-song" key={song.platform_id}>
               {song.cover&&<img src={song.cover} alt="" width={32} height={32}/>}
@@ -460,7 +462,7 @@ export function StudioView(p:StudioViewProps):JSX.Element {
               <Button variant="secondary" disabled={working} onClick={()=>void run(async()=>{
                 const result=await musicApi.importSongs([song.platform_id]);
                 await p.onAddToLibrary(result.tracks,{addToScope:true});
-              })}>导入</Button>
+              })}>{tr("导入", "Import")}</Button>
             </div>)}
           </details>
         </section>
@@ -499,77 +501,77 @@ export function StudioView(p:StudioViewProps):JSX.Element {
     {activeTab==='results'&&<section data-entity-id="workspace">
       <div className="v2-results-toolbar" data-entity-id="playlist-actions">
         <div className="results-summary-group">
-          <span className="results-count">{scanning ? (p.analysisPending&&!running?'正在更新分析结果…':`正在全曲逐段分析 ${scanDone}/${scanTotal}`) : `入选 ${selected} 首 · 共 ${totalDisplayCount} 首${selected > 0 && includedDuration > 0 ? ` · 约 ${formatMinutes(includedDuration)} 分钟` : ''}`}</span>
+          <span className="results-count">{scanning ? (p.analysisPending&&!running?tr('正在更新分析结果…', "Updating results…"):(isEnglish ? `Analyzing full tracks ${scanDone}/${scanTotal}` : `正在全曲逐段分析 ${scanDone}/${scanTotal}`)) : (isEnglish ? `${selected} of ${totalDisplayCount} selected${selected > 0 && includedDuration > 0 ? (isEnglish ? ` · about ${formatMinutes(includedDuration)} min` : ` · 约 ${formatMinutes(includedDuration)} 分钟`) : ''}` : `入选 ${selected} 首 · 共 ${totalDisplayCount} 首${selected > 0 && includedDuration > 0 ? (isEnglish ? ` · about ${formatMinutes(includedDuration)} min` : ` · 约 ${formatMinutes(includedDuration)} 分钟`) : ''}`)}</span>
           {!scanning&&hasTierSummary&&(
-            <span className="results-tier-summary" aria-label="三档归类统计">
-              <span className="results-tier-item" data-tier="recommended">推荐入选 {tierCounts.recommended}</span>
+            <span className="results-tier-summary" aria-label={tr("三档归类统计", "Match groups")}>
+              <span className="results-tier-item" data-tier="recommended">{tr("推荐入选", "Recommended")} {tierCounts.recommended}</span>
               <span className="results-tier-sep" aria-hidden="true">·</span>
-              <span className="results-tier-item" data-tier="borderline">边缘待选 {tierCounts.borderline}</span>
+              <span className="results-tier-item" data-tier="borderline">{tr("边缘待选", "Borderline")} {tierCounts.borderline}</span>
               <span className="results-tier-sep" aria-hidden="true">·</span>
-              <span className="results-tier-item" data-tier="excluded">暂不推荐 {tierCounts.excluded}</span>
+              <span className="results-tier-item" data-tier="excluded">{tr("暂不推荐", "Not recommended")} {tierCounts.excluded}</span>
               {unscoredCount>0&&<>
                 <span className="results-tier-sep" aria-hidden="true">·</span>
-                <span className="results-tier-item is-unscored">未分析 {unscoredCount}</span>
+                <span className="results-tier-item is-unscored">{tr("未分析", "Not analyzed")} {unscoredCount}</span>
               </>}
             </span>
           )}
         </div>
         <div className="row-actions">
-          <Button variant="secondary" onClick={()=>setSort(sort==='score'?'title':'score')}>{sort==='score'?'按歌名':'按契合度'}</Button>
-          {p.onOpenCreateTheme&&<Button variant="secondary" disabled={p.loading||p.adjusting||scanning} onClick={p.onOpenCreateTheme}>存为主题</Button>}
-          <Button variant="primary" disabled={p.loading||p.adjusting||scanning} onClick={()=>{if(!selected){setEmptySaveNotice(true);return;}setEmptySaveNotice(false);setQuickSaveOpen(true);}}>保存为歌单</Button>
-          <Button variant="cloud-write" disabled={p.loading||p.adjusting||scanning} onClick={()=>{if(!selected){setEmptySaveNotice(true);return;}setEmptySaveNotice(false);p.onSave('cloud');}}><Cloud size={14} className="cloud-write-icon" aria-hidden="true"/>发布</Button>
+          <Button variant="secondary" onClick={()=>setSort(sort==='score'?'title':'score')}>{sort==='score'?tr('按歌名', "By title"):tr('按契合度', "By match")}</Button>
+          {p.onOpenCreateTheme&&<Button variant="secondary" disabled={p.loading||p.adjusting||scanning} onClick={p.onOpenCreateTheme}>{tr("存为主题", "Save as theme")}</Button>}
+          <Button variant="primary" disabled={p.loading||p.adjusting||scanning} onClick={()=>{if(!selected){setEmptySaveNotice(true);return;}setEmptySaveNotice(false);setQuickSaveOpen(true);}}>{tr("保存为歌单", "Save as playlist")}</Button>
+          <Button variant="cloud-write" disabled={p.loading||p.adjusting||scanning} onClick={()=>{if(!selected){setEmptySaveNotice(true);return;}setEmptySaveNotice(false);p.onSave('cloud');}}><Cloud size={14} className="cloud-write-icon" aria-hidden="true"/>{tr("发布", "Publish")}</Button>
         </div>
       </div>
-      {emptySaveNotice&&!selected&&<p className="results-inline-notice" role="status">当前还没有入选歌曲，拖动入选线或固定要留下的歌</p>}
+      {emptySaveNotice&&!selected&&<p className="results-inline-notice" role="status">{tr("当前还没有入选歌曲，拖动入选线或固定要留下的歌", "No tracks selected. Move the cutoff or pin tracks to keep them.")}</p>}
       {!scanning&&hasResults&&<p className="layer-status-readout results-layer-readout" data-layer-mode={layerSummary.mode}>{layerSummary.text}</p>}
       {running&&(()=>{
-        const phaseLabel=p.job?.message?friendly(p.job.message):'全曲逐段分析中';
+        const phaseLabel=p.job?.message?friendly(p.job.message):tr('全曲逐段分析中', "Analyzing full tracks");
         return <div className="v2-job v4-job-status" role="status">
           <span className="v4-job-status-text"><AgentNoteGlyph state="thinking"/><span>{phaseLabel}</span><span>{scanDone} / {scanTotal}</span></span>
-          <progress aria-label="聆听分析进度" value={scanDone} max={Math.max(1,scanTotal)}/>
-          <Button variant="secondary" onClick={p.onCancel}>停止</Button>
+          <progress aria-label={tr("聆听分析进度", "Analysis progress")} value={scanDone} max={Math.max(1,scanTotal)}/>
+          <Button variant="secondary" onClick={p.onCancel}>{tr("停止", "Stop")}</Button>
         </div>;
       })()}
-      {showJobBanner&&p.job&&<StateRegion state="error" message={friendly(p.job.message)||'分析未完成'} onRetry={p.onAnalyze} onDismiss={()=>setDismissedJobId(p.job!.id)}/>}
-      <StateRegion state={p.error?'error':p.loading?'loading':!list.length&&!positiveRefs.length?'empty':'default'} message={p.error||(p.loading?'整理中…':!list.length&&!positiveRefs.length?'暂无结果':undefined)} onRetry={p.onRetry}>
-        {p.resultView!=='all'&&<Button variant="secondary" onClick={p.onShowAll}>全部歌曲</Button>}
-        <TrackList key={p.resultView} tracks={list} allTracks={p.tracks} scores={p.scores} payload={p.payload} highlight={p.highlight} sort={sort} busy={p.adjusting||!!p.screening} hideCutoff={p.resultView!=='all'} onPreviewCutoff={handlePreviewCutoff} screened={hasResults||scanning} scanning={scanning} hasFeeling={hasFeeling} positiveRefs={positiveRefs} canUndo={p.canUndo} onUndo={p.onUndo} onRelaxTaste={()=>p.onTabChange('taste')} onRemove={id=>void run(()=>p.onChange(prev=>({scope_ids:prev.scope_ids.filter(value=>value!==id)}),'移出范围'))} onOverride={p.onOverride} onReference={p.onReference} onCutoff={p.onCutoff}/>
+      {showJobBanner&&p.job&&<StateRegion state="error" message={friendly(p.job.message)||tr('分析未完成', "Analysis incomplete")} onRetry={p.onAnalyze} onDismiss={()=>setDismissedJobId(p.job!.id)}/>}
+      <StateRegion state={p.error?'error':p.loading?'loading':!list.length&&!positiveRefs.length?'empty':'default'} message={p.error||(p.loading?tr('整理中…', "Organizing…"):!list.length&&!positiveRefs.length?tr('暂无结果', "No results yet"):undefined)} onRetry={p.onRetry}>
+        {p.resultView!=='all'&&<Button variant="secondary" onClick={p.onShowAll}>{tr("全部歌曲", "All tracks")}</Button>}
+        <TrackList key={p.resultView} tracks={list} allTracks={p.tracks} scores={p.scores} payload={p.payload} highlight={p.highlight} sort={sort} busy={p.adjusting||!!p.screening} hideCutoff={p.resultView!=='all'} onPreviewCutoff={handlePreviewCutoff} screened={hasResults||scanning} scanning={scanning} hasFeeling={hasFeeling} positiveRefs={positiveRefs} canUndo={p.canUndo} onUndo={p.onUndo} onRelaxTaste={()=>p.onTabChange('taste')} onRemove={id=>void run(()=>p.onChange(prev=>({scope_ids:prev.scope_ids.filter(value=>value!==id)}),tr('移出范围', "Remove from selection")))} onOverride={p.onOverride} onReference={p.onReference} onCutoff={p.onCutoff}/>
       </StateRegion>
       {!!p.scores?.restricted.length&&<details className="restricted">
-        <summary>暂不可用 {p.scores.restricted.length}</summary>
-        <PagedTracks label="暂不可用歌曲" items={p.scores.restricted} resetKey={p.job?.id||''}>
+        <summary>{tr("暂不可用", "Unavailable")} {p.scores.restricted.length}</summary>
+        <PagedTracks label={tr("暂不可用歌曲", "Unavailable tracks")} items={p.scores.restricted} resetKey={p.job?.id||''}>
           {page=>page.map(track=><div className="restricted-row" key={track.track_id}>
             <strong>{track.title}</strong><p>{friendly(track.message)}</p>
-            <Button variant="secondary" disabled={!track.can_match_local} onClick={()=>p.onMatch(track.track_id)}>匹配本地</Button>
+            <Button variant="secondary" disabled={!track.can_match_local} onClick={()=>p.onMatch(track.track_id)}>{tr("匹配本地", "Find local copy")}</Button>
           </div>)}
         </PagedTracks>
       </details>}
     </section>}
 
     {activeTab==='saved'&&<div className="v2-saved" ref={savedList}>
-      {!loadedSaved||fetching?(error?null:<StateRegion state="loading" message="读取中…"/>):<>
-        <section data-saved-kind="playlist" tabIndex={-1} aria-label="成品歌单">
-          <h2>成品歌单</h2>
-          {!playlists.length&&<div className="saved-empty"><p className="muted">暂无歌单。在筛选结果中选择「保存为歌单」，就能在这里再次打开。</p>
-            <Button variant="secondary" onClick={()=>p.onTabChange(hasResults?'results':'library')}>{hasResults?'查看筛选结果':'去选择歌曲'}</Button></div>}
-          <SavedRows label="成品歌单" items={playlists} target={p.savedTarget?.kind==='playlist'?p.savedTarget:undefined}>{playlist=>{
+      {!loadedSaved||fetching?(error?null:<StateRegion state="loading" message={tr("读取中…", "Loading…")}/>):<>
+        <section data-saved-kind="playlist" tabIndex={-1} aria-label={tr("成品歌单", "Playlists")}>
+          <h2>{tr("成品歌单", "Playlists")}</h2>
+          {!playlists.length&&<div className="saved-empty"><p className="muted">{tr("暂无歌单。在筛选结果中选择「保存为歌单」，就能在这里再次打开。", "No playlists yet. Choose Save as playlist in Results to reopen one here.")}</p>
+            <Button variant="secondary" onClick={()=>p.onTabChange(hasResults?'results':'library')}>{hasResults?tr('查看筛选结果', "View results"):tr('去选择歌曲', "Select tracks")}</Button></div>}
+          <SavedRows label={tr("成品歌单", "Playlists")} items={playlists} target={p.savedTarget?.kind==='playlist'?p.savedTarget:undefined}>{playlist=>{
             const menuOpen=savedMenuId===playlist.id;
             return <article className={`saved-card${menuOpen?' has-open-menu':''}`} key={playlist.id} data-saved-id={playlist.id} tabIndex={-1} aria-label={playlist.name}>
-              <div><h3>{playlist.name}</h3><span>{playlist.track_ids.length} 首</span></div>
+              <div><h3>{playlist.name}</h3><span>{playlist.track_ids.length} {tr("首", "tracks")}</span></div>
               <div className="row-actions">
-                <Button variant="secondary" onClick={()=>p.onSelectPlaylist(playlist)}>打开</Button>
-                {playlist.status!=='published'&&<Button variant="cloud-write" onClick={()=>p.onPublishPlaylist(playlist)}><Cloud size={14} className="cloud-write-icon" aria-hidden="true"/>发布</Button>}
+                <Button variant="secondary" onClick={()=>p.onSelectPlaylist(playlist)}>{tr("打开", "Open")}</Button>
+                {playlist.status!=='published'&&<Button variant="cloud-write" onClick={()=>p.onPublishPlaylist(playlist)}><Cloud size={14} className="cloud-write-icon" aria-hidden="true"/>{tr("发布", "Publish")}</Button>}
                 <div className="row-more-wrap">
-                  <Button variant="icon" className="row-more-trigger" aria-label={`《${playlist.name}》更多操作`} aria-expanded={menuOpen} aria-haspopup="menu" title="更多操作" onClick={()=>setSavedMenuId(menuOpen?null:playlist.id)}><MoreHorizontal size={16} aria-hidden="true"/></Button>
-                  {menuOpen&&<div className="row-more-menu" role="menu" aria-label={`《${playlist.name}》更多操作`}>
+                  <Button variant="icon" className="row-more-trigger" aria-label={(isEnglish ? `More options for “${playlist.name}”` : `《${playlist.name}》更多操作`)} aria-expanded={menuOpen} aria-haspopup="menu" title={tr("更多操作", "More options")} onClick={()=>setSavedMenuId(menuOpen?null:playlist.id)}><MoreHorizontal size={16} aria-hidden="true"/></Button>
+                  {menuOpen&&<div className="row-more-menu" role="menu" aria-label={(isEnglish ? `More options for “${playlist.name}”` : `《${playlist.name}》更多操作`)}>
                     <a role="menuitem" href={`/api/playlists/${encodeURIComponent(playlist.id)}/export`} onClick={()=>setSavedMenuId(null)}>
                       <Download size={14} aria-hidden="true"/>
-                      <span>导出</span>
+                      <span>{tr("导出", "Export")}</span>
                     </a>
                     <button type="button" role="menuitem" className="is-danger" onClick={()=>{setSavedMenuId(null);setConfirmation({kind:'playlists',id:playlist.id,name:playlist.name});}}>
                       <Trash2 size={14} aria-hidden="true"/>
-                      <span>删除</span>
+                      <span>{tr("删除", "Delete")}</span>
                     </button>
                   </div>}
                 </div>
@@ -577,16 +579,16 @@ export function StudioView(p:StudioViewProps):JSX.Element {
             </article>;
           }}</SavedRows>
         </section>
-        <section data-saved-kind="recipe" tabIndex={-1} aria-label="听感配方">
-          <h2>听感配方</h2>
-          {!standards.length&&<div className="saved-empty"><p className="muted">暂无配方。在筛选条件中选择「保存配方」，下次可以用同样的条件筛选其他歌曲。</p>
-            <Button variant="secondary" onClick={()=>p.onTabChange('taste')}>去设置条件</Button></div>}
-          <SavedRows label="听感配方" items={standards} target={p.savedTarget?.kind==='recipe'?p.savedTarget:undefined}>{standard=><article className="saved-card" key={standard.id} data-saved-id={standard.id} tabIndex={-1} aria-label={standard.name}>
+        <section data-saved-kind="recipe" tabIndex={-1} aria-label={tr("听感配方", "Recipes")}>
+          <h2>{tr("听感配方", "Recipes")}</h2>
+          {!standards.length&&<div className="saved-empty"><p className="muted">{tr("暂无配方。在筛选条件中选择「保存配方」，下次可以用同样的条件筛选其他歌曲。", "No recipes yet. Choose Save recipe in Filters to reuse these settings on other tracks.")}</p>
+            <Button variant="secondary" onClick={()=>p.onTabChange('taste')}>{tr("去设置条件", "Open filters")}</Button></div>}
+          <SavedRows label={tr("听感配方", "Recipes")} items={standards} target={p.savedTarget?.kind==='recipe'?p.savedTarget:undefined}>{standard=><article className="saved-card" key={standard.id} data-saved-id={standard.id} tabIndex={-1} aria-label={standard.name}>
             <div><h3>{standard.name}</h3>
-              <span>{standard.payload.description||'筛选条件'} · 正向参考 {standard.payload.positive_ids.length} 首 · 避开 {standard.payload.negative_ids.length} 首</span></div>
+              <span>{presetDescription(standard.payload.description)||tr('筛选条件', "Filters")} {tr("· 正向参考", "· Positive")} {standard.payload.positive_ids.length} {tr("首 · 避开", "· Avoid")} {standard.payload.negative_ids.length} {tr("首", "tracks")}</span></div>
             <div className="row-actions">
-              <Button variant="secondary" onClick={()=>p.onSelectStandard(standard)}>应用</Button>
-              <Button variant="ghost" onClick={()=>setConfirmation({kind:'criteria',id:standard.id,name:standard.name})}>删除</Button>
+              <Button variant="secondary" onClick={()=>p.onSelectStandard(standard)}>{tr("应用", "Apply")}</Button>
+              <Button variant="ghost" onClick={()=>setConfirmation({kind:'criteria',id:standard.id,name:standard.name})}>{tr("删除", "Delete")}</Button>
             </div>
           </article>}</SavedRows>
         </section>
@@ -594,10 +596,10 @@ export function StudioView(p:StudioViewProps):JSX.Element {
     </div>}
 
     {error&&<StateRegion state="error" message={error} onRetry={()=>setReload(n=>n+1)}/>}
-    <ConfirmDialog open={!!confirmation} title="删除本地记录？" description={confirmation?.name||''} confirmLabel="删除" variant="danger" onClose={()=>setConfirmation(null)} onConfirm={async()=>{
+    <ConfirmDialog open={!!confirmation} title={tr("删除本地记录？", "Delete local record?")} description={confirmation?.name||''} confirmLabel={tr("删除", "Delete")} variant="danger" onClose={()=>setConfirmation(null)} onConfirm={async()=>{
       if(!confirmation)return;
       const item=confirmation;
-      await p.bus.execute({type:'local.delete',actor:'user',tier:'T3',summary:'删除本地记录',do:()=>api(`/${item.kind}/${encodeURIComponent(item.id)}`,undefined,'DELETE')});
+      await p.bus.execute({type:'local.delete',actor:'user',tier:'T3',summary:tr('删除本地记录', "Delete local record"),do:()=>api(`/${item.kind}/${encodeURIComponent(item.id)}`,undefined,'DELETE')});
       window.dispatchEvent(new CustomEvent('library-item-deleted',{detail:{resource_type:item.kind==='playlists'?'playlist':'criteria',resource_id:item.id}}));
       setReload(n=>n+1);
     }}/>
@@ -643,7 +645,7 @@ function ScopeSection({p,activeThemePreset,directTemplateActive}:{p:StudioViewPr
     try{
       await p.onChange(prev=>({
         scope_ids:include?[...new Set([...prev.scope_ids,...ids])]:prev.scope_ids.filter(id=>!ids.includes(id)),
-      }),'调整筛选范围');
+      }),tr('调整筛选范围', "Edit selection"));
     }catch(e){
       setSelection(p.payload.scope_ids);
       setError((e as Error).message);
@@ -673,15 +675,15 @@ function ScopeSection({p,activeThemePreset,directTemplateActive}:{p:StudioViewPr
   return <section className="scope-view" data-entity-id="scope" id="scope-section">
     <div className="scope-toolbar">
       <div className="scope-toolbar-meta">
-        <span>当前范围：已选 {selected.size} 首 · 已缓存 {cachedCount} 首</span>
-        <SegmentedControl label="范围曲目筛选" value={filter} options={[{value:'all',label:'全部'},{value:'selected',label:`已选 (${selected.size})`}]} onChange={setFilter}/>
+        <span>{tr("当前范围：已选", "Selected")} {selected.size} {tr("首 · 已缓存", "· Cached")} {cachedCount} {tr("首", "tracks")}</span>
+        <SegmentedControl label={tr("范围曲目筛选", "Filter tracks")} value={filter} options={[{value:'all',label:tr('全部', "All")},{value:'selected',label:(isEnglish ? `Selected (${selected.size})` : `已选 (${selected.size})`)}]} onChange={setFilter}/>
       </div>
       <div className="row-actions">
-        <Button variant="secondary" disabled={p.adjusting||!matched.length} onClick={()=>void set(matched.map(t=>t.id),true)}>全选</Button>
-        <Button variant="ghost" disabled={p.adjusting||!selected.size} onClick={()=>void set(p.payload.scope_ids,false)}>清空</Button>
+        <Button variant="secondary" disabled={p.adjusting||!matched.length} onClick={()=>void set(matched.map(t=>t.id),true)}>{tr("全选", "Select all")}</Button>
+        <Button variant="ghost" disabled={p.adjusting||!selected.size} onClick={()=>void set(p.payload.scope_ids,false)}>{tr("清空", "Clear")}</Button>
       </div>
     </div>
-    <input aria-label="搜索范围歌曲" placeholder="搜索曲库" value={query} onChange={event=>setQuery(event.target.value)}/>
+    <input aria-label={tr("搜索范围歌曲", "Search selection")} placeholder={tr("搜索曲库", "Search library")} value={query} onChange={event=>setQuery(event.target.value)}/>
     {folders.length>0&&<div className="scope-folders">
       {folders.map(folder=><FolderCheckbox
         key={folder.id}
@@ -691,45 +693,45 @@ function ScopeSection({p,activeThemePreset,directTemplateActive}:{p:StudioViewPr
         onToggle={checked=>void set(folder.track_ids,checked)}
       />)}
     </div>}
-    <PagedTracks label="选择歌曲" items={tracks} resetKey={filter+query}>
+    <PagedTracks label={tr("选择歌曲", "Select tracks")} items={tracks} resetKey={filter+query}>
     {page=><div className="scope-tracks">
       {page.length?page.map(track=><div className="scope-track" key={track.id} data-track-id={track.id}>
-        <input type="checkbox" aria-label={`选择范围《${track.title}》`} disabled={p.adjusting} checked={selected.has(track.id)} onChange={event=>void set([track.id],event.target.checked)}/>
-        <button className="compact-track-play" aria-description="播放" onClick={()=>void playTrack(track,{startSeconds:0})}>
+        <input type="checkbox" aria-label={(isEnglish ? `Select “${track.title}”` : `选择范围《${track.title}》`)} disabled={p.adjusting} checked={selected.has(track.id)} onChange={event=>void set([track.id],event.target.checked)}/>
+        <button className="compact-track-play" aria-description={tr("播放", "Play")} onClick={()=>void playTrack(track,{startSeconds:0})}>
           {track.cover?<img src={coverUrl(track)} alt="" width={36} height={36}/>:<Music2 size={20}/>}
-          <span><strong>{track.title}</strong><small>{track.artist||'本地音乐'}</small></span>
+          <span><strong>{track.title}</strong><small>{track.artist||tr('本地音乐', "Local music")}</small></span>
         </button>
         <TrackStatusTag track={track}/>
-      </div>):<p className="scope-empty muted">{query.trim()?'没有匹配的曲目':filter==='selected'?'暂无已选歌曲，可切换到「全部」勾选或从上方导入。':'曲库还是空的，先导入本地音乐或连接网易云。'}</p>}
+      </div>):<p className="scope-empty muted">{query.trim()?tr('没有匹配的曲目', "No matching tracks"):filter==='selected'?tr('暂无已选歌曲，可切换到「全部」勾选或从上方导入。', "No tracks selected. Switch to All or import music above."):tr('曲库还是空的，先导入本地音乐或连接网易云。', "Your library is empty. Import local music or connect NetEase.")}</p>}
     </div>}
     </PagedTracks>
     {error&&<p role="alert">{error}</p>}
     {emptyScopeNotice && !selected.size && <div className="empty-scope-banner" role="status">
       {p.tracks.length > 0 ? <>
-        <span className="empty-scope-banner-copy">还没有选择要筛选的歌曲</span>
+        <span className="empty-scope-banner-copy">{tr("还没有选择要筛选的歌曲", "Select tracks to filter.")}</span>
         <div className="row-actions">
           {directTemplateActive ? (
-            <Button variant="primary" disabled={busy} onClick={()=>{setEmptyScopeNotice(false);void p.onApplyThemeAndScreen?.(activeThemePreset,true).catch(e=>setError(friendly((e as Error).message)));}}>使用全部曲库 ({p.tracks.length} 首) 按「{activeThemePreset.name}」直接出歌</Button>
+            <Button variant="primary" disabled={busy} onClick={()=>{setEmptyScopeNotice(false);void p.onApplyThemeAndScreen?.(activeThemePreset,true).catch(e=>setError(friendly((e as Error).message)));}}>{tr("使用全部曲库 (", "Use entire library (")}{p.tracks.length} {tr("首) 按「", "tracks) with “")}{activeThemePreset.name}{tr("」直接出歌", "”")}</Button>
           ) : (
-            <Button variant="primary" disabled={busy} onClick={()=>{setEmptyScopeNotice(false);void p.onUseAllAndScreen(p.payload.criteria.description).catch(e=>setError(friendly((e as Error).message)));}}>使用全部曲库 ({p.tracks.length} 首) 并开始</Button>
+            <Button variant="primary" disabled={busy} onClick={()=>{setEmptyScopeNotice(false);void p.onUseAllAndScreen(p.payload.criteria.description).catch(e=>setError(friendly((e as Error).message)));}}>{tr("使用全部曲库 (", "Use entire library (")}{p.tracks.length} {tr("首) 并开始", "tracks) and start")}</Button>
           )}
-          <Button variant="secondary" onClick={p.onImport}>去导入</Button>
+          <Button variant="secondary" onClick={p.onImport}>{tr("去导入", "Import music")}</Button>
         </div>
       </> : <>
-        <span className="empty-scope-banner-copy">曲库还是空的，先导入几首歌</span>
+        <span className="empty-scope-banner-copy">{tr("曲库还是空的，先导入几首歌", "Import a few tracks to get started.")}</span>
         <div className="row-actions">
-          <Button variant="primary" onClick={p.onImport}>导入本地音乐</Button>
-          <Button variant="secondary" onClick={p.onOpenSettings}>连接网易云</Button>
+          <Button variant="primary" onClick={p.onImport}>{tr("导入本地音乐", "Import local music")}</Button>
+          <Button variant="secondary" onClick={p.onOpenSettings}>{tr("连接网易云", "Connect NetEase")}</Button>
         </div>
       </>}
     </div>}
     <footer className="scope-footer">
       {directTemplateActive ? <>
-        <Button variant="secondary" onClick={()=>p.onTabChange('taste')}>查看筛选条件</Button>
-        <Button variant="primary" disabled={busy} onClick={handleTemplateDirectScreen}>{directRunning?`正在按「${activeThemePreset.name}」出歌…`:`按「${activeThemePreset.name}」直接出歌`}</Button>
+        <Button variant="secondary" onClick={()=>p.onTabChange('taste')}>{tr("查看筛选条件", "Review filters")}</Button>
+        <Button variant="primary" disabled={busy} onClick={handleTemplateDirectScreen}>{directRunning?(isEnglish ? `Filtering with “${activeThemePreset.name}”…` : `正在按「${activeThemePreset.name}」出歌…`):(isEnglish ? `Use “${activeThemePreset.name}” now` : `按「${activeThemePreset.name}」直接出歌`)}</Button>
       </> : <>
-        <Button variant="secondary" disabled={busy} onClick={handleDirectScreen}>{p.screening||running?'筛选中…':'直接筛选'}</Button>
-        <Button variant="primary" onClick={()=>p.onTabChange('taste')}>下一步：筛选条件</Button>
+        <Button variant="secondary" disabled={busy} onClick={handleDirectScreen}>{p.screening||running?tr('筛选中…', "Filtering…"):tr('直接筛选', "Filter now")}</Button>
+        <Button variant="primary" onClick={()=>p.onTabChange('taste')}>{tr("下一步：筛选条件", "Next · Filters")}</Button>
       </>}
     </footer>
   </section>;
@@ -749,14 +751,14 @@ function SessionLibraryOrganizer({p,reuseRequest}:{p:StudioViewProps;reuseReques
   const selected=checked.filter(id=>scope.has(id)&&lookup.has(id));
   const reuseTracks=modal==='reuse'?p.tracks.filter(t=>(!favoritesOnly||favorites?.ids.has(t.id))&&matches(t,reuseQuery.trim().toLocaleLowerCase())):[];
   const restrictedIds=new Set(p.scores?.restricted.map(row=>row.track_id));
-  const selectableIds=new Set(reuseTracks.filter(t=>!restrictedIds.has(t.id)&&!(/试听片段|仅试听|无播放权|VIP|版权|地区限制/.test(t.error||''))&&(t.source==='netease'||t.playable)).map(t=>t.id));
+  const selectableIds=new Set(reuseTracks.filter(t=>!restrictedIds.has(t.id)&&!(/试听片段|仅试听|无播放权|VIP|版权|地区限制|未授权|preview only|preview clip|copyright|regional restriction|not licensed|playback rights|not authorized/i.test(t.error||''))&&(t.source==='netease'||t.playable)).map(t=>t.id));
   const reuseSelection=new Set(reuseIds);
   const allReuseChecked=selectableIds.size>0&&Array.from(selectableIds).every(id=>reuseSelection.has(id));
 
   useEffect(()=>{const element=dialog.current!;if(modal&&!element.open)element.showModal();else if(!modal&&element.open)element.close();},[modal]);
   useEffect(()=>{if(lastReuse.current!==reuseRequest){lastReuse.current=reuseRequest;openReuse();}},[reuseRequest]);
 
-  async function run(work:()=>Promise<unknown>){if(busyRef.current)return;busyRef.current=true;setBusy(true);setError('');try{await work();}catch{setError('暂时没能保存调整，请重试。');}finally{busyRef.current=false;setBusy(false);}}
+  async function run(work:()=>Promise<unknown>){if(busyRef.current)return;busyRef.current=true;setBusy(true);setError('');try{await work();}catch{setError(tr('暂时没能保存调整，请重试。', "Couldn’t save changes. Try again."));}finally{busyRef.current=false;setBusy(false);}}
   const blocked=busy||p.adjusting;
   const toggle=(items:string[],value:string)=>items.includes(value)?items.filter(id=>id!==value):[...items,value];
   function openMove(trackIds:string[]){setMoving(trackIds);setTarget(folders[0]?.id||'new');setNewName('');setModal('move');}
@@ -770,87 +772,87 @@ function SessionLibraryOrganizer({p,reuseRequest}:{p:StudioViewProps;reuseReques
   function row(track:Track,folderId?:string){
     const checkId=`${id}-check-${folderId||'flat'}-${track.id}`;
     return <div className="library-track session-library-track" key={track.id} data-track-id={track.id} onClick={event=>{if(!(event.target as HTMLElement).closest('button,input,a,label'))void playTrack(track,{startSeconds:0});}}>
-      {batch&&<div className="library-check"><input id={checkId} type="checkbox" disabled={blocked} checked={selected.includes(track.id)} onChange={()=>setChecked(items=>toggle(items,track.id))}/><label htmlFor={checkId} className="sr-only">选择《{track.title}》</label></div>}
+      {batch&&<div className="library-check"><input id={checkId} type="checkbox" disabled={blocked} checked={selected.includes(track.id)} onChange={()=>setChecked(items=>toggle(items,track.id))}/><label htmlFor={checkId} className="sr-only">{isEnglish ? `Select “${track.title}”` : `选择《${track.title}》`}</label></div>}
       {track.cover?<img className="cover" src={coverUrl(track)} alt="" loading="lazy"/>:<span className="cover"><Music2 aria-hidden="true"/></span>}
-      <button className="library-track-title compact-track-play" aria-description="播放" onClick={()=>void playTrack(track,{startSeconds:0})}><span><strong>{track.title}</strong><small>{track.artist||'本地音乐'}</small></span></button>
+      <button className="library-track-title compact-track-play" aria-description={tr("播放", "Play")} onClick={()=>void playTrack(track,{startSeconds:0})}><span><strong>{track.title}</strong><small>{track.artist||tr('本地音乐', "Local music")}</small></span></button>
       <TrackStatusTag track={track}/>
       <div className="library-track-actions">
-        {!folderId&&<Button variant="icon" disabled={blocked} aria-label={`归入文件夹：《${track.title}》`} onClick={()=>openMove([track.id])}><FolderInput size={16} aria-hidden="true"/></Button>}
-        <Button variant="icon" disabled={blocked} aria-label={`移出《${track.title}》`} onClick={()=>void run(()=>p.onRemoveTracksFromSession([track.id]))}><X size={16} aria-hidden="true"/></Button>
+        {!folderId&&<Button variant="icon" disabled={blocked} aria-label={(isEnglish ? `Move “${track.title}” to folder` : `归入文件夹：《${track.title}》`)} onClick={()=>openMove([track.id])}><FolderInput size={16} aria-hidden="true"/></Button>}
+        <Button variant="icon" disabled={blocked} aria-label={(isEnglish ? `Remove from “${track.title}”` : `移出《${track.title}》`)} onClick={()=>void run(()=>p.onRemoveTracksFromSession([track.id]))}><X size={16} aria-hidden="true"/></Button>
       </div>
     </div>;
   }
 
   return <>
     <details className="tracks-folder-manage" data-entity-id="library">
-      <summary>整理文件夹 · {folders.length} 个文件夹 · {members.length} 首</summary>
-      <section className="library-local" aria-label="本地曲库">
+      <summary>{tr("整理文件夹 ·", "Organize ·")} {folders.length} {tr("个文件夹 ·", "folders ·")} {members.length} {tr("首", "tracks")}</summary>
+      <section className="library-local" aria-label={tr("本地曲库", "Local library")}>
         <div className="source-library-heading">
-          <h2>本对话文件夹 · {members.length}</h2>
+          <h2>{tr("本对话文件夹 ·", "Chat folders ·")} {members.length}</h2>
           <div className="library-toolbar">
-            <SegmentedControl label="歌曲视图" value={view} options={[{value:'folders',label:'文件夹'},{value:'flat',label:'平铺'}]} disabled={blocked} onChange={value=>void run(()=>p.onUpdateLibraryView(value))}/>
-            <Button variant="secondary" aria-label="新建文件夹" disabled={blocked||folders.length>=100} onClick={()=>{setEditing('new');setName('');}}><Plus size={15} aria-hidden="true"/>文件夹</Button>
-            <Button variant="secondary" aria-expanded={batch} aria-controls={`${id}-bulk`} disabled={blocked} onClick={()=>{setBatch(!batch);setChecked([]);}}>批量管理</Button>
+            <SegmentedControl label={tr("歌曲视图", "Track view")} value={view} options={[{value:'folders',label:tr('文件夹', "Folders")},{value:'flat',label:tr('平铺', "List")}]} disabled={blocked} onChange={value=>void run(()=>p.onUpdateLibraryView(value))}/>
+            <Button variant="secondary" aria-label={tr("新建文件夹", "New folder")} disabled={blocked||folders.length>=100} onClick={()=>{setEditing('new');setName('');}}><Plus size={15} aria-hidden="true"/>{tr("文件夹", "Folders")}</Button>
+            <Button variant="secondary" aria-expanded={batch} aria-controls={`${id}-bulk`} disabled={blocked} onClick={()=>{setBatch(!batch);setChecked([]);}}>{tr("批量管理", "Manage tracks")}</Button>
           </div>
         </div>
-        {batch&&<div id={`${id}-bulk`} className="library-bulk-panel" role="group" aria-label="批量管理歌曲"><span role="status">已选 {selected.length} 首</span><Button variant="secondary" disabled={blocked||!ids.length} onClick={()=>setChecked(selected.length===ids.length?[]:ids)}>{selected.length===ids.length&&ids.length?'取消全选':'全选'}</Button><Button variant="secondary" disabled={blocked||!selected.length} onClick={()=>openMove(selected)}>移入文件夹</Button><Button variant="secondary" disabled={blocked||!selected.length} onClick={()=>void run(async()=>{await p.onRemoveTracksFromSession(selected);setChecked([]);})}>删除选中</Button><Button variant="danger" disabled={blocked||!ids.length} onClick={()=>setClear(true)}>清空全部</Button></div>}
-        {editing&&<form className="library-folder-editor" onSubmit={event=>{event.preventDefault();void run(saveFolder);}}><div className="field"><label htmlFor={`${id}-folder-name`}>{editing==='new'?'文件夹名称':'新的文件夹名称'}</label><input id={`${id}-folder-name`} autoFocus maxLength={100} value={name} onChange={event=>setName(event.target.value)}/></div><div className="row-actions"><Button variant="primary" type="submit" disabled={blocked||!name.trim()}>保存文件夹</Button><Button variant="secondary" disabled={busy} onClick={()=>setEditing(null)}>取消</Button></div></form>}
-        {!!members.length&&<div className="field"><label className="sr-only" htmlFor={`${id}-search`}>搜索曲库</label><input id={`${id}-search`} placeholder="搜索文件夹曲目" value={query} maxLength={100} onChange={event=>setQuery(event.target.value)}/></div>}
-        {!members.length&&<div className="library-empty"><Music2 aria-hidden="true"/><p>暂无已归档文件夹曲目</p></div>}
+        {batch&&<div id={`${id}-bulk`} className="library-bulk-panel" role="group" aria-label={tr("批量管理歌曲", "Manage multiple tracks")}><span role="status">{tr("已选", "Selected")} {selected.length} {tr("首", "tracks")}</span><Button variant="secondary" disabled={blocked||!ids.length} onClick={()=>setChecked(selected.length===ids.length?[]:ids)}>{selected.length===ids.length&&ids.length?tr('取消全选', "Deselect all"):tr('全选', "Select all")}</Button><Button variant="secondary" disabled={blocked||!selected.length} onClick={()=>openMove(selected)}>{tr("移入文件夹", "Move to folder")}</Button><Button variant="secondary" disabled={blocked||!selected.length} onClick={()=>void run(async()=>{await p.onRemoveTracksFromSession(selected);setChecked([]);})}>{tr("删除选中", "Delete selected")}</Button><Button variant="danger" disabled={blocked||!ids.length} onClick={()=>setClear(true)}>{tr("清空全部", "Clear all")}</Button></div>}
+        {editing&&<form className="library-folder-editor" onSubmit={event=>{event.preventDefault();void run(saveFolder);}}><div className="field"><label htmlFor={`${id}-folder-name`}>{editing==='new'?tr('文件夹名称', "Folder name"):tr('新的文件夹名称', "New folder name")}</label><input id={`${id}-folder-name`} autoFocus maxLength={100} value={name} onChange={event=>setName(event.target.value)}/></div><div className="row-actions"><Button variant="primary" type="submit" disabled={blocked||!name.trim()}>{tr("保存文件夹", "Save folder")}</Button><Button variant="secondary" disabled={busy} onClick={()=>setEditing(null)}>{tr("取消", "Cancel")}</Button></div></form>}
+        {!!members.length&&<div className="field"><label className="sr-only" htmlFor={`${id}-search`}>{tr("搜索曲库", "Search library")}</label><input id={`${id}-search`} placeholder={tr("搜索文件夹曲目", "Search folder tracks")} value={query} maxLength={100} onChange={event=>setQuery(event.target.value)}/></div>}
+        {!members.length&&<div className="library-empty"><Music2 aria-hidden="true"/><p>{tr("暂无已归档文件夹曲目", "No tracks in folders")}</p></div>}
         {view==='folders'?<div className="library-folders">{folders.map(folder=>{const all=folder.track_ids.filter(id=>scope.has(id)).map(id=>lookup.get(id)).filter((t):t is Track=>!!t),nameMatch=folder.name.toLocaleLowerCase().includes(term),visible=all.filter(t=>nameMatch||matches(t)),open=!!term||expanded.includes(folder.id);if(term&&!nameMatch&&!visible.length)return null;return <article className="library-folder" key={folder.id} data-folder-id={folder.id}>
-          <div className="library-folder-heading"><Button variant="ghost" className="library-folder-toggle" aria-expanded={open} aria-controls={`${id}-folder-${folder.id}`} onClick={()=>setExpanded(items=>toggle(items,folder.id))}>{open?<ChevronDown aria-hidden="true" size={16}/>:<ChevronRight aria-hidden="true" size={16}/>}<Folder aria-hidden="true" size={16}/><span>{folder.name} · {all.length} 首</span></Button><div className="library-toolbar"><Button variant="icon" disabled={blocked} aria-label={`重命名《${folder.name}》`} onClick={()=>{setEditing(folder.id);setName(folder.name);}}><Pencil size={15} aria-hidden="true"/></Button><Button variant="icon" disabled={blocked} aria-label={`移出此夹：《${folder.name}》`} onClick={()=>void run(()=>p.onRemoveFolder(folder.id))}><X size={15} aria-hidden="true"/></Button></div></div>
+          <div className="library-folder-heading"><Button variant="ghost" className="library-folder-toggle" aria-expanded={open} aria-controls={`${id}-folder-${folder.id}`} onClick={()=>setExpanded(items=>toggle(items,folder.id))}>{open?<ChevronDown aria-hidden="true" size={16}/>:<ChevronRight aria-hidden="true" size={16}/>}<Folder aria-hidden="true" size={16}/><span>{folder.name} · {all.length} {tr("首", "tracks")}</span></Button><div className="library-toolbar"><Button variant="icon" disabled={blocked} aria-label={(isEnglish ? `Rename “${folder.name}”` : `重命名《${folder.name}》`)} onClick={()=>{setEditing(folder.id);setName(folder.name);}}><Pencil size={15} aria-hidden="true"/></Button><Button variant="icon" disabled={blocked} aria-label={(isEnglish ? `Remove “${folder.name}” from folder` : `移出此夹：《${folder.name}》`)} onClick={()=>void run(()=>p.onRemoveFolder(folder.id))}><X size={15} aria-hidden="true"/></Button></div></div>
           <div id={`${id}-folder-${folder.id}`} hidden={!open} className="library-folder-content">
             {open&&(visible.length?<PagedTracks label={folder.name} items={visible} resetKey={term}>
               {page=>page.map(t=>row(t,folder.id))}
-            </PagedTracks>:<p>暂无曲目</p>)}
+            </PagedTracks>:<p>{tr("暂无曲目", "No tracks yet")}</p>)}
           </div>
         </article>;})}
           {loose.some(id=>lookup.has(id))&&<section className="library-ungrouped">
-            <h3>未分组</h3>
-            <PagedTracks label="未分组歌曲" items={loose.map(id=>lookup.get(id)).filter((t):t is Track=>!!t&&matches(t))} resetKey={term}>
+            <h3>{tr("未分组", "Unsorted")}</h3>
+            <PagedTracks label={tr("未分组歌曲", "Unsorted tracks")} items={loose.map(id=>lookup.get(id)).filter((t):t is Track=>!!t&&matches(t))} resetKey={term}>
               {page=><div className="library-grid">{page.map(t=>row(t))}</div>}
             </PagedTracks>
           </section>}
-        </div>:<PagedTracks label="本对话曲库" items={members.filter(t=>matches(t))} resetKey={term}>
+        </div>:<PagedTracks label={tr("本对话曲库", "Chat library")} items={members.filter(t=>matches(t))} resetKey={term}>
           {page=><div className="library-grid">{page.map(t=>row(t))}</div>}
         </PagedTracks>}
-        {!!members.length&&term&&!members.some(t=>matches(t))&&!folders.some(f=>f.name.toLocaleLowerCase().includes(term))&&<p role="status">无匹配曲目</p>}
+        {!!members.length&&term&&!members.some(t=>matches(t))&&!folders.some(f=>f.name.toLocaleLowerCase().includes(term))&&<p role="status">{tr("无匹配曲目", "No matching tracks")}</p>}
         {error&&<p role="alert">{error}</p>}
       </section>
     </details>
-    <ConfirmDialog open={clear} title="清空曲库？" description="只从这次筛选移除，不会删除已缓存的音频和分析记录，之后可随时重新引入。" confirmLabel="确认清空" variant="danger" onClose={()=>setClear(false)} onConfirm={async()=>{await p.onClearSessionLibrary();setChecked([]);setBatch(false);}}/>
+    <ConfirmDialog open={clear} title={tr("清空曲库？", "Clear library?")} description={tr("只从这次筛选移除，不会删除已缓存的音频和分析记录，之后可随时重新引入。", "Only removes tracks from this selection. Cached audio and analysis will remain available for reuse.")} confirmLabel={tr("确认清空", "Clear library")} variant="danger" onClose={()=>setClear(false)} onConfirm={async()=>{await p.onClearSessionLibrary();setChecked([]);setBatch(false);}}/>
     <dialog ref={dialog} className="library-dialog" aria-labelledby={`${id}-dialog-title`} onCancel={event=>{if(busy)event.preventDefault();}} onClose={()=>{setModal(null);setError('');}}>
-      <h1 id={`${id}-dialog-title`} className="dialog-title">{modal==='move'?'移入文件夹':'从已存曲库引入'}</h1>
-      {modal==='move'&&<p>{`将选中的 ${moving.length} 首歌曲整理到一个文件夹。`}</p>}
+      <h1 id={`${id}-dialog-title`} className="dialog-title">{modal==='move'?tr('移入文件夹', "Move to folder"):tr('从已存曲库引入', "Add from saved library")}</h1>
+      {modal==='move'&&<p>{(isEnglish ? `Move ${moving.length} selected tracks to a folder.` : `将选中的 ${moving.length} 首歌曲整理到一个文件夹。`)}</p>}
       {modal==='reuse'&&<>
-        <div className="field"><label htmlFor={`${id}-reuse-search`}>搜索已存歌曲</label><input id={`${id}-reuse-search`} autoFocus value={reuseQuery} disabled={busy} onChange={event=>setReuseQuery(event.target.value)} maxLength={100}/></div>
+        <div className="field"><label htmlFor={`${id}-reuse-search`}>{tr("搜索已存歌曲", "Search saved tracks")}</label><input id={`${id}-reuse-search`} autoFocus value={reuseQuery} disabled={busy} onChange={event=>setReuseQuery(event.target.value)} maxLength={100}/></div>
         <div className="library-toolbar">
           <Button variant="secondary" aria-pressed={favoritesOnly} onClick={()=>setFavoritesOnly(value=>!value)}>
-            {favoritesOnly?'查看全部':'只看喜欢'} · {favorites?.ids.size??0}
+            {favoritesOnly?tr('查看全部', "View all"):tr('只看喜欢', "Favorites only")} · {favorites?.ids.size??0}
           </Button>
-          <span>已选 {reuseIds.length} 首</span>
+          <span>{tr("已选", "Selected")} {reuseIds.length} {tr("首", "tracks")}</span>
           <Button variant="secondary" disabled={busy||!selectableIds.size} onClick={()=>setReuseIds(items=>allReuseChecked
             ?items.filter(id=>!selectableIds.has(id)):[...new Set([...items,...selectableIds])])}>
-            {allReuseChecked?'取消全选':'全选'}
+            {allReuseChecked?tr('取消全选', "Deselect all"):tr('全选', "Select all")}
           </Button>
         </div>
-        <PagedTracks label="已有曲库" items={reuseTracks} resetKey={String(favoritesOnly)+reuseQuery} compact>
+        <PagedTracks label={tr("已有曲库", "Existing library")} items={reuseTracks} resetKey={String(favoritesOnly)+reuseQuery} compact>
           {(page,index)=><div className="library-reuse-list" key={index}>
             {page.map(t=><PickerTrackRow key={t.id} track={t} checkId={`${id}-reuse-${t.id}`} checked={reuseSelection.has(t.id)}
               disabled={busy} rowClassName="library-reuse-row" trailing={<FavoriteButton track={t}/>}
-              subtitle={`${t.artist||'本地音乐'}${t.error?' · 暂不可试听':t.analysis?' · 可直接复用':''}`}
+              subtitle={`${t.artist||tr('本地音乐', "Local music")}${t.error?tr(' · 暂不可试听', " · Preview unavailable"):t.analysis?tr(' · 可直接复用', " · Ready to reuse"):''}`}
               onToggle={()=>setReuseIds(items=>toggle(items,t.id))}/>)}
-            {!page.length&&<p className="muted picker-empty">{favoritesOnly&&!reuseQuery?'还没有喜欢的歌。点歌曲旁的心形，即可在本机收藏。':'还没有匹配的已存歌曲。'}</p>}
+            {!page.length&&<p className="muted picker-empty">{favoritesOnly&&!reuseQuery?tr('还没有喜欢的歌。点歌曲旁的心形，即可在本机收藏。', "Tap the heart next to a track to add it to local favorites."):tr('还没有匹配的已存歌曲。', "No matching saved tracks.")}</p>}
           </div>}
         </PagedTracks>
         <PickerNowPlayingBar/>
       </>}
-      <div className="field"><label htmlFor={`${id}-target`}>目标文件夹</label><select id={`${id}-target`} value={target} disabled={busy} onChange={event=>setTarget(event.target.value)}>{modal==='reuse'&&<option value="">未分组</option>}{folders.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}{folders.length<100&&<option value="new">新建文件夹</option>}</select></div>
-      {target==='new'&&<div className="field"><label htmlFor={`${id}-new-name`}>新文件夹名称</label><input id={`${id}-new-name`} value={newName} disabled={busy} onChange={event=>setNewName(event.target.value)} maxLength={100}/></div>}
+      <div className="field"><label htmlFor={`${id}-target`}>{tr("目标文件夹", "Destination folder")}</label><select id={`${id}-target`} value={target} disabled={busy} onChange={event=>setTarget(event.target.value)}>{modal==='reuse'&&<option value="">{tr("未分组", "Unsorted")}</option>}{folders.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}{folders.length<100&&<option value="new">{tr("新建文件夹", "New folder")}</option>}</select></div>
+      {target==='new'&&<div className="field"><label htmlFor={`${id}-new-name`}>{tr("新文件夹名称", "New folder name")}</label><input id={`${id}-new-name`} value={newName} disabled={busy} onChange={event=>setNewName(event.target.value)} maxLength={100}/></div>}
       {error&&<p role="alert">{error}</p>}
       <footer>
-        <Button variant="secondary" disabled={busy} onClick={()=>dialog.current?.close()}>取消</Button>
-        <Button variant="primary" disabled={busy||(modal==='reuse'&&!reuseIds.length)||(target==='new'&&!newName.trim())||(modal==='move'&&!target)} onClick={()=>void run(submitModal)}>{busy?'正在整理…':modal==='move'?'确认移入':'引入并加入曲目'}</Button>
+        <Button variant="secondary" disabled={busy} onClick={()=>dialog.current?.close()}>{tr("取消", "Cancel")}</Button>
+        <Button variant="primary" disabled={busy||(modal==='reuse'&&!reuseIds.length)||(target==='new'&&!newName.trim())||(modal==='move'&&!target)} onClick={()=>void run(submitModal)}>{busy?tr('正在整理…', "Organizing…"):modal==='move'?tr('确认移入', "Move tracks"):tr('引入并加入曲目', "Import and select")}</Button>
       </footer>
     </dialog>
   </>;

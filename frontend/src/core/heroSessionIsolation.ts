@@ -32,7 +32,7 @@ function sameCriteriaAsDefault(criteria: Payload['criteria']): boolean {
   for (const [key, expected] of Object.entries(initialCriteria)) {
     const actual = values[key];
     // SessionPayload's backend default name differs from the workspace label.
-    if (key === 'name' && (actual === undefined || actual === '新的听感标准' || actual === expected)) continue;
+    if (key === 'name' && (actual === undefined || ['新的听感标准', '我的听感标准', 'New filters', 'My filters'].includes(String(actual)) || actual === expected)) continue;
     if (actual === undefined) continue;
     if (!sameDefaultValue(actual, expected)) return false;
   }

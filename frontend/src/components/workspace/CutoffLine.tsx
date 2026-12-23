@@ -1,3 +1,5 @@
+import {isEnglish, tr} from '../../core/i18n';
+import {trackCount} from './workspaceText';
 import {formatMinutes} from '../../core/api';
 import {useEffect,useRef,type PointerEvent} from 'react';
 import {Minus,Plus,GripHorizontal} from 'lucide-react';
@@ -30,10 +32,10 @@ export function CutoffLine({count,total,offset=0,includedCount,seconds,highlight
     cleanup.current=clear;window.addEventListener('pointermove',move);window.addEventListener('pointerup',end,{once:true});window.addEventListener('pointercancel',cancel,{once:true});
   }
   return <div ref={element} className="cutoff-line" style={{order:count*2}} data-entity-id="cutoff" data-ai-highlight={highlight} data-cutoff-count={count}>
-    <Button className="cutoff-step-btn" aria-label="少选一首" title="少选一首" disabled={busy||count===0} reason={busy?'正在保存调整':'已到第一首之前'} onClick={()=>onChange(Math.max(0,count-1))}><Minus size={14}/></Button>
-    <button type="button" className="cutoff-handle" title="上下拖动，调整要留下的首数" disabled={busy} onPointerDown={start}>
-      <GripHorizontal size={16}/><span>以上 {includedCount} 首将收入歌单 · 约 {formatMinutes(seconds)} 分钟</span>
+    <Button className="cutoff-step-btn" aria-label={tr("少选一首", "Keep one fewer track")} title={tr("少选一首", "Keep one fewer track")} disabled={busy||count===0} reason={busy?tr('正在保存调整', "Saving changes"):tr('已到第一首之前', "Already above the first track")} onClick={()=>onChange(Math.max(0,count-1))}><Minus size={14}/></Button>
+    <button type="button" className="cutoff-handle" title={tr("上下拖动，调整要留下的首数", "Drag up or down to change how many tracks to keep")} disabled={busy} onPointerDown={start}>
+      <GripHorizontal size={16}/><span>{isEnglish ? `${trackCount(includedCount)} selected · about` : `以上 ${includedCount} 首将收入歌单 · 约`} {formatMinutes(seconds)} {tr("分钟", "min")}</span>
     </button>
-    <Button className="cutoff-step-btn" aria-label="多选一首" title="多选一首" disabled={busy||count>=total} reason={busy?'正在保存调整':'已经选到最后一首'} onClick={()=>onChange(Math.min(total,count+1))}><Plus size={14}/></Button>
+    <Button className="cutoff-step-btn" aria-label={tr("多选一首", "Keep one more track")} title={tr("多选一首", "Keep one more track")} disabled={busy||count>=total} reason={busy?tr('正在保存调整', "Saving changes"):tr('已经选到最后一首', "All tracks selected")} onClick={()=>onChange(Math.min(total,count+1))}><Plus size={14}/></Button>
   </div>;
 }

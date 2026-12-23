@@ -1,3 +1,4 @@
+import {isEnglish, locale, tr} from './i18n';
 export {initialCriteria, duration} from '../api';
 export type {Track, CompactTrack, Account, Job, SegmentPoint, FilterMode, ResultComponents, TrackTier, TierCounts} from '../api';
 import type {Criteria as BaseCriteria, Standard as BaseStandard, Playlist as BasePlaylist, Result, Track, CompactTrack, Account, TrackTier, TierCounts} from '../api';
@@ -40,17 +41,17 @@ export async function api<T>(path:string, body?:unknown, method?:string, signal?
   let response:Response;
   try {
     response = await fetch('/api'+path, {method:method || (body===undefined?'GET':'POST'), signal,
-      headers:body===undefined || body instanceof FormData?undefined:{'Content-Type':'application/json'},
+      headers:{'Accept-Language':locale, ...(body===undefined || body instanceof FormData ? {} : {'Content-Type':'application/json'})},
       body:body===undefined?undefined:body instanceof FormData?body:JSON.stringify(body)});
   } catch(e) {
     if (e instanceof Error && e.name==='AbortError') throw e;
-    throw new ApiError('暂时连不上本地服务，请稍后重试。',0,true);
+    throw new ApiError(tr('暂时连不上本地服务，请稍后重试。', "Couldn’t reach the local service. Try again shortly."),0,true);
   }
   if(!response.ok) {
     let detail='';
-    try {const data=await response.json();if(typeof data.detail==='string')detail=data.detail.trim();else if(Array.isArray(data.detail))detail=data.detail.map((item:{msg?:string})=>item.msg||'').join('；');}catch{/* Fall back to the status below. */}
+    try {const data=await response.json();if(typeof data.detail==='string')detail=data.detail.trim();else if(Array.isArray(data.detail))detail=data.detail.map((item:{msg?:string})=>item.msg||'').join(tr('；', '. '));}catch{/* Fall back to the status below. */}
     if(/Traceback|\bat .+\(.+:\d+|Bearer\s|sk-[a-z0-9]|(?:api[_ -]?key|authorization|password)\s*[:=]/i.test(detail))detail='';
-    const fallback=response.status===401?'请先在设置中扫码连接网易云。':response.status===403?'当前账号暂时不能完成这项操作，请检查连接。':response.status===409?'这项内容正在处理或已有关联，请稍后查看。':response.status===404?'这项内容已不存在，请刷新后重试。':response.status===422?'这次内容还不能处理，请检查选择后重试。':'暂时没能完成，请稍后重试。';
+    const fallback=response.status===401?tr('请先在设置中扫码连接网易云。', "Scan the QR code in Settings to connect NetEase first."):response.status===403?tr('当前账号暂时不能完成这项操作，请检查连接。', "Check your NetEase connection and account permissions."):response.status===409?tr('这项内容正在处理或已有关联，请稍后查看。', "This item is busy or already linked. Check back shortly."):response.status===404?tr('这项内容已不存在，请刷新后重试。', "This item no longer exists. Refresh and try again."):response.status===422?tr('这次内容还不能处理，请检查选择后重试。', "Check your selection and try again."):tr('暂时没能完成，请稍后重试。', "Something went wrong. Please try again.");
     throw new ApiError(detail?friendly(detail.slice(0,500)):fallback,response.status,[502,503,504].includes(response.status));
   }
   return response.json();
@@ -58,6 +59,9 @@ export async function api<T>(path:string, body?:unknown, method?:string, signal?
 
 // Model prose is untrusted UI text. Keep explanations approachable even with an older server/model.
 export function friendly(text:string):string {
+  // The Chinese jargon filter matches parts of ordinary English words and
+  // would turn actionable labels like "API key" into "audio details".
+  if (isEnglish) return text;
   const titles:string[]=[];const protectedText=text.replace(/《[^》]*》|「[^」]*」|“[^”]*”|"[^"\n]*"/g,value=>{titles.push(value);return `\uE000${titles.length-1}\uE001`;});
   return protectedText.replace(/听序(?: Agent)?|拾音/g,'TuneSeek').replace(/\b[a-z]+(?:_[a-z0-9]+)+\b|Cookie|Session|Scope|Command Bus|ProfileVersion|余弦相似度|余弦|质心|Top-3|margin|dBFS|Hz|BPM(?: 区间)?|FLIP|DPAPI|xeapi|Base URL|base64|Data URL|Vision|SVG|Token|GPU|VRAM|API|ReAct|JSON|HTTP|LLM|\bKey\b|动态范围|频谱重心/gi,'听感信息').replace(/\uE000(\d+)\uE001/g,(_,index)=>titles[Number(index)]);
 }

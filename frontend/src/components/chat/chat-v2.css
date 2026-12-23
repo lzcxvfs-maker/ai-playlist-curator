@@ -775,6 +775,22 @@
   padding: 2px 8px;
   font-size: 11.5px;
 }
+.sop-local-entry:lang(en) .sop-playlist-row,
+.sop-song-row:lang(en),
+.sop-song-actions:lang(en),
+.sop-row-tools:lang(en) {
+  flex-wrap: wrap;
+  row-gap: 5px;
+  max-width: 100%;
+}
+.sop-local-entry:lang(en) .sop-playlist-info,
+.sop-song-meta:lang(en) {
+  flex-basis: 8rem;
+}
+.sop-song-actions:lang(en),
+.sop-row-tools:lang(en) {
+  margin-inline-start: auto;
+}
 .sop-fold-toggle {
   align-self: flex-start;
   margin-top: 4px;

@@ -1,3 +1,5 @@
+import {LanguageSwitch} from './LanguageSwitch';
+import {tr} from '../core/i18n';
 import {useEffect, useId, useRef, useState} from 'react';
 import {Bookmark, BookMarked, History, Library, PanelsTopLeft, Settings2} from 'lucide-react';
 import {localTodayKey, type CompactTrack, type DailyRecommendationsResponse} from '../core/api';
@@ -77,7 +79,7 @@ export function HeroLanding(props: Props) {
     };
   }, [historyOpen]);
 
-  return <section className="hero-landing" aria-label="首页">
+  return <section className="hero-landing" aria-label={tr("首页", "Home")}>
     <HeroNoteField paused={props.fieldPaused}/>
     <header className="hero-corners">
       <Brand listening={props.listening}/>
@@ -109,12 +111,13 @@ export function HeroLanding(props: Props) {
         />
         <div className="hero-history" ref={history}>
           <button ref={trigger} aria-expanded={historyOpen} aria-controls={historyId}
-            onClick={() => setHistoryOpen(value => !value)}><History size={16} aria-hidden="true"/>历史</button>
-          {historyOpen && <section id={historyId} className="hero-history-popover" aria-label="历史对话">
+            onClick={() => setHistoryOpen(value => !value)}><History size={16} aria-hidden="true"/>{tr("历史", "History")}</button>
+          {historyOpen && <section id={historyId} className="hero-history-popover" aria-label={tr("历史对话", "Chat history")}>
             <SessionHistory {...props} onSelectSession={id => { setHistoryOpen(false); props.onSelectSession(id); }}/>
           </section>}
         </div>
-        <button onClick={props.onSettings}><Settings2 size={16} aria-hidden="true"/>设置</button>
+        <button onClick={props.onSettings}><Settings2 size={16} aria-hidden="true"/>{tr("设置", "Settings")}</button>
+        <LanguageSwitch/>
         <ThemeToggle {...props}/>
       </div>
     </header>
@@ -124,14 +127,14 @@ export function HeroLanding(props: Props) {
           onError={() => setUnavailableArt(titleArt)}/> : heroTitle}
       </h1>
       <Composer {...props.composer} heroScope={{count: props.scopeCount, open: () => props.onNavigate('scope')}}/>
-      <nav className="hero-entries" aria-label="工作台入口">
-        <button onClick={() => props.onNavigate(props.workspaceTab)}><PanelsTopLeft size={15} aria-hidden="true"/>进入工作台</button>
+      <nav className="hero-entries" aria-label={tr("工作台入口", "Workspace shortcuts")}>
+        <button onClick={() => props.onNavigate(props.workspaceTab)}><PanelsTopLeft size={15} aria-hidden="true"/>{tr("进入工作台", "Open workspace")}</button>
         <span className="hero-entry-sep" aria-hidden="true">·</span>
-        <button onClick={() => props.onNavigate('library')}><Library size={15} aria-hidden="true"/>选择歌曲</button>
+        <button onClick={() => props.onNavigate('library')}><Library size={15} aria-hidden="true"/>{tr("选择歌曲", "Select tracks")}</button>
         <span className="hero-entry-sep" aria-hidden="true">·</span>
-        <button onClick={() => props.onNavigate('saved')}><Bookmark size={15} aria-hidden="true"/>已存歌单</button>
+        <button onClick={() => props.onNavigate('saved')}><Bookmark size={15} aria-hidden="true"/>{tr("已存歌单", "Saved playlists")}</button>
         <span className="hero-entry-sep" aria-hidden="true">·</span>
-        <button onClick={props.onOpenRecipes}><BookMarked size={15} aria-hidden="true"/>已存配方</button>
+        <button onClick={props.onOpenRecipes}><BookMarked size={15} aria-hidden="true"/>{tr("已存配方", "Saved recipes")}</button>
       </nav>
       <HeroBandStrip
         onSelectTheme={props.onSelectBand}

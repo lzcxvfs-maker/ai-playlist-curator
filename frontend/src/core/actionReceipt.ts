@@ -1,3 +1,4 @@
+import {isEnglish, tr} from './i18n';
 import type {Message, PlanStep, Job} from './api';
 
 export type Receipt = Pick<PlanStep, 'receipt'|'job_id'|'saved_id'|'applied_preset'>;
@@ -26,23 +27,27 @@ export function withReceipts(message:Message, steps:PlanStep[]):Message {
   const failed=steps.find(s=>s.status==='failed');
   const waiting=steps.some(s=>s.status==='awaiting_confirmation');
   const submitted=steps.find(s=>s.status==='running'&&s.job_id);
-  const results=steps.filter(s=>s.status==='completed'&&s.receipt&&s.receipt!=='已完成');
+  const results=steps.filter(s=>s.status==='completed'&&s.receipt&&s.receipt!=='已完成'&&s.receipt!=='Done');
   const clauses:string[]=[];
   if(failed){
     if(results.length)clauses.push(results.at(-1)!.receipt!);
-    clauses.push(failed.receipt||`「${failed.label}」未完成`);
-  }else if(steps.some(s=>s.status==='paused'))clauses.push('已暂停，之前完成的调整仍保留');
-  else if(steps.some(s=>s.status==='cancelled'))clauses.push('已停止剩余步骤，之前完成的调整仍保留');
-  else if(steps.some(s=>s.status==='pending'||(s.status==='running'&&!s.job_id)))clauses.push('正在处理…');
+    clauses.push(failed.receipt||(isEnglish ? `“${failed.label}” could not be completed` : `「${failed.label}」未完成`));
+  }else if(steps.some(s=>s.status==='paused'))clauses.push(tr('已暂停，之前完成的调整仍保留', "Paused. Earlier changes are saved."));
+  else if(steps.some(s=>s.status==='cancelled'))clauses.push(tr('已停止剩余步骤，之前完成的调整仍保留', "Stopped the remaining steps. Earlier changes are saved."));
+  else if(steps.some(s=>s.status==='pending'||(s.status==='running'&&!s.job_id)))clauses.push(tr('正在处理…', "Working…"));
   else {
     const analysis=results.find(s=>s.action_type==='start_analysis');
     const last=results.at(-1);
     if(analysis&&analysis!==last)clauses.push(analysis.receipt!);
     if(last&&(!submitted||last.saved_id))clauses.push(last.receipt!);
-    if(waiting&&message.confirmation_card?.kind==='publish_playlist')clauses.push('请核对并授权，尚未发布到网易云');
-    if(!last&&!submitted&&!waiting)clauses.push('已完成');
+    if(waiting&&message.confirmation_card?.kind==='publish_playlist')clauses.push(tr('请核对并授权，尚未发布到网易云', "Review and approve before publishing to NetEase."));
+    if(!last&&!submitted&&!waiting)clauses.push(tr('已完成', "Done"));
   }
-  if(submitted)clauses.push('分析任务已提交，正在等待结果');
+  if(submitted)clauses.push(tr('分析任务已提交，正在等待结果', "Analysis queued. Waiting for results."));
+  if (isEnglish) {
+    const content = clauses.map(s => /[.!?…]$/.test(s) ? s : s + '.').join(' ') || message.content;
+    return {...message, plan_steps:steps, content};
+  }
   const body=clauses.map(s=>s.replace(/[。]+$/,'')).join('。');
   const content=body ? body+(/[。？！…]$/.test(body)?'':'。') : message.content;
   return {...message,plan_steps:steps,content};
@@ -59,12 +64,12 @@ export function finishAnalysis(message:Message,job:Job,included?:number):Message
   if(index<0)return message;
   const errors=job.errors?.length||0;
   if(job.status==='completed'){
-    const receipt=included===undefined?'分析已结束，最新结果还未读取':
-      `分析完成，入选 ${included} 首`+(errors?`，${errors} 首未能分析`:'');
+    const receipt=included===undefined?tr('分析已结束，最新结果还未读取', "Analysis finished. Results are still loading."):
+      (isEnglish ? `Analysis complete. Selected ${included} tracks` : `分析完成，入选 ${included} 首`)+(errors?(isEnglish ? `, ${errors} could not be analyzed` : `，${errors} 首未能分析`):'');
     return stepReceipt(message,index,'completed',{receipt});
   }
   if(!['failed','cancelled','interrupted','outdated'].includes(job.status))return message;
-  return stepReceipt(message,index,'failed',{receipt:job.status==='cancelled'?'已停止本次分析':'本次分析未完成，之前的结果已保留'});
+  return stepReceipt(message,index,'failed',{receipt:job.status==='cancelled'?tr('已停止本次分析', "Analysis stopped"):tr('本次分析未完成，之前的结果已保留', "Analysis incomplete. Previous results are still available.")});
 }
 
 export function restoreSteps(message:Message,activeJobId?:string):Message {

@@ -1,3 +1,4 @@
+import {isDraftName, isEnglish, tr} from '../core/i18n';
 import {useEffect, useRef, useState} from 'react';
 import {
   Check, CircleUserRound, Disc3, Library, ListMusic, Moon, PanelLeftClose, PanelLeftOpen, BookMarked,
@@ -47,16 +48,15 @@ export function ThemeToggle({theme, onToggleTheme}: Pick<ShellNavigationProps, '
     return () => media.removeEventListener('change', update);
   }, [theme]);
   const Icon = scheme === 'dark' ? Sun : Moon;
-  return <button className="v3-icon-button" aria-label="切换深浅外观" title="切换深浅外观" onClick={onToggleTheme}>
+  return <button className="v3-icon-button" aria-label={tr("切换深浅外观", "Toggle light and dark mode")} title={tr("切换深浅外观", "Toggle light and dark mode")} onClick={onToggleTheme}>
     <Icon size={17} aria-hidden="true"/>
   </button>;
 }
 
-const draftNames = new Set(['新对话', '新的整理', '我的整理', '新整理', '新会话', '当前歌单整理', '']);
 function sessionTitle(session: Session) {
-  if (!draftNames.has(session.name)) return session.name;
+  if (!isDraftName(session.name)) return session.name;
   return session.payload.messages.find(message => message.role === 'user' && message.content)?.content.slice(0, 40)
-    || session.payload.library_folders?.[0]?.name || session.payload.criteria.description?.slice(0, 24) || '未命名草稿';
+    || session.payload.library_folders?.[0]?.name || session.payload.criteria.description?.slice(0, 24) || tr('未命名草稿', "Untitled draft");
 }
 
 export function SessionHistory(props: Pick<ShellNavigationProps, 'sessions' | 'currentSessionId' | 'onSelectSession' | 'onDeleteSession'>) {
@@ -64,7 +64,7 @@ export function SessionHistory(props: Pick<ShellNavigationProps, 'sessions' | 'c
   today.setHours(0, 0, 0, 0);
   const week = new Date(today);
   week.setDate(week.getDate() - 6);
-  const groups = [{name: '今天', since: +today}, {name: '7 天内', since: +week}, {name: '更早', since: -Infinity}];
+  const groups = [{name: tr('今天', "Today"), since: +today}, {name: tr('7 天内', "Last 7 days"), since: +week}, {name: tr('更早', "Older"), since: -Infinity}];
   const byGroup = groups.map(() => [] as Session[]);
   for (const session of props.sessions) {
     const index = groups.findIndex(group => session.updated * 1000 >= group.since);
@@ -80,7 +80,7 @@ export function SessionHistory(props: Pick<ShellNavigationProps, 'sessions' | 'c
           <button className="session-select" title={title} aria-current={current || undefined}
             onClick={() => props.onSelectSession(session.id)}>{title}</button>
           {props.sessions.length > 1 && <button className="history-delete v3-icon-button"
-            aria-label={`删除草稿：${title}`} title="删除草稿" onClick={() => props.onDeleteSession(session.id)}>
+            aria-label={(isEnglish ? `Delete draft “${title}”` : `删除草稿：${title}`)} title={tr("删除草稿", "Delete draft")} onClick={() => props.onDeleteSession(session.id)}>
             <Trash2 size={14} aria-hidden="true"/>
           </button>}
         </div>;
@@ -90,9 +90,9 @@ export function SessionHistory(props: Pick<ShellNavigationProps, 'sessions' | 'c
 }
 
 const workflowSteps = [
-  {id: 'library', step: 1, label: '选择歌曲', Icon: Library},
-  {id: 'taste', step: 2, label: '筛选条件', Icon: SlidersHorizontal},
-  {id: 'results', step: 3, label: '筛选结果', Icon: ListMusic},
+  {id: 'library', step: 1, label: tr('选择歌曲', "Select tracks"), Icon: Library},
+  {id: 'taste', step: 2, label: tr('筛选条件', "Filters"), Icon: SlidersHorizontal},
+  {id: 'results', step: 3, label: tr('筛选结果', "Results"), Icon: ListMusic},
 ] as const;
 
 const allNavIds = ['library', 'taste', 'results', 'saved', 'recipes'] as const;
@@ -130,9 +130,9 @@ export function AppSidebar(props: Props) {
 
   if (props.collapsed) return <div className="sidebar-float">
     <Brand compact onClick={props.onHome} listening={props.listening}/>
-    <button ref={toggle} className="v3-icon-button" aria-label="展开边栏" title="展开边栏" aria-expanded="false"
+    <button ref={toggle} className="v3-icon-button" aria-label={tr("展开边栏", "Expand sidebar")} title={tr("展开边栏", "Expand sidebar")} aria-expanded="false"
       onClick={() => changeCollapsed(false)}><PanelLeftOpen size={19} aria-hidden="true"/></button>
-    <button className="v3-icon-button" aria-label="开启新对话" title="开启新对话" onClick={props.onNewSession}>
+    <button className="v3-icon-button" aria-label={tr("开启新对话", "New chat")} title={tr("开启新对话", "New chat")} onClick={props.onNewSession}>
       <SquarePen size={18} aria-hidden="true"/>
     </button>
   </div>;
@@ -155,22 +155,22 @@ export function AppSidebar(props: Props) {
 
   if (props.compactRail) {
     return (
-      <aside className="app-sidebar is-rail" aria-label="边栏" data-rail="true">
+      <aside className="app-sidebar is-rail" aria-label={tr("边栏", "Sidebar")} data-rail="true">
         <div className="rail-top">
           <Brand compact onClick={props.onHome} listening={props.listening}/>
           <button
             type="button"
             className="rail-new-btn"
-            aria-label="开启新对话"
-            title="开启新对话"
+            aria-label={tr("开启新对话", "New chat")}
+            title={tr("开启新对话", "New chat")}
             onClick={props.onNewSession}
           >
             <Plus size={18} aria-hidden="true"/>
           </button>
         </div>
 
-        <nav className="rail-nav" aria-label="工作区">
-          <div role="tablist" aria-label="工作区页面" aria-orientation="vertical">
+        <nav className="rail-nav" aria-label={tr("工作区", "Workspace")}>
+          <div role="tablist" aria-label={tr("工作区页面", "Workspace pages")} aria-orientation="vertical">
             {workflowSteps.map(({id, label, Icon}) => {
               const selected = currentTab === id;
               const done = !!props.stepDone?.[id];
@@ -180,7 +180,7 @@ export function AppSidebar(props: Props) {
                   role="tab"
                   id={`nav-${id}`}
                   aria-label={label}
-                  title={props.counts[id] !== undefined ? `${label} (${props.counts[id]} 首)` : label}
+                  title={props.counts[id] !== undefined ? (isEnglish ? `${label} (${props.counts[id]} tracks)` : `${label} (${props.counts[id]} 首)`) : label}
                   aria-selected={selected}
                   data-done={done || undefined}
                   aria-controls={selected ? `view-${id}` : undefined}
@@ -198,8 +198,8 @@ export function AppSidebar(props: Props) {
             <button
               role="tab"
               id="nav-saved"
-              aria-label="已存歌单"
-              title="已存歌单"
+              aria-label={tr("已存歌单", "Saved playlists")}
+              title={tr("已存歌单", "Saved playlists")}
               aria-selected={playlistsActive}
               aria-controls={playlistsActive ? 'view-saved' : undefined}
               onClick={() => props.onNavigate('saved')}
@@ -210,22 +210,22 @@ export function AppSidebar(props: Props) {
             <button role="tab" id="nav-recipes" aria-selected={recipesActive}
               aria-controls={recipesActive ? 'view-saved' : undefined}
               onKeyDown={event => focusNavByOffset('recipes', event.key, event)}
-              onClick={props.onOpenRecipes} aria-label="已存配方" title="已存配方">
+              onClick={props.onOpenRecipes} aria-label={tr("已存配方", "Saved recipes")} title={tr("已存配方", "Saved recipes")}>
               <BookMarked size={18} aria-hidden="true"/>
             </button>
           </div>
         </nav>
 
         <footer className="rail-footer">
-          <button className="v3-icon-button" aria-label="设置" title="设置" onClick={props.onSettings}>
+          <button className="v3-icon-button" aria-label={tr("设置", "Settings")} title={tr("设置", "Settings")} onClick={props.onSettings}>
             <Settings2 size={17} aria-hidden="true"/>
           </button>
           <ThemeToggle {...props}/>
           <button
             ref={toggle}
             className="v3-icon-button"
-            aria-label="展开边栏"
-            title="展开边栏"
+            aria-label={tr("展开边栏", "Expand sidebar")}
+            title={tr("展开边栏", "Expand sidebar")}
             aria-expanded="false"
             onClick={() => {
               restoreFocus.current = true;
@@ -239,25 +239,25 @@ export function AppSidebar(props: Props) {
     );
   }
 
-  const account = props.connected === true ? '已连接' : props.connected === false ? '未连接' : props.connected === 'error' ? '状态未知' : '账号';
+  const account = props.connected === true ? tr('已连接', "Online") : props.connected === false ? tr('未连接', "Sign in") : props.connected === 'error' ? tr('状态未知', "Unknown") : tr('账号', "Account");
   return <>
-    <button className="sidebar-scrim" tabIndex={-1} aria-label="关闭导航" onClick={() => changeCollapsed(true)}/>
-    <aside className="app-sidebar" aria-label="边栏">
+    <button className="sidebar-scrim" tabIndex={-1} aria-label={tr("关闭导航", "Close navigation")} onClick={() => changeCollapsed(true)}/>
+    <aside className="app-sidebar" aria-label={tr("边栏", "Sidebar")}>
       <div className="sidebar-heading">
         <Brand onClick={props.onHome} listening={props.listening}/>
-        <button ref={toggle} className="v3-icon-button" aria-label="收起边栏" title="收起边栏" aria-expanded="true"
+        <button ref={toggle} className="v3-icon-button" aria-label={tr("收起边栏", "Collapse sidebar")} title={tr("收起边栏", "Collapse sidebar")} aria-expanded="true"
           onClick={() => changeCollapsed(true)}><PanelLeftClose size={18} aria-hidden="true"/></button>
       </div>
-      <button className="sidebar-new" onClick={props.onNewSession}><Plus size={17} aria-hidden="true"/>开启新对话</button>
-      <nav className="sidebar-navigation" aria-label="工作区">
-        <div role="tablist" aria-label="工作区页面" aria-orientation="vertical">
+      <button className="sidebar-new" onClick={props.onNewSession}><Plus size={17} aria-hidden="true"/>{tr("开启新对话", "New chat")}</button>
+      <nav className="sidebar-navigation" aria-label={tr("工作区", "Workspace")}>
+        <div role="tablist" aria-label={tr("工作区页面", "Workspace pages")} aria-orientation="vertical">
           {workflowSteps.map(({id, step, label}) => {
             const selected = currentTab === id;
             const done = !!props.stepDone?.[id];
             return <button key={id} role="tab" id={`nav-${id}`}
               aria-selected={selected}
               data-done={done || undefined}
-              aria-description={props.counts[id] === undefined ? undefined : `${props.counts[id]} 首`}
+              aria-description={props.counts[id] === undefined ? undefined : (isEnglish ? `${props.counts[id]} tracks` : `${props.counts[id]} 首`)}
               aria-controls={selected ? `view-${id}` : undefined}
               onClick={() => { props.onNavigate(id); closeMobile(); }}
               onKeyDown={event => focusNavByOffset(id, event.key, event)}>
@@ -274,24 +274,24 @@ export function AppSidebar(props: Props) {
             aria-controls={playlistsActive ? 'view-saved' : undefined}
             onClick={() => { props.onNavigate('saved'); closeMobile(); }}
             onKeyDown={event => focusNavByOffset('saved', event.key, event)}>
-            <Disc3 size={17} aria-hidden="true"/><span>已存歌单</span>
+            <Disc3 size={17} aria-hidden="true"/><span>{tr("已存歌单", "Saved playlists")}</span>
           </button>
           <button role="tab" id="nav-recipes" aria-selected={recipesActive}
             aria-controls={recipesActive ? 'view-saved' : undefined}
             onKeyDown={event => focusNavByOffset('recipes', event.key, event)}
             onClick={()=>{props.onOpenRecipes();closeMobile();}}>
-            <BookMarked size={17} aria-hidden="true"/><span>已存配方</span>
+            <BookMarked size={17} aria-hidden="true"/><span>{tr("已存配方", "Saved recipes")}</span>
           </button>
         </div>
       </nav>
       <div className="sidebar-history"><SessionHistory {...props}
         onSelectSession={id => { props.onSelectSession(id); closeMobile(); }}/></div>
       <footer className="sidebar-footer">
-        <button className="account-status" onClick={props.onAccount || props.onSettings} aria-label={`账号：${account}`}>
+        <button title={account} className="account-status" onClick={props.onAccount || props.onSettings} aria-label={(isEnglish ? `Account · ${account}` : `账号：${account}`)}>
           <CircleUserRound size={20} aria-hidden="true"/><span>{account}</span>
         </button>
         <BackgroundQueue/>
-        <button className="v3-icon-button" aria-label="设置" title="设置" onClick={props.onSettings}>
+        <button className="v3-icon-button" aria-label={tr("设置", "Settings")} title={tr("设置", "Settings")} onClick={props.onSettings}>
           <Settings2 size={16} aria-hidden="true"/>
         </button>
         <ThemeToggle {...props}/>

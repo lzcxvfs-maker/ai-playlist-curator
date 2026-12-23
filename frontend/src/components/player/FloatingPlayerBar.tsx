@@ -1,3 +1,4 @@
+import {tr} from '../../core/i18n';
 import {type JSX} from 'react';
 import {ChevronUp, Disc3, Pause, Play, SkipBack, SkipForward, X} from 'lucide-react';
 import {duration, type Track} from '../../core/api';
@@ -26,15 +27,15 @@ export function FloatingPlayerBar({
   return (
     <section
       className="floating-player v2-player"
-      aria-label="正在试听"
+      aria-label={tr('正在试听', 'Now playing')}
       data-entity-id="player"
       data-track-id={player.track.id}
     >
       <button
         type="button"
         className="floating-hero-trigger"
-        aria-label="打开沉浸播放页"
-        title="点击展开沉浸播放页"
+        aria-label={tr('打开沉浸播放页', 'Open full player')}
+        title={tr('点击展开沉浸播放页', 'Click to open full player')}
         onClick={onOpenHero}
       >
         {cover ? (
@@ -46,27 +47,27 @@ export function FloatingPlayerBar({
         )}
         <div className="floating-copy">
           <strong>{player.track.title}</strong>
-          <span>{player.track.artist || '本地音乐'}</span>
+          <span>{player.track.artist || tr('本地音乐', 'Local music')}</span>
           {(player.error || player.loading) && (
             <span className="sr-only" role="status">
-              {player.loading ? '正在准备试听' : player.error}
+              {player.loading ? tr('正在准备试听', 'Loading preview') : player.error}
             </span>
           )}
         </div>
       </button>
 
       <div className="floating-transport">
-        <Button aria-label="上一首" disabled={queue.length < 2 || disableStep} onClick={() => { if (!disableStep) onStep(-1); }}>
+        <Button aria-label={tr('上一首', 'Previous track')} disabled={queue.length < 2 || disableStep} onClick={() => { if (!disableStep) onStep(-1); }}>
           <SkipBack size={17} aria-hidden="true"/>
         </Button>
         <Button
-          aria-label={player.playing ? '暂停' : '播放'}
+          aria-label={player.playing ? tr('暂停', 'Pause') : tr('播放', 'Play')}
           disabled={player.loading}
           onClick={() => void togglePlayback()}
         >
           {player.playing ? <Pause size={20} aria-hidden="true"/> : <Play size={20} aria-hidden="true"/>}
         </Button>
-        <Button aria-label="下一首" disabled={queue.length < 2 || disableStep} onClick={() => { if (!disableStep) onStep(1); }}>
+        <Button aria-label={tr('下一首', 'Next track')} disabled={queue.length < 2 || disableStep} onClick={() => { if (!disableStep) onStep(1); }}>
           <SkipForward size={17} aria-hidden="true"/>
         </Button>
       </div>
@@ -83,11 +84,11 @@ export function FloatingPlayerBar({
       </div>
 
       {onOpenHero && (
-        <Button className="floating-expand" aria-label="展开沉浸播放页" title="展开沉浸播放页" onClick={onOpenHero}>
+        <Button className="floating-expand" aria-label={tr('展开沉浸播放页', 'Expand player')} title={tr('展开沉浸播放页', 'Expand player')} onClick={onOpenHero}>
           <ChevronUp size={17} aria-hidden="true"/>
         </Button>
       )}
-      <Button className="floating-close" aria-label="停止并关闭播放器" onClick={closePlayer}>
+      <Button className="floating-close" aria-label={tr('停止并关闭播放器', 'Stop and close player')} onClick={closePlayer}>
         <X size={17} aria-hidden="true"/>
       </Button>
     </section>

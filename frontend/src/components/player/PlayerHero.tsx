@@ -1,3 +1,4 @@
+import {tr} from '../../core/i18n';
 import {useEffect, useRef, type JSX} from 'react';
 import {Ban, ChevronDown, Disc3, ThumbsUp, Pause, Pin, Play, SkipBack, SkipForward, ThumbsDown} from 'lucide-react';
 import {FavoriteButton} from '../Favorites';
@@ -239,18 +240,18 @@ export function PlayerHero({
   return (
     <section
       className="player-hero-stage"
-      aria-label="沉浸播放页"
+      aria-label={tr('沉浸播放页', 'Full player')}
       data-surface="player-hero"
       data-playing={player.playing ? 'true' : 'false'}
     >
       <header className="player-hero-head">
-        <button type="button" className="player-hero-collapse" aria-label="收起沉浸播放页" title="收起沉浸播放页 (Esc)" onClick={onClose}>
+        <button type="button" className="player-hero-collapse" aria-label={tr('收起沉浸播放页', 'Collapse player')} title={tr('收起沉浸播放页 (Esc)', 'Collapse player (Esc)')} onClick={onClose}>
           <ChevronDown size={20} aria-hidden="true"/>
-          <span>返回</span>
+          <span>{tr('返回', 'Back')}</span>
         </button>
         <div className="player-hero-badge">
           {player.playing && <span className="listening-beacon" aria-hidden="true"/>}
-          <span>TuneSeek · 正在聆听</span>
+          <span>{tr('TuneSeek · 正在聆听', 'TuneSeek · Now playing')}</span>
         </div>
       </header>
 
@@ -260,7 +261,7 @@ export function PlayerHero({
           <button
             type="button"
             className={`player-hero-disc${player.playing ? ' is-spinning' : ''}`}
-            aria-label={player.playing ? '暂停当前歌曲' : '继续播放当前歌曲'}
+            aria-label={player.playing ? tr('暂停当前歌曲', 'Pause current track') : tr('继续播放当前歌曲', 'Resume current track')}
             onClick={() => void togglePlayback()}
           >
             {cover ? (
@@ -287,14 +288,14 @@ export function PlayerHero({
           <div className="player-hero-title-block">
             <h1>{track.title}</h1>
             <p className="player-hero-meta">
-              <span>{track.artist || '本地音乐'}</span>
-              {bpm !== null && <span>实测速度 {bpm} BPM</span>}
+              <span>{track.artist || tr('本地音乐', 'Local music')}</span>
+              {bpm !== null && <span>{tr('实测速度', 'Tempo')} {bpm} BPM</span>}
               <span>{duration(total)}</span>
             </p>
           </div>
 
           {(onReference || onOverride) && (
-            <div className="player-hero-curation" role="group" aria-label="曲目听感操作">
+            <div className="player-hero-curation" role="group" aria-label={tr('曲目听感操作', 'Track preferences')}>
               <FavoriteButton track={track} player/>
               {onReference && (
                 <>
@@ -306,7 +307,7 @@ export function PlayerHero({
                     onClick={() => onReference(track.id, isPositive ? 'none' : 'positive')}
                   >
                     <ThumbsUp size={15} aria-hidden="true"/>
-                    <span>{isPositive?'取消正向参考':'更像这首'}</span>
+                    <span>{isPositive?tr('取消正向参考', 'Clear reference'):tr('更像这首', 'More like this')}</span>
                   </button>
                   <button
                     type="button"
@@ -316,7 +317,7 @@ export function PlayerHero({
                     onClick={() => onReference(track.id, isNegative ? 'none' : 'negative')}
                   >
                     <ThumbsDown size={15} aria-hidden="true"/>
-                    <span>{isNegative?'取消负向参考':'避开这首'}</span>
+                    <span>{isNegative?tr('取消负向参考', 'Clear avoidance'):tr('避开这首', 'Avoid this')}</span>
                   </button>
                 </>
               )}
@@ -330,7 +331,7 @@ export function PlayerHero({
                     onClick={() => onOverride(track.id, overrideState === 'pinned' ? 'none' : 'pinned')}
                   >
                     <Pin size={15} aria-hidden="true"/>
-                    <span>固定入选</span>
+                    <span>{tr('固定入选', 'Keep')}</span>
                   </button>
                   <button
                     type="button"
@@ -340,7 +341,7 @@ export function PlayerHero({
                     onClick={() => onOverride(track.id, overrideState === 'excluded' ? 'none' : 'excluded')}
                   >
                     <Ban size={15} aria-hidden="true"/>
-                    <span>不选此曲</span>
+                    <span>{tr('不选此曲', 'Exclude')}</span>
                   </button>
                 </>
               )}
@@ -352,13 +353,13 @@ export function PlayerHero({
           )}
 
           {stems && (
-            <div className="player-hero-stems" aria-label="整曲声部占比">
+            <div className="player-hero-stems" aria-label={tr('整曲声部占比', 'Audio mix across the track')}>
               {(
                 [
-                  ['人声', stems.vocals, 'vocals'],
-                  ['鼓点', stems.drums, 'drums'],
-                  ['低音', stems.bass, 'bass'],
-                  ['伴奏', stems.other, 'other'],
+                  [tr('人声', 'Vocals'), stems.vocals, 'vocals'],
+                  [tr('鼓点', 'Drums'), stems.drums, 'drums'],
+                  [tr('低音', 'Bass'), stems.bass, 'bass'],
+                  [tr('伴奏', 'Backing'), stems.other, 'other'],
                 ] as const
               ).map(([label, ratio, key]) => {
                 const pct = Math.max(0, Math.min(100, Math.round((ratio || 0) * 100)));
@@ -376,8 +377,8 @@ export function PlayerHero({
           )}
 
           {upNext.length > 0 && (
-            <div className="player-hero-queue" aria-label="接下来播放">
-              <span className="player-hero-queue-title">接下来</span>
+            <div className="player-hero-queue" aria-label={tr('接下来播放', 'Play queue')}>
+              <span className="player-hero-queue-title">{tr('接下来', 'Up next')}</span>
               <div className="player-hero-queue-list">
                 {upNext.map(item => (
                   <button
@@ -388,7 +389,7 @@ export function PlayerHero({
                     onClick={() => { if (!disableStep) onSelectTrack(item); }}
                   >
                     <strong>{item.title}</strong>
-                    <span>{item.artist || '本地音乐'}</span>
+                    <span>{item.artist || tr('本地音乐', 'Local music')}</span>
                   </button>
                 ))}
               </div>
@@ -406,19 +407,19 @@ export function PlayerHero({
 
         <div className="player-hero-bar-row">
           <div className="player-hero-transport">
-            <Button aria-label="上一首" disabled={queue.length < 2 || disableStep} onClick={() => { if (!disableStep) onStep(-1); }}>
+            <Button aria-label={tr('上一首', 'Previous track')} disabled={queue.length < 2 || disableStep} onClick={() => { if (!disableStep) onStep(-1); }}>
               <SkipBack size={19} aria-hidden="true"/>
             </Button>
             <button
               type="button"
               className="player-hero-play-btn"
-              aria-label={player.playing ? '暂停' : '播放'}
+              aria-label={player.playing ? tr('暂停', 'Pause') : tr('播放', 'Play')}
               disabled={player.loading}
               onClick={() => void togglePlayback()}
             >
               {player.playing ? <Pause size={22} aria-hidden="true"/> : <Play size={22} aria-hidden="true"/>}
             </button>
-            <Button aria-label="下一首" disabled={queue.length < 2 || disableStep} onClick={() => { if (!disableStep) onStep(1); }}>
+            <Button aria-label={tr('下一首', 'Next track')} disabled={queue.length < 2 || disableStep} onClick={() => { if (!disableStep) onStep(1); }}>
               <SkipForward size={19} aria-hidden="true"/>
             </Button>
           </div>

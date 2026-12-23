@@ -1,3 +1,4 @@
+import {isEnglish, tr} from '../../core/i18n';
 import type {ReactNode} from 'react';
 import {Music2, Pause, Play, X} from 'lucide-react';
 import type {Track} from '../../core/api';
@@ -57,7 +58,7 @@ export function PickerTrackRow({
       <button
         type="button"
         className="picker-cover-play"
-        aria-label={`${isPlaying ? '暂停' : '试听'}《${track.title}》`}
+        aria-label={isEnglish ? `${isPlaying ? 'Pause' : 'Preview'} “${track.title}”` : `${isPlaying ? '暂停' : '试听'}《${track.title}》`}
         aria-pressed={isPlaying}
         disabled={isLoading}
         onClick={event => void handlePreview(event)}
@@ -81,10 +82,10 @@ export function PickerTrackRow({
       <button
         type="button"
         className="picker-row-preview-btn"
-        aria-label={`${isPlaying ? '暂停试听' : '试听'}《${track.title}》`}
+        aria-label={isEnglish ? `${isPlaying ? 'Pause preview of' : 'Preview'} “${track.title}”` : `${isPlaying ? '暂停试听' : '试听'}《${track.title}》`}
         aria-pressed={isPlaying}
         disabled={isLoading}
-        title={isPlaying ? '暂停试听' : '点击试听'}
+        title={isPlaying ? tr('暂停试听', "Pause preview") : tr('点击试听', "Click to preview")}
         onClick={event => void handlePreview(event)}
       >
         {isPlaying ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
@@ -101,10 +102,10 @@ export function PickerNowPlayingBar() {
   const statusText = player.error
     ? player.error
     : player.loading
-      ? `正在准备试听：《${activeTrack.title}》`
+      ? (isEnglish ? `Loading preview of “${activeTrack.title}”` : `正在准备试听：《${activeTrack.title}》`)
       : player.playing
-        ? `正在试听：《${activeTrack.title}》`
-        : `已暂停：《${activeTrack.title}》`;
+        ? (isEnglish ? `Previewing “${activeTrack.title}”` : `正在试听：《${activeTrack.title}》`)
+        : (isEnglish ? `Paused “${activeTrack.title}”` : `已暂停：《${activeTrack.title}》`);
 
   return (
     <div
@@ -124,21 +125,21 @@ export function PickerNowPlayingBar() {
             className="picker-now-playing-btn"
             aria-label={
               player.playing
-                ? `暂停试听《${activeTrack.title}》`
-                : `继续试听《${activeTrack.title}》`
+                ? (isEnglish ? `Pause preview of “${activeTrack.title}”` : `暂停试听《${activeTrack.title}》`)
+                : (isEnglish ? `Resume preview of “${activeTrack.title}”` : `继续试听《${activeTrack.title}》`)
             }
             disabled={player.loading}
             onClick={() => void togglePlayback()}
           >
             {player.playing ? <Pause size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
-            <span>{player.playing ? '暂停' : '继续'}</span>
+            <span>{player.playing ? tr('暂停', "Pause") : tr('继续', "Resume")}</span>
           </button>
         )}
         <button
           type="button"
           className="picker-now-playing-stop"
-          aria-label="停止试听"
-          title="停止试听"
+          aria-label={tr("停止试听", "Stop preview")}
+          title={tr("停止试听", "Stop preview")}
           onClick={() => closePlayer()}
         >
           <X size={13} aria-hidden="true" />

@@ -24,6 +24,25 @@ URL = f'http://127.0.0.1:{DEFAULT_BACKEND_PORT}'
 HIDDEN = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
 
+def _use_chinese():
+    language = os.getenv('TUNESEEK_LANG')
+    if language:
+        return language.lower().startswith('zh')
+    if os.name == 'nt':
+        from ctypes import windll
+        # The primary language ID is shared by Chinese display-language variants.
+        return (windll.kernel32.GetUserDefaultUILanguage() & 0x3FF) == 0x04
+    import locale
+    return (locale.getlocale()[0] or '').lower().startswith('zh')
+
+
+_CHINESE = _use_chinese()
+
+
+def message(zh, en):
+    return zh if _CHINESE else en
+
+
 def _hidden_startupinfo():
     if os.name != 'nt':
         return None
@@ -132,14 +151,17 @@ def open_browser(url, *, regular=False):
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             )
         except OSError as exc:
-            print(f'独立窗口启动失败，将使用默认浏览器（{exc}）。')
+            print(message(
+                f'独立窗口启动失败，将使用默认浏览器（{exc}）。',
+                f'Could not open the desktop window ({exc}). Trying your default browser.',
+            ))
         else:
-            print(f'已以独立桌面窗口打开 TuneSeek：{url}')
+            print(message(f'已以独立桌面窗口打开 TuneSeek：{url}', f'Opened TuneSeek in a desktop window at {url}'))
             return
     if webbrowser.open(url):
-        print(f'已在默认浏览器打开 TuneSeek：{url}')
+        print(message(f'已在默认浏览器打开 TuneSeek：{url}', f'Opened TuneSeek in your default browser at {url}'))
     else:
-        print(f'请在浏览器打开 TuneSeek：{url}')
+        print(message(f'请在浏览器打开 TuneSeek：{url}', f'Open TuneSeek in a browser at {url}'))
 
 
 def health(port=DEFAULT_BACKEND_PORT):
@@ -186,9 +208,15 @@ def parse_port_value(raw, label):
     try:
         port = int(str(raw).strip())
     except (TypeError, ValueError) as exc:
-        raise RuntimeError(f'{label}={raw!r} 不是有效的端口号。') from exc
+        raise RuntimeError(message(
+            f'{label}={raw!r} 不是有效的端口号。',
+            f'{label}={raw!r} is not a valid port number.',
+        )) from exc
     if not (1 <= port <= 65535):
-        raise RuntimeError(f'{label}={port} 超出有效端口范围（1-65535）。')
+        raise RuntimeError(message(
+            f'{label}={port} 超出有效端口范围（1-65535）。',
+            f'{label}={port} is outside the valid port range (1–65535).',
+        ))
     return port
 
 
@@ -201,7 +229,7 @@ def resolve_preferred_ports(cli_port=None, cli_bridge_port=None, env=None):
         for name in ('TUNESEEK_PORT', 'CURATOR_PORT', 'PORT'):
             raw = source.get(name)
             if raw is not None and str(raw).strip() != '':
-                backend_port = parse_port_value(raw, f'环境变量 {name}')
+                backend_port = parse_port_value(raw, message(f'环境变量 {name}', f'Environment variable {name}'))
                 break
 
     if cli_bridge_port is not None:
@@ -211,7 +239,7 @@ def resolve_preferred_ports(cli_port=None, cli_bridge_port=None, env=None):
         for name in ('TUNESEEK_BRIDGE_PORT', 'CURATOR_BRIDGE_PORT', 'BRIDGE_PORT'):
             raw = source.get(name)
             if raw is not None and str(raw).strip() != '':
-                bridge_port = parse_port_value(raw, f'环境变量 {name}')
+                bridge_port = parse_port_value(raw, message(f'环境变量 {name}', f'Environment variable {name}'))
                 break
     return backend_port, bridge_port
 
@@ -226,7 +254,10 @@ def find_free_port(preferred, *, exclude=(), max_scan=PORT_SCAN_RANGE, is_free=N
             continue
         if checker(port):
             return port
-    raise RuntimeError(f'端口 {preferred}–{end} 均不可用，请释放空闲端口或通过 TUNESEEK_PORT 指定端口后重试。')
+    raise RuntimeError(message(
+        f'端口 {preferred}–{end} 均不可用，请释放空闲端口或通过 TUNESEEK_PORT 指定端口后重试。',
+        f'All ports from {preferred} to {end} are busy. Free a port or set TUNESEEK_PORT and try again.',
+    ))
 
 
 def allocate_ports(
@@ -382,7 +413,10 @@ def supervise(backend_port=None, bridge_port=None):
     env.update(TEMP=str(temp), TMP=str(temp))
     node_exe = shutil.which('node', path=env.get('PATH'))
     if not node_exe:
-        raise RuntimeError('未找到 node，请先双击 setup.bat 完成环境安装。')
+        raise RuntimeError(message(
+            '未找到 node，请先双击 setup.bat 完成环境安装。',
+            'Node.js was not found. Double-click setup.bat to finish setup.',
+        ))
     try:
         commands = [
             ('bridge', [node_exe, 'bridge/server.cjs']),
@@ -440,10 +474,13 @@ def stop_service(force=False):
     if not STATE.exists():
         unmanaged = find_unmanaged_repo_services(ROOT)
         if not unmanaged:
-            print('没有由启动器管理的服务。开发终端请使用 Ctrl+C 结束。')
+            print(message(
+                '没有由启动器管理的服务。开发终端请使用 Ctrl+C 结束。',
+                'No services are running under this launcher. Press Ctrl+C in the development terminal to stop a manual session.',
+            ))
             return
         desc = ', '.join(
-            f'{role}(PID {proc.pid}' + (f', 端口 {port}' if port else '') + ')'
+            f'{role}(PID {proc.pid}' + (message(f', 端口 {port}', f', port {port}') if port else '') + ')'
             for proc, role, port in unmanaged
         )
         if force:
@@ -452,18 +489,31 @@ def stop_service(force=False):
                     _terminate_process_tree(proc)
                 except psutil.Error:
                     pass
-            print(f'已强制停止本仓库残留 TuneSeek 进程：{desc}。音乐、分类标准和模型均已保留。')
+            print(message(
+                f'已强制停止本仓库残留 TuneSeek 进程：{desc}。音乐、分类标准和模型均已保留。',
+                f'Stopped the remaining TuneSeek processes for this installation ({desc}). Your music, filters and models are unchanged.',
+            ))
             return
         print(
-            f'没有由启动器管理的服务，但检测到本仓库仍有未托管的 TuneSeek 进程运行中：{desc}。\n'
-            '如为开发终端请在对应窗口按 Ctrl+C 结束；如为后台残留进程，可运行 "stop.bat --force" 仅清理本仓库残留服务。'
+            message(
+                f'没有由启动器管理的服务，但检测到本仓库仍有未托管的 TuneSeek 进程运行中：{desc}。\n'
+                '如为开发终端请在对应窗口按 Ctrl+C 结束；如为后台残留进程，可运行 "stop.bat --force" 仅清理本仓库残留服务。',
+                f'Found TuneSeek processes outside this launcher ({desc}).\n'
+                'Press Ctrl+C in the original terminal. To stop only leftover services for this installation, run "stop.bat --force".',
+            )
         )
         return
     state = json.loads(STATE.read_text(encoding='utf-8'))
     if not _same_root(state.get('root')):
-        raise RuntimeError('进程记录不属于本项目，未停止任何进程。')
+        raise RuntimeError(message(
+            '进程记录不属于本项目，未停止任何进程。',
+            'This process record belongs to a different installation. No processes were stopped.',
+        ))
     if not isinstance(state.get('supervisor'), dict):
-        raise RuntimeError('旧版启动记录，请关闭旧开发终端后重新启动。')
+        raise RuntimeError(message(
+            '旧版启动记录，请关闭旧开发终端后重新启动。',
+            'This record was created by an earlier launcher. Close the old development terminal and restart TuneSeek.',
+        ))
     stopped_url = state.get('url') or (
         service_url(state['backend_port']) if state.get('backend_port') else ''
     )
@@ -472,17 +522,23 @@ def stop_service(force=False):
             stop_owned_tree(record)
         STATE.unlink(missing_ok=True)
         STOP.unlink(missing_ok=True)
-        suffix = f'（{stopped_url}）' if stopped_url else ''
-        print(f'已停止本项目遗留服务{suffix}。')
+        suffix = message(f'（{stopped_url}）', f' ({stopped_url})') if stopped_url else ''
+        print(message(f'已停止本项目遗留服务{suffix}。', f'Stopped leftover services for this installation{suffix}.'))
         return
     STOP.touch()
     for _ in range(30):
         if not STATE.exists():
-            suffix = f'（{stopped_url}）' if stopped_url else ''
-            print(f'TuneSeek 服务已停止{suffix}。音乐、分类标准和模型均已保留。')
+            suffix = message(f'（{stopped_url}）', f' ({stopped_url})') if stopped_url else ''
+            print(message(
+                f'TuneSeek 服务已停止{suffix}。音乐、分类标准和模型均已保留。',
+                f'Stopped TuneSeek{suffix}. Your music, filters and models are unchanged.',
+            ))
             return
         time.sleep(1)
-    raise RuntimeError('停止超时，请查看 logs/；不会结束其他 Python/Node 进程。')
+    raise RuntimeError(message(
+        '停止超时，请查看 logs/；不会结束其他 Python/Node 进程。',
+        'Timed out waiting for shutdown. Check logs/. Other Python and Node processes will be left running.',
+    ))
 
 
 def main(argv=None):
@@ -490,7 +546,7 @@ def main(argv=None):
     parser.add_argument('action', choices=['start', 'stop', 'supervise'], nargs='?', default='start')
     window_mode = parser.add_mutually_exclusive_group()
     window_mode.add_argument('--no-browser', action='store_true')
-    window_mode.add_argument('--browser', action='store_true', help='在默认浏览器中打开')
+    window_mode.add_argument('--browser', action='store_true', help=message('在默认浏览器中打开', 'Open in your default browser'))
     parser.add_argument('--rebuild', action='store_true')
     parser.add_argument('--port', type=int, default=None)
     parser.add_argument('--bridge-port', type=int, default=None)
@@ -513,20 +569,29 @@ def main(argv=None):
         running_bridge = int(active.get('bridge_port') or DEFAULT_BRIDGE_PORT)
         running_url = active.get('url') or service_url(running_backend)
         if health(running_backend) and port_listening(running_bridge):
-            print(f'TuneSeek 已在运行：{running_url}')
+            print(message(f'TuneSeek 已在运行：{running_url}', f'TuneSeek is already running at {running_url}'))
             if not args.no_browser:
                 open_browser(running_url, regular=args.browser)
             return
         raise RuntimeError(
-            f'检测到启动器托管的 TuneSeek 进程仍在运行（{running_url}），但健康检查未通过；请稍候或先运行 stop.bat 后重试。'
+            message(
+                f'检测到启动器托管的 TuneSeek 进程仍在运行（{running_url}），但健康检查未通过；请稍候或先运行 stop.bat 后重试。',
+                f'TuneSeek is running at {running_url} but did not pass its health check. Wait a moment, or run stop.bat and try again.',
+            )
         )
 
     for command in ['node', 'ffmpeg', 'ffprobe']:
         if not shutil.which(command, path=runtime_env.get('PATH')):
-            raise RuntimeError(f'未找到 {command}，请先双击 setup.bat 安装便携运行环境，或参见 AGENTS.md。')
+            raise RuntimeError(message(
+                f'未找到 {command}，请先双击 setup.bat 安装便携运行环境，或参见 AGENTS.md。',
+                f'Could not find {command}. Double-click setup.bat to install the runtime or see AGENTS.md.',
+            ))
     npm_cmd = resolve_npm_command(ROOT, env=runtime_env)
     if not npm_cmd:
-        raise RuntimeError('未找到 npm，请先双击 setup.bat 安装便携运行环境，或参见 AGENTS.md。')
+        raise RuntimeError(message(
+            '未找到 npm，请先双击 setup.bat 安装便携运行环境，或参见 AGENTS.md。',
+            'Could not find npm. Double-click setup.bat to install the runtime or see AGENTS.md.',
+        ))
 
     pref_backend, pref_bridge = resolve_preferred_ports(args.port, args.bridge_port, env=runtime_env)
     backend_port, bridge_port = allocate_ports(pref_backend, pref_bridge)
@@ -534,12 +599,19 @@ def main(argv=None):
     if backend_port != pref_backend:
         if health(pref_backend):
             print(
-                f'提示：端口 {pref_backend} 上已有未由当前启动器托管的 TuneSeek 实例；'
-                '同时运行多个实例会额外占用约 3GB 显存并共用本地数据库，如需关闭旧实例请结束对应终端。'
+                message(
+                    f'提示：端口 {pref_backend} 上已有未由当前启动器托管的 TuneSeek 实例；'
+                    '同时运行多个实例会额外占用约 3GB 显存并共用本地数据库，如需关闭旧实例请结束对应终端。',
+                    f'Another TuneSeek instance is running on port {pref_backend}. '
+                    'Running both uses about 3 GB of extra GPU memory and shares the local database. Close the original terminal to stop the other instance.',
+                )
             )
-        print(f'端口 {pref_backend} 已被占用，已自动分配新端口 {url}')
+        print(message(f'端口 {pref_backend} 已被占用，已自动分配新端口 {url}', f'Port {pref_backend} is busy. Using {url} instead.'))
     if bridge_port != pref_bridge:
-        print(f'网易云桥端口 {pref_bridge} 已被占用，已自动分配新端口 127.0.0.1:{bridge_port}')
+        print(message(
+            f'网易云桥端口 {pref_bridge} 已被占用，已自动分配新端口 127.0.0.1:{bridge_port}',
+            f'NetEase bridge port {pref_bridge} is busy. Using 127.0.0.1:{bridge_port} instead.',
+        ))
 
     if should_rebuild_frontend(ROOT, force_rebuild=args.rebuild):
         subprocess.run(
@@ -585,18 +657,24 @@ def main(argv=None):
             )
     for _ in range(60):
         if health(backend_port) and port_listening(bridge_port):
-            print(f'TuneSeek 已启动：{url}\n网易云桥：127.0.0.1:{bridge_port}\n日志：{LOGS}\n停止服务：双击 stop.bat')
+            print(message(
+                f'TuneSeek 已启动：{url}\n网易云桥：127.0.0.1:{bridge_port}\n日志：{LOGS}\n停止服务：双击 stop.bat',
+                f'TuneSeek is running at {url}\nNetEase bridge: 127.0.0.1:{bridge_port}\nLogs: {LOGS}\nDouble-click stop.bat to stop the services.',
+            ))
             if not args.no_browser:
                 open_browser(url, regular=args.browser)
             return
         if child.poll() is not None:
-            raise RuntimeError('启动进程退出，请查看 logs/launcher.log、logs/backend.log 和 logs/bridge.log。')
+            raise RuntimeError(message(
+                '启动进程退出，请查看 logs/launcher.log、logs/backend.log 和 logs/bridge.log。',
+                'The launcher stopped. Check logs/launcher.log, logs/backend.log and logs/bridge.log.',
+            ))
         time.sleep(1)
-    raise RuntimeError('服务启动超时，请查看 logs/。')
+    raise RuntimeError(message('服务启动超时，请查看 logs/。', 'Timed out waiting for startup. Check logs/.'))
 
 if __name__ == '__main__':
     try:
         main()
     except Exception as exc:
-        print(f'启动器：{exc}', file=sys.stderr)
+        print(message(f'启动器：{exc}', f'Launcher: {exc}'), file=sys.stderr)
         raise SystemExit(1)

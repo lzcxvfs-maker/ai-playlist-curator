@@ -1,3 +1,6 @@
+import {presetDescription} from '../../core/criteriaLabels';
+import {isEnglish, tr} from '../../core/i18n';
+import {quotedTitle, trackCount} from './workspaceText';
 import {useEffect, useId, useMemo, useRef, useState, type CSSProperties} from 'react';
 import {
   ArrowLeft,
@@ -159,51 +162,51 @@ export function SopReferenceStage({
     try {
       await onStartAnalysis(description);
     } catch (e) {
-      setError(friendly((e as Error).message) || '暂时无法开始分析，请检查范围和条件。');
+      setError(friendly((e as Error).message) || tr('暂时无法开始分析，请检查范围和条件。', "Check your selection and filters before starting analysis."));
     } finally {
       setStarting(false);
     }
   }
 
   return (
-    <section className="sop-reference-stage" data-sop-step="2" aria-label="步骤 2 / 4 · 描述筛选条件">
+    <section className="sop-reference-stage" data-sop-step="2" aria-label={tr("步骤 2 / 4 · 描述筛选条件", "Step 2 of 4 · Describe your filters")}>
       <header className="sop-ref-header">
         <div className="sop-ref-heading">
-          <span className="sop-step-pill">步骤 2 / 4</span>
-          <h1>描述筛选条件（当前范围 {scopeTracks.length} 首）</h1>
+          <span className="sop-step-pill">{tr("步骤 2 / 4", "Step 2 of 4")}</span>
+          <h1>{isEnglish ? `Describe your filters (${trackCount(scopeTracks.length)} selected)` : `描述筛选条件（当前范围 ${scopeTracks.length} 首）`}</h1>
         </div>
         <Button variant="secondary" disabled={blocked} onClick={onReselectScope}>
-          <ArrowLeft size={14} aria-hidden="true"/>重新选范围
+          <ArrowLeft size={14} aria-hidden="true"/>{tr("重新选范围", "Change selection")}
         </Button>
       </header>
 
       <div className="sop-ref-search">
         <Search size={15} className="sop-ref-search-icon" aria-hidden="true"/>
-        <label className="sr-only" htmlFor={searchId}>筛选当前范围歌曲</label>
+        <label className="sr-only" htmlFor={searchId}>{tr("筛选当前范围歌曲", "Filter selected tracks")}</label>
         <input
           id={searchId}
           value={query}
           maxLength={100}
-          placeholder="在已确认范围内搜索歌名或歌手，点选参考曲…"
+          placeholder={tr("在已确认范围内搜索歌名或歌手，点选参考曲…", "Search selected tracks by title or artist to add references…")}
           onChange={e => setQuery(e.target.value)}
         />
         {query && (
-          <Button variant="icon" aria-label="清空搜索" onClick={() => setQuery('')}>
+          <Button variant="icon" aria-label={tr("清空搜索", "Clear search")} onClick={() => setQuery('')}>
             <X size={14} aria-hidden="true"/>
           </Button>
         )}
       </div>
 
       {(positiveSet.size > 0 || negativeSet.size > 0) && (
-        <div className="sop-ref-pills" aria-label="已选参考曲">
+        <div className="sop-ref-pills" aria-label={tr("已选参考曲", "Selected references")}>
           {payload.criteria.positive_ids.map(id => {
             const t = trackMap.get(id);
             if (!t) return null;
             return (
               <span className="sop-ref-pill is-positive" key={`p-${id}`}>
                 <ThumbsUp size={12} aria-hidden="true"/>
-                <span>更像《{t.title}》</span>
-                <button type="button" aria-label={`取消参考《${t.title}》`} onClick={() => onReference(id, 'none')}>
+                <span>{tr("更像", "More like ")}{quotedTitle(t.title)}</span>
+                <button type="button" aria-label={(isEnglish ? `Remove reference “${t.title}”` : `取消参考《${t.title}》`)} onClick={() => onReference(id, 'none')}>
                   <X size={12} aria-hidden="true"/>
                 </button>
               </span>
@@ -215,8 +218,8 @@ export function SopReferenceStage({
             return (
               <span className="sop-ref-pill is-negative" key={`n-${id}`}>
                 <ThumbsDown size={12} aria-hidden="true"/>
-                <span>避开《{t.title}》</span>
-                <button type="button" aria-label={`取消避开《${t.title}》`} onClick={() => onReference(id, 'none')}>
+                <span>{tr("避开", "Avoid ")}{quotedTitle(t.title)}</span>
+                <button type="button" aria-label={(isEnglish ? `Stop avoiding “${t.title}”` : `取消避开《${t.title}》`)} onClick={() => onReference(id, 'none')}>
                   <X size={12} aria-hidden="true"/>
                 </button>
               </span>
@@ -225,8 +228,8 @@ export function SopReferenceStage({
         </div>
       )}
 
-      <PagedTracks label="选择参考曲" items={filteredTracks} resetKey={query}>
-        {page => <div className="sop-ref-list" role="list" aria-label="已确认范围歌曲列表">
+      <PagedTracks label={tr("选择参考曲", "Choose reference tracks")} items={filteredTracks} resetKey={query}>
+        {page => <div className="sop-ref-list" role="list" aria-label={tr("已确认范围歌曲列表", "Confirmed selection")}>
         {page.length ? page.map(track => {
           const isPositive = positiveSet.has(track.id);
           const isNegative = negativeSet.has(track.id);
@@ -243,7 +246,7 @@ export function SopReferenceStage({
               <button
                 type="button"
                 className="sop-ref-play"
-                aria-label={`${isPlaying ? '暂停' : '试听'}《${track.title}》`}
+                aria-label={isEnglish ? `${isPlaying ? 'Pause' : 'Preview'} “${track.title}”` : `${isPlaying ? '暂停' : '试听'}《${track.title}》`}
                 onClick={() => void (player.track?.id === track.id ? togglePlayback() : playTrack(track, {startSeconds: 0}))}
               >
                 {cover ? (
@@ -257,7 +260,7 @@ export function SopReferenceStage({
               </button>
               <div className="sop-ref-copy">
                 <strong>{track.title}</strong>
-                <small>{track.artist || '本地音乐'}</small>
+                <small>{track.artist || tr('本地音乐', "Local music")}</small>
               </div>
               <div className="sop-ref-actions">
                 <button
@@ -268,7 +271,7 @@ export function SopReferenceStage({
                   onClick={() => onReference(track.id, isPositive ? 'none' : 'positive')}
                 >
                   <ThumbsUp size={13} aria-hidden="true"/>
-                  <span>更像这首</span>
+                  <span>{tr("更像这首", "More like this")}</span>
                 </button>
                 <button
                   type="button"
@@ -278,13 +281,13 @@ export function SopReferenceStage({
                   onClick={() => onReference(track.id, isNegative ? 'none' : 'negative')}
                 >
                   <ThumbsDown size={13} aria-hidden="true"/>
-                  <span>避开这首</span>
+                  <span>{tr("避开这首", "Avoid this")}</span>
                 </button>
               </div>
             </div>
           );
         }) : (
-          <p className="sop-muted sop-ref-empty">没有匹配当前搜索词的曲目</p>
+          <p className="sop-muted sop-ref-empty">{tr("没有匹配当前搜索词的曲目", "No matches for your search")}</p>
         )}
         </div>}
       </PagedTracks>
@@ -298,14 +301,14 @@ export function SopReferenceStage({
           onClick={() => setAdvancedOpen(v => !v)}
         >
           <SlidersHorizontal size={14} aria-hidden="true"/>
-          <span>展开高级条件（9 维细调）</span>
+          <span>{tr("展开高级条件（9 维细调）", "Advanced filters · 9 sliders")}</span>
           {advancedOpen ? <ChevronDown size={15} aria-hidden="true"/> : <ChevronRight size={15} aria-hidden="true"/>}
         </button>
 
         {advancedOpen && (
           <div className="sop-advanced-body">
             <div className="sop-advanced-head">
-              <span>声音维度微调（双击滑块归零）</span>
+              <span>{tr("声音维度微调（双击滑块归零）", "Fine-tune sound (double-click a slider to reset)")}</span>
               <div className="row-actions">
                 {onCalibrate && (
                   <Button
@@ -313,7 +316,7 @@ export function SopReferenceStage({
                     disabled={blocked || !payload.criteria.positive_ids.length}
                     onClick={() => void onCalibrate().catch(e => setError(friendly((e as Error).message)))}
                   >
-                    匹配参考声音
+                    {tr("匹配参考声音", "Match references")}
                   </Button>
                 )}
                 <Button
@@ -322,9 +325,9 @@ export function SopReferenceStage({
                   onClick={() => void onChange(prev => ({
                     axes: {},
                     criteria: {...prev.criteria, axes: {}, active_axes: []},
-                  }), '重置 9 维细调').catch(() => {})}
+                  }), tr('重置 9 维细调', "Reset all nine sliders")).catch(() => {})}
                 >
-                  重置
+                  {tr("重置", "Reset")}
                 </Button>
               </div>
             </div>
@@ -336,13 +339,13 @@ export function SopReferenceStage({
                   <div className="taste-axis" data-axis={key} data-active={val !== 0} key={key}>
                     <header>
                       <span className="axis-label">{label}</span>
-                      <span className="axis-readout">{val === 0 ? '不限' : `${val > 0 ? '+' : ''}${val.toFixed(2)}`}</span>
+                      <span className="axis-readout">{val === 0 ? tr('不限', "Any") : `${val > 0 ? '+' : ''}${val.toFixed(2)}`}</span>
                       <Button
                         variant="icon"
                         className="axis-reset"
-                        aria-label={`重置${label}`}
+                        aria-label={(isEnglish ? `Reset ${label}` : `重置${label}`)}
                         disabled={blocked || val === 0}
-                        onClick={() => void onChange(prev => sliderPatch(prev.criteria, prev.axes, key, 0), `重置${label}`).catch(() => {})}
+                        onClick={() => void onChange(prev => sliderPatch(prev.criteria, prev.axes, key, 0), (isEnglish ? `Reset ${label}` : `重置${label}`)).catch(() => {})}
                       >
                         <RotateCcw size={13}/>
                       </Button>
@@ -351,7 +354,7 @@ export function SopReferenceStage({
                       label={label}
                       value={val}
                       disabled={blocked}
-                      onCommit={next => onChange(prev => sliderPatch(prev.criteria, prev.axes, key, next), `微调${label}`)}
+                      onCommit={next => onChange(prev => sliderPatch(prev.criteria, prev.axes, key, next), (isEnglish ? `Fine-tune ${label}` : `微调${label}`))}
                     />
                     <footer><span>{left}</span><span>{right}</span></footer>
                   </div>
@@ -368,23 +371,23 @@ export function SopReferenceStage({
       <form className="sop-ref-sticky" onSubmit={e => void handleStart(e)}>
         <div className="sop-ref-summary-row">
           <div className="sop-ref-desc-wrap">
-            <label className="sr-only" htmlFor={descId}>筛选条件描述</label>
+            <label className="sr-only" htmlFor={descId}>{tr("筛选条件描述", "Filter description")}</label>
             <input
               id={descId}
-              value={description}
+              value={presetDescription(description)}
               maxLength={1500}
               disabled={blocked}
-              placeholder="在右侧聊你想听的感觉，或直接在此写一句描述（如：适合深夜写代码的安静纯音乐）"
+              placeholder={tr("在右侧聊你想听的感觉，或直接在此写一句描述（如：适合深夜写代码的安静纯音乐）", "Chat on the right or describe a sound here, like quiet instrumentals for late-night coding.")}
               onChange={e => setDescription(e.target.value)}
             />
           </div>
           <div className="sop-ref-sticky-meta">
             <span className="sop-ref-count-text">
-              更像 {positiveSet.size} 首 · 避开 {negativeSet.size} 首
+              {tr("更像", "More like")} {trackCount(positiveSet.size)} · {tr("避开", "Avoid")} {trackCount(negativeSet.size)}
             </span>
             <Button variant="primary" type="submit" disabled={blocked || !scopeTracks.length}>
               <Sparkles size={15} aria-hidden="true"/>
-              {starting || screening ? '准备分析…' : '确认条件，开始分析'}
+              {starting || screening ? tr('准备分析…', "Preparing analysis…") : tr('确认条件，开始分析', "Confirm and analyze")}
             </Button>
           </div>
         </div>

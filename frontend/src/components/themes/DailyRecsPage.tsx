@@ -1,3 +1,4 @@
+import {tr} from '../../core/i18n';
 import {useRef} from 'react';
 import {
   ArrowLeft,
@@ -135,7 +136,7 @@ export function DailyRecsPage({
   return (
     <section
       className="daily-recs-page"
-      aria-label="每日推荐独立页"
+      aria-label={tr('每日推荐独立页', 'Daily Picks')}
       data-daily-theme-id={activeScene.id}
       data-playback-mode={effectiveData ? playbackMode : 'loading'}
       data-verifying-account={verifyingAccount ? 'true' : undefined}
@@ -144,22 +145,22 @@ export function DailyRecsPage({
         <div className="daily-page-topbar-left">
           <button type="button" className="daily-back-btn" onClick={onBack}>
             <ArrowLeft size={16} aria-hidden="true"/>
-            <span>返回首页</span>
+            <span>{tr('返回首页', 'Home')}</span>
           </button>
           <span className="daily-page-brand">
             <NeteaseLogoIcon size={17} className="hero-daily-logo"/>
-            <span>每日推荐</span>
+            <span>{tr('每日推荐', 'Daily Picks')}</span>
             <small>{todayStr}</small>
           </span>
         </div>
         <div className="daily-page-topbar-right">
-          <button type="button" className="daily-top-control" onClick={onChat} aria-label="回到对话" title="回到对话">
+          <button type="button" className="daily-top-control daily-back-to-chat" onClick={onChat} aria-label={tr('回到对话', 'Back to chat')} title={tr('回到对话', 'Back to chat')}>
             <MessagesSquare size={16} aria-hidden="true"/>
-            <span>回到对话</span>
+            <span>{tr('回到对话', 'Back to chat')}</span>
           </button>
           <button type="button" className="daily-top-control" onClick={onOpenSettings}>
             <Settings2 size={16} aria-hidden="true"/>
-            <span>设置</span>
+            <span>{tr('设置', 'Settings')}</span>
           </button>
           <ThemeToggle theme={theme} onToggleTheme={onToggleTheme}/>
         </div>
@@ -171,12 +172,12 @@ export function DailyRecsPage({
             <div
               className="daily-scene-tabs"
               role="tablist"
-              aria-label="按听歌场景筛选今日每日推荐"
+              aria-label={tr('按听歌场景筛选今日每日推荐', 'Filter Daily Picks by listening mood')}
             >
               {themes.map((item, idx) => {
                 const selected = item.id === activeScene.id;
                 const swatch = themeSwatchProps(item);
-                const label = item.id === 'default' ? '全部日推' : item.name;
+                const label = item.id === 'default' ? tr('全部日推', 'All picks') : item.name;
                 const count = countsAvailable ? countsSource[item.id] : undefined;
                 const showTabCount = typeof count === 'number' && (item.id === 'default' || item.has_preset || count > 0);
                 return (
@@ -210,19 +211,19 @@ export function DailyRecsPage({
               })}
             </div>
             <p className="daily-scene-isolation-note">
-              切换场景仅筛选今日推荐曲目，不改变当前网页皮肤
+              {tr('切换场景仅筛选今日推荐曲目，不改变当前网页皮肤', 'Choosing a mood filters today’s picks without changing the app’s appearance.')}
             </p>
           </div>
 
-          <section className="daily-page-head" aria-label={isDefault ? '全部今日推荐' : activeScene.name}>
+          <section className="daily-page-head" aria-label={isDefault ? tr('全部今日推荐', 'All of today’s picks') : activeScene.name}>
             <div className="daily-page-title-block">
               <div className="daily-page-title-row">
-                <h1>{isDefault ? '全部今日推荐' : activeScene.name}</h1>
+                <h1>{isDefault ? tr('全部今日推荐', 'All of today’s picks') : activeScene.name}</h1>
                 {metaSummary && <span className="hero-daily-meta">{metaSummary}</span>}
               </div>
               <p className="daily-page-subtitle">
                 {isDefault
-                  ? '每首歌右侧标出了今日适合的听歌场景，点击标签可快捷筛选'
+                  ? tr('每首歌右侧标出了今日适合的听歌场景，点击标签可快捷筛选', 'Use the mood tags next to each track to filter the list.')
                   : (activeScene.tagline || getThemeMaterial(activeScene).detail)}
               </p>
             </div>
@@ -235,24 +236,24 @@ export function DailyRecsPage({
                 >
                   <Play size={14} aria-hidden="true"/>
                   {playbackMode === 'daily_matched'
-                    ? `播放今日匹配（${items.length} 首）`
-                    : `播放全部（${playbackQueue.length} 首）`}
+                    ? tr(`播放今日匹配（${items.length} 首）`, `Play matches (${items.length})`)
+                    : tr(`播放全部（${playbackQueue.length} 首）`, `Play all (${playbackQueue.length})`)}
                 </Button>
               )}
               {!isDefault && (
                 <Button variant="secondary" onClick={() => onOpenThemeSong(activeScene)}>
                   <Disc3 size={14} aria-hidden="true"/>
-                  {activeScene.theme_song ? '更换主题曲' : '设定主题曲'}
+                  {activeScene.theme_song ? tr('更换主题曲', 'Change song') : tr('设定主题曲', 'Set theme song')}
                 </Button>
               )}
               <Button
                 variant="secondary"
                 disabled={syncing || loading || (verifyingAccount && !verifyError)}
-                aria-label="同步今日每日推荐"
+                aria-label={tr('同步今日每日推荐', 'Sync Daily Picks')}
                 onClick={() => onSync(true)}
               >
                 <RefreshCw size={14} className={syncing ? 'hero-daily-spin' : undefined} aria-hidden="true"/>
-                {syncing ? '同步中…' : synced ? '刷新日推' : '同步日推'}
+                {syncing ? tr('同步中…', 'Syncing…') : synced ? tr('刷新日推', 'Refresh picks') : tr('同步日推', 'Sync picks')}
               </Button>
             </div>
           </section>
@@ -276,7 +277,7 @@ export function DailyRecsPage({
                 const isPlaying = isCurrent && player.playing;
                 const cover = coverUrl(item.track);
                 const subtext = rowUnavailable
-                  ? friendly(item.track.error || '受版权或权限限制，暂不可播')
+                  ? friendly(item.track.error || tr('受版权或权限限制，暂不可播', 'Unavailable due to licensing or access restrictions'))
                   : (playbackMode === 'daily_matched' ? (item.plain_reason || item.reason) : item.reason);
                 const matchedBadges = getItemMatchedThemes(item, effectiveData);
 
@@ -309,12 +310,12 @@ export function DailyRecsPage({
                       <span className="daily-page-copy">
                         <span className="daily-page-headline">
                           <strong>{item.track.title}</strong>
-                          <small>{item.track.artist || '本地音乐'}</small>
+                          <small>{item.track.artist || tr('本地音乐', 'Local music')}</small>
                         </span>
                         {subtext && <span className="daily-page-reason">{subtext}</span>}
                       </span>
                       {playbackMode === 'daily_matched' && !rowUnavailable && item.score !== null && (
-                        <span className="hero-daily-score">契合 {Math.round(item.score)}</span>
+                        <span className="hero-daily-score">{tr('契合', 'Match')} {Math.round(item.score)}</span>
                       )}
                     </button>
 
@@ -322,10 +323,10 @@ export function DailyRecsPage({
                       {rowUnavailable ? (
                         <span className="hero-daily-unavailable-tag">
                           <Ban size={11} aria-hidden="true"/>
-                          暂不可播
+                          {tr('暂不可播', 'Unavailable')}
                         </span>
                       ) : matchedBadges.length > 0 ? (
-                        <div className="daily-page-scenes" aria-label={`《${item.track.title}》适用场景`}>
+                        <div className="daily-page-scenes" aria-label={tr(`《${item.track.title}》适用场景`, `Moods for “${item.track.title}”`)}>
                           {matchedBadges.map(badge => {
                             const fullTheme = sceneById.get(badge.id);
                             const swatch = themeSwatchProps({
@@ -341,7 +342,7 @@ export function DailyRecsPage({
                                 className="daily-scene-badge"
                                 data-scene-badge={badge.id}
                                 data-current-scene={isCurrentScene ? 'true' : undefined}
-                                title={`查看「${badge.name}」场景日推`}
+                                title={tr(`查看「${badge.name}」场景日推`, `Show Daily Picks for “${badge.name}”`)}
                                 onClick={() => onSelectScene(badge.id)}
                               >
                                 <span
@@ -357,7 +358,7 @@ export function DailyRecsPage({
                         </div>
                       ) : (
                         <span className="daily-scene-muted">
-                          {item.analyzed ? (isAllDailyTheme ? '通用推荐' : '已归类') : '待分析'}
+                          {item.analyzed ? (isAllDailyTheme ? tr('通用推荐', 'General') : tr('已归类', 'Sorted')) : tr('待分析', 'Pending')}
                         </span>
                       )}
                     </div>

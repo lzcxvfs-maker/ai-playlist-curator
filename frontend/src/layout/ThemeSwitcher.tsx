@@ -1,3 +1,4 @@
+import {isEnglish, tr} from '../core/i18n';
 import {useEffect, useId, useRef, useState, type CSSProperties} from 'react';
 import {
   Aperture,
@@ -93,9 +94,9 @@ export function ThemeSwitcher({
     setUploading(true);
     setError('');
     try {
-      if (await setCustomAtmosphere(file)) onNotice?.('已换上你的氛围背景，色调已自动融合');
+      if (await setCustomAtmosphere(file)) onNotice?.(tr('已换上你的氛围背景，色调已自动融合', "Background updated. Colors matched automatically."));
     } catch (e) {
-      setError(e instanceof Error ? e.message : '暂时无法读取这张图片');
+      setError(e instanceof Error ? e.message : tr('暂时无法读取这张图片', "Couldn’t read this image."));
     } finally {
       setUploading(false);
     }
@@ -108,7 +109,7 @@ export function ThemeSwitcher({
         type="file"
         accept={THEME_IMAGE_ACCEPT}
         hidden
-        aria-label="上传自定义氛围图"
+        aria-label={tr("上传自定义氛围图", "Upload a custom background")}
         onChange={e => {
           void handleFile(e.target.files?.[0]);
           e.target.value = '';
@@ -118,8 +119,8 @@ export function ThemeSwitcher({
         ref={triggerRef}
         type="button"
         className={placement === 'sidebar' ? 'v3-icon-button theme-trigger-icon' : 'theme-trigger'}
-        aria-label={`氛围主题：${activePreset.name}`}
-        title={`氛围主题：${activePreset.name}`}
+        aria-label={(isEnglish ? `Theme · ${activePreset.name}` : `氛围主题：${activePreset.name}`)}
+        title={(isEnglish ? `Theme · ${activePreset.name}` : `氛围主题：${activePreset.name}`)}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen(v => !v)}
@@ -132,21 +133,21 @@ export function ThemeSwitcher({
         <section
           id={panelId}
           className="theme-popover"
-          aria-label="氛围主题"
+          aria-label={tr("氛围主题", "Themes")}
           data-placement={placement}
         >
           <header className="theme-popover-head">
             <div>
-              <strong>氛围主题</strong>
+              <strong>{tr("氛围主题", "Themes")}</strong>
               <small>
                 {customImage
-                  ? (customSource === 'vision' ? '识图氛围 · 柔雾护眼层' : '自定义底图 · 柔雾护眼层')
-                  : `${material.label} · 点击仅切换视觉皮肤`}
+                  ? (customSource === 'vision' ? tr('识图氛围 · 柔雾护眼层', "Image colors · soft overlay") : tr('自定义底图 · 柔雾护眼层', "Custom background · soft overlay"))
+                  : (isEnglish ? `${material.label} · Change appearance only` : `${material.label} · 点击仅切换视觉皮肤`)}
               </small>
             </div>
           </header>
 
-          <div className="theme-list" role="radiogroup" aria-label="选择主题皮肤">
+          <div className="theme-list" role="radiogroup" aria-label={tr("选择主题皮肤", "Select appearance")}>
             {themes.map(item => {
               const selected = item.id === themeId && !customImage;
               const isBand = item.id === themeId;
@@ -166,7 +167,7 @@ export function ThemeSwitcher({
                     className="theme-option"
                     data-theme-id={item.id}
                     data-active={isBand}
-                    title="切换界面视觉皮肤，不影响当前筛选条件"
+                    title={tr("切换界面视觉皮肤，不影响当前筛选条件", "Change appearance without changing your filters")}
                     onClick={() => {
                       onSelectTheme(item.id);
                     }}
@@ -190,14 +191,14 @@ export function ThemeSwitcher({
                         type="button"
                         className="theme-action-chip"
                         data-apply-theme-id={item.id}
-                        title={`将「${item.name}」的筛选条件与参考曲套用到当前会话`}
+                        title={(isEnglish ? `Apply filters and references from “${item.name}” to this chat` : `将「${item.name}」的筛选条件与参考曲套用到当前会话`)}
                         onClick={() => {
                           setOpen(false);
                           onApplyThemePreset(item);
                         }}
                       >
                         <SlidersHorizontal size={11} aria-hidden="true"/>
-                        套用筛选条件
+                        {tr("套用筛选条件", "Apply filters")}
                       </button>
                     )}
                     {onOpenThemeSong && (
@@ -206,8 +207,8 @@ export function ThemeSwitcher({
                         className="theme-action-icon"
                         data-theme-song-btn={item.id}
                         data-has-song={Boolean(songTitle)}
-                        aria-label={`设定「${item.name}」的主题曲`}
-                        title={songTitle ? `主题曲：《${songTitle}》（点击更换）` : `为「${item.name}」设定主题曲`}
+                        aria-label={(isEnglish ? `Set a theme song for “${item.name}”` : `设定「${item.name}」的主题曲`)}
+                        title={songTitle ? (isEnglish ? `Theme song “${songTitle}” · Click to change` : `主题曲：《${songTitle}》（点击更换）`) : (isEnglish ? `Choose a theme song for “${item.name}”` : `为「${item.name}」设定主题曲`)}
                         onClick={() => {
                           setOpen(false);
                           onOpenThemeSong(item);
@@ -222,8 +223,8 @@ export function ThemeSwitcher({
                         type="button"
                         className="theme-action-icon"
                         data-edit-theme-id={item.id}
-                        aria-label={`编辑主题「${item.name}」`}
-                        title={`编辑「${item.name}」`}
+                        aria-label={(isEnglish ? `Edit theme “${item.name}”` : `编辑主题「${item.name}」`)}
+                        title={(isEnglish ? `Edit “${item.name}”` : `编辑「${item.name}」`)}
                         onClick={() => {
                           setOpen(false);
                           onOpenEditTheme(item);
@@ -237,14 +238,14 @@ export function ThemeSwitcher({
                         type="button"
                         className="theme-action-chip"
                         data-delete-theme-id={item.id}
-                        aria-label={`删除主题「${item.name}」`}
-                        title={`删除「${item.name}」`}
+                        aria-label={(isEnglish ? `Delete theme “${item.name}”` : `删除主题「${item.name}」`)}
+                        title={(isEnglish ? `Delete “${item.name}”` : `删除「${item.name}」`)}
                         onClick={() => {
                           setOpen(false);
                           onDeleteTheme(item);
                         }}
                       >
-                        <Trash2 size={13} aria-hidden="true"/>删除
+                        <Trash2 size={13} aria-hidden="true"/>{tr("删除", "Delete")}
                       </button>
                     )}
                   </div>
@@ -264,7 +265,7 @@ export function ThemeSwitcher({
                 }}
               >
                 <Plus size={14} aria-hidden="true"/>
-                <span>存为自定义主题</span>
+                <span>{tr("存为自定义主题", "Save as custom theme")}</span>
               </button>
             )}
 
@@ -275,12 +276,12 @@ export function ThemeSwitcher({
               onClick={() => onToggleAutoAtmosphere(!autoAtmosphere)}
             >
               <Sparkles size={14} aria-hidden="true"/>
-              <span>随音/随图自动氛围</span>
-              <span className="theme-auto-state">{autoAtmosphere ? '已开' : '关闭'}</span>
+              <span>{tr("随音/随图自动氛围", "Match ambiance to music or images")}</span>
+              <span className="theme-auto-state">{autoAtmosphere ? tr('已开', "On") : tr('关闭', "Off")}</span>
             </button>
 
             <div className="theme-upload-row">
-              {customImage && <img className="theme-upload-thumb" src={customImage} alt="当前氛围图"/>}
+              {customImage && <img className="theme-upload-thumb" src={customImage} alt={tr("当前氛围图", "Current background")}/>}
               <button
                 type="button"
                 className="theme-upload-btn"
@@ -288,7 +289,7 @@ export function ThemeSwitcher({
                 onClick={() => fileRef.current?.click()}
               >
                 <ImagePlus size={14} aria-hidden="true"/>
-                <span>{uploading ? '读取中…' : '上传氛围图'}</span>
+                <span>{uploading ? tr('读取中…', "Loading…") : tr('上传氛围图', "Upload background")}</span>
               </button>
               {customImage && (
                 <button
@@ -296,11 +297,11 @@ export function ThemeSwitcher({
                   className="theme-reset-btn"
                   onClick={() => {
                     clearCustomAtmosphere();
-                    onNotice?.(`已恢复「${activePreset.name}」内置氛围`);
+                    onNotice?.((isEnglish ? `Restored the original background for “${activePreset.name}”` : `已恢复「${activePreset.name}」内置氛围`));
                   }}
                 >
                   <RotateCcw size={13} aria-hidden="true"/>
-                  <span>恢复</span>
+                  <span>{tr("恢复", "Restore")}</span>
                 </button>
               )}
             </div>
@@ -334,7 +335,7 @@ export function ThemeDirectSwitch({
         type="button"
         role="switch"
         aria-checked={checked}
-        aria-label={`套用「${themeName}」模板直接出歌`}
+        aria-label={(isEnglish ? `Use “${themeName}” for quick filtering` : `套用「${themeName}」模板直接出歌`)}
         aria-describedby={tipId}
         className="theme-direct-switch-bare"
         onClick={() => onToggle(!checked)}
@@ -345,12 +346,12 @@ export function ThemeDirectSwitch({
       </button>
       <div id={tipId} role="tooltip" className="theme-direct-tooltip">
         <div className="theme-direct-tooltip-head">
-          <strong>套用「{themeName}」模板直出</strong>
+          <strong>{tr("套用「", "Quick mode · “")}{themeName}{tr("」模板直出", "”")}</strong>
           <span className="theme-direct-tooltip-state" data-on={checked ? 'true' : undefined}>
-            {checked ? '已开启' : '已关闭'}
+            {checked ? tr('已开启', "On") : tr('已关闭', "Off")}
           </span>
         </div>
-        <p>开启后跳过筛选条件页，选完歌曲直接按当前主题模板出歌。</p>
+        <p>{tr("开启后跳过筛选条件页，选完歌曲直接按当前主题模板出歌。", "Skip the Filters page and use this theme’s preset as soon as you select tracks.")}</p>
       </div>
     </div>
   );
@@ -371,10 +372,10 @@ export function HeroBandStrip({
   return (
     <div className="hero-band-strip">
       <button type="button" className="hero-band-label" onClick={onManage}
-        title="创建、编辑和管理界面主题" aria-label="管理主题">
-        {themes.some(item => item.is_custom) ? '管理主题' : '界面主题'} <SlidersHorizontal size={13} aria-hidden="true"/>
+        title={tr("创建、编辑和管理界面主题", "Create, edit and manage themes")} aria-label={tr("管理主题", "Manage themes")}>
+        {themes.some(item => item.is_custom) ? tr('管理主题', "Manage themes") : tr('界面主题', "Themes")} <SlidersHorizontal size={13} aria-hidden="true"/>
       </button>
-      <div className="hero-band-options" role="radiogroup" aria-label="快捷切换界面主题">
+      <div className="hero-band-options" role="radiogroup" aria-label={tr("快捷切换界面主题", "Quick theme switcher")}>
         {themes.map(item => {
           const swatch = swatchProps(item);
           const hitCount = dailySynced && item.id !== 'default' ? (dailyCounts?.[item.id] ?? 0) : 0;
@@ -388,7 +389,7 @@ export function HeroBandStrip({
               data-band-id={item.id}
               data-custom-theme={item.is_custom ? 'true' : undefined}
               data-active={themeId === item.id}
-              title="切换界面视觉主题，不影响筛选条件"
+              title={tr("切换界面视觉主题，不影响筛选条件", "Change themes without changing filters")}
               onClick={() => onSelectTheme(item.id)}
             >
               <span
@@ -399,7 +400,7 @@ export function HeroBandStrip({
               />
               <span>{item.name}</span>
               {hitCount > 0 && (
-                <span className="hero-band-count" aria-label={`今日命中 ${hitCount} 首`}>
+                <span className="hero-band-count" aria-label={(isEnglish ? `${hitCount} matches today` : `今日命中 ${hitCount} 首`)}>
                   {hitCount}
                 </span>
               )}

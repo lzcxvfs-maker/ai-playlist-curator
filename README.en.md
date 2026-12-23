@@ -12,7 +12,9 @@ Try *“music for a night drive, with punchy drums and very little singing.”* 
 
 [Download the English demo (MP4, 33 s, 7.4 MiB)](https://github.com/lzcxvfs-maker/ai-playlist-curator/raw/refs/heads/main/docs/media/TuneSeek-English.mp4) · [Original Chinese demo](README.md)
 
-This illustrated walkthrough uses English labels. The Windows app and installer currently use Simplified Chinese. The steps below include the labels you’ll see on screen.
+The [current source](#install-on-windows) supports English and Simplified Chinese. The app starts in the browser’s language and remembers your choice. Click **English** or **中文** on Home, in Settings or during the welcome tour. Save your edits first, as switching languages reloads the app. Track titles, personal playlists and previous conversations keep their original text.
+
+The illustrated demo predates the bilingual interface. The original **v1.0.0** installer is in Chinese. To use English, install from the current source below.
 
 <sub>[Elektronomia — Sky High](https://ncs.io/skyhigh) (NCS Release) · Music provided by NoCopyrightSounds.</sub>
 
@@ -20,12 +22,15 @@ This illustrated walkthrough uses English labels. The Windows app and installer 
 
 Use **Windows 10 or 11 (x64)**. Plan for at least **20 GB of free space** plus room for imported music. The first setup needs an internet connection and downloads five model weights totaling about **5.14 GiB**, even in CPU mode.
 
+For the [bilingual source build](#install-the-bilingual-version-from-source), follow the PowerShell instructions below. If you have the original v1.0.0 installer, use these steps.
+
 1. Download [TuneSeek-Setup.exe](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe). The installer is unsigned. Compare its SHA-256 with the [release notes](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest) before running it.
 2. Choose an empty destination and click **开始安装** (Install). Setup detects compatible NVIDIA hardware. Select **仅使用 CPU** for CPU mode. If interrupted, rerun the same installer and choose the same location.
 3. Click **打开 TuneSeek** (Open TuneSeek). For subsequent sessions, use the desktop shortcut or `start.bat`. Run `stop.bat` in the same folder to stop the background services.
 
-<details>
-<summary>Install from source with PowerShell</summary>
+### Install the bilingual version from source
+
+The command-line installer uses the Windows display language. To select English explicitly, run `$env:TUNESEEK_LANG = 'en'` in PowerShell before setup. Use `zh` for Chinese. The app has its own language selector.
 
 Clone the repository in a writable directory. Alternatively, extract the [source ZIP](https://github.com/lzcxvfs-maker/ai-playlist-curator/archive/refs/heads/main.zip) and open the folder containing `setup.bat`.
 
@@ -43,19 +48,17 @@ When setup finishes successfully, run `.\start.bat` or `.\start.bat --browser`. 
 - `.\setup.bat -UseOfficial` prioritizes official download sources where supported.
 - To verify the downloaded weights, run `.\.venv\Scripts\python.exe -B scripts\verify_models.py --no-write-report`. See the [installation checks (中文)](AGENTS.md) for troubleshooting.
 
-</details>
-
 ## Make your first playlist
 
 You can filter local files manually **without a NetEase account or a chat API key**.
 
 | Step | In the app |
 | --- | --- |
-| Choose tracks | Open **选择歌曲** → **导入本地音乐**. Import a few MP3, FLAC, WAV or M4A files you have permission to use. The app copies imported audio into `data/audio`. |
-| Set a goal | In **筛选条件** → **筛选描述**, enter a short description in English or Chinese. Optionally add tracks to **更像这几首** (more like these) or **避开这几首** (avoid these). |
-| Listen | Click **开始筛选**. In **筛选结果**, open **匹配依据** and use the waveform to compare a strong match with one near the cutoff. |
-| Refine | Move the cutoff, then use **固定入选** to keep a track or **不选此曲** to leave it out. Use **保存配方** to reuse the same criteria later. |
-| Save | Select **保存为歌单** → **确认保存**. When sharing an exported M3U8 playlist, check for local file paths and platform links first. |
+| Choose tracks | Open **Select tracks** → **Import local music**. Import a few MP3, FLAC, WAV or M4A files you have permission to use. The app copies imported audio into `data/audio`. |
+| Set a goal | In **Filters** → **Description**, enter a short description in English or Chinese. Optionally add tracks to **More like these** or **Avoid these**. |
+| Listen | Click **Start filtering**. In **Results**, open **Match details** and use the waveform to compare a strong match with one near the cutoff. |
+| Refine | Move the cutoff, then use **Pin track** to keep a track or **Exclude track** to leave it out. Use **Save recipe** to reuse the same criteria later. |
+| Save | Select **Save as playlist** → **Save**. When sharing an exported M3U8 playlist, check for local file paths and platform links first. |
 
 ## How the ranking works
 

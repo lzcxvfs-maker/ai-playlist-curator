@@ -1,12 +1,13 @@
+import {isEnglish, tr} from './i18n';
 export const TAB_LABELS = {
-  scope: '选择歌曲',
-  taste: '筛选条件',
-  results: '筛选结果',
-  saved: '已存歌单',
-  library: '曲库',
-  home: '首页',
-  settings: '设置',
-  daily: '每日推荐',
+  scope: tr('选择歌曲', "Select tracks"),
+  taste: tr('筛选条件', "Filters"),
+  results: tr('筛选结果', "Results"),
+  saved: tr('已存歌单', "Saved playlists"),
+  library: tr('曲库', "Library"),
+  home: tr('首页', "Home"),
+  settings: tr('设置', "Settings"),
+  daily: tr('每日推荐', "Daily Picks"),
 } as const;
 
 export type Page = keyof typeof TAB_LABELS;
@@ -26,7 +27,7 @@ export function navigationPage(id: unknown): Page | undefined {
   return Object.hasOwn(aliases, id) ? aliases[id] : undefined;
 }
 
-export const openPageLabel = (page: Page) => `打开「${TAB_LABELS[page]}」`;
+export const openPageLabel = (page: Page) => (isEnglish ? `Open ${TAB_LABELS[page]}` : `打开「${TAB_LABELS[page]}」`);
 
 // Match the original inline text in saved messages, but label its button by destination.
 export function entityLabel(entity: {entity_id: string; label: string}): string {

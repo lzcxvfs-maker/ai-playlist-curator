@@ -55,7 +55,8 @@ def interpret(criteria):
         if not clause:
             continue
         # Preserve a positive prefix in phrases such as "女声优先但不要太吵".
-        split = re.split(r'(?:但)?(?:不要|避免|排除|不喜欢|不想要|不需要)', clause, maxsplit=1)
+        split = re.split(r'(?:但)?(?:不要|避免|排除|不喜欢|不想要|不需要)|\b(?:but )?(?:avoid|exclude|without|no)\s+',
+                         clause, maxsplit=1, flags=re.I)
         if len(split) == 2:
             if split[0].strip():
                 positive.append(split[0].strip())

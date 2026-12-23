@@ -2,6 +2,7 @@
 import asyncio
 import json
 import threading
+from . import i18n
 from contextlib import asynccontextmanager
 
 _lock = threading.Lock()
@@ -40,4 +41,6 @@ def publish(name, payload):
                 pass  # Disconnect raced with loop shutdown.
 
 def encode(name, payload):
+    if i18n.english.get():
+        payload = i18n.display_data(payload)
     return f'event: {name}\ndata: {json.dumps(payload, ensure_ascii=False, allow_nan=False)}\n\n'

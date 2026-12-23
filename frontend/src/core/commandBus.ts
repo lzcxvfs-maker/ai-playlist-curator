@@ -1,3 +1,4 @@
+import {tr} from './i18n';
 export type CommandActor = 'user' | 'ai';
 export type RiskTier = 'T0' | 'T1' | 'T2' | 'T3';
 export interface Command<TResult=void> {
@@ -44,7 +45,7 @@ export class CommandBus {
       if(command.actor==='ai' && command.tier==='T3')return {blocked:true as const,reason:'CONFIRMATION_REQUIRED' as const};
       const active=this.activeAiBatch;
       if(command.actor==='ai' && active && command.batchId===active.id && active.pausedByUserTakeover)return {paused:true as const};
-      if(command.tier==='T1' && !command.undo)throw new Error('可撤销操作需要提供恢复方法。');
+      if(command.tier==='T1' && !command.undo)throw new Error(tr('可撤销操作需要提供恢复方法。', "An undoable action needs a restore function."));
       const result=await command.do();
       if(command.tier==='T1') {
         const id=command.id||crypto.randomUUID();
@@ -87,7 +88,7 @@ export class CommandBus {
 export function bindUndoKeys(bus:CommandBus, notify:(text:string)=>void) {
   const handler=(e:KeyboardEvent)=>{
     if(!(e.ctrlKey||e.metaKey)||!['z','y'].includes(e.key.toLowerCase())||(e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable="true"]')))return;
-    const redo=e.key.toLowerCase()==='y'||e.shiftKey;e.preventDefault();void (redo?bus.redo():bus.undo()).then(summary=>{if(summary)notify(`${redo?'已恢复':'已撤销'}：${summary}`);}).catch(()=>notify('暂时没能恢复，请重试。'));
+    const redo=e.key.toLowerCase()==='y'||e.shiftKey;e.preventDefault();void (redo?bus.redo():bus.undo()).then(summary=>{if(summary)notify(`${redo?tr('已恢复', "Redone"):tr('已撤销', "Undone")}${tr('：',' · ')}${summary}`);}).catch(()=>notify(tr('暂时没能恢复，请重试。', "Couldn’t restore your changes. Try again.")));
   };
   window.addEventListener('keydown',handler);return ()=>window.removeEventListener('keydown',handler);
 }

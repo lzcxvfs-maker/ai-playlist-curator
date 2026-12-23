@@ -1,3 +1,4 @@
+import {tr} from '../../core/i18n';
 import {useEffect, useId, useMemo, useRef, useState} from 'react';
 import {Check, Music2, Pause, Play, Search, Trash2, X} from 'lucide-react';
 import {friendly, themeApi, type CompactTrack, type Track} from '../../core/api';
@@ -146,13 +147,13 @@ export function ThemeSongDialog(props: ThemeSongDialogProps) {
       await refreshThemes();
       props.onUpdated?.(updated);
       if (updated.theme_song) {
-        onNotice?.(`已将《${updated.theme_song.title}》设为「${updated.name}」的主题曲`);
+        onNotice?.(tr(`已将《${updated.theme_song.title}》设为「${updated.name}」的主题曲`, `Set “${updated.theme_song.title}” as the theme song for “${updated.name}”`));
       } else {
-        onNotice?.(`已清空「${updated.name}」的主题曲`);
+        onNotice?.(tr(`已清空「${updated.name}」的主题曲`, `Removed the theme song for “${updated.name}”`));
       }
       dialogRef.current?.close();
     } catch (e) {
-      setError(friendly(e instanceof Error ? e.message : '主题曲保存失败，请重试。'));
+      setError(friendly(e instanceof Error ? e.message : tr('主题曲保存失败，请重试。', 'Couldn’t save the theme song. Try again.')));
     } finally {
       setBusy(false);
     }
@@ -175,12 +176,12 @@ export function ThemeSongDialog(props: ThemeSongDialogProps) {
     >
       <header className="theme-modal-head">
         <div className="theme-modal-head-copy">
-          <h1 id={titleId}>设定「{themeName}」的主题曲</h1>
-          <p>今日每日推荐暂无符合该主题的曲目时，自动展示并播放这首主题曲</p>
+          <h1 id={titleId}>{tr(`设定「${themeName}」的主题曲`, `Theme song for “${themeName}”`)}</h1>
+          <p>{tr('今日每日推荐暂无符合该主题的曲目时，自动展示并播放这首主题曲', 'This song plays automatically when none of today’s picks match the theme.')}</p>
         </div>
         <Button
           variant="icon"
-          aria-label="关闭主题曲选择"
+          aria-label={tr('关闭主题曲选择', 'Close theme song picker')}
           disabled={busy}
           onClick={() => dialogRef.current?.close()}
         >
@@ -199,8 +200,8 @@ export function ThemeSongDialog(props: ThemeSongDialogProps) {
               )}
             </span>
             <div className="theme-song-slot-copy">
-              <strong>当前主题曲：《{currentSong.title}》</strong>
-              <small>{currentSong.artist || '本地音乐'}</small>
+              <strong>{tr(`当前主题曲：《${currentSong.title}》`, `Current song · “${currentSong.title}”`)}</strong>
+              <small>{currentSong.artist || tr('本地音乐', 'Local music')}</small>
             </div>
             <div className="theme-song-slot-actions">
               <Button
@@ -209,7 +210,7 @@ export function ThemeSongDialog(props: ThemeSongDialogProps) {
                 onClick={() => void commitTrack(null)}
               >
                 <Trash2 size={13} aria-hidden="true"/>
-                清空主题曲
+                {tr('清空主题曲', 'Remove song')}
               </Button>
             </div>
           </div>
@@ -217,19 +218,19 @@ export function ThemeSongDialog(props: ThemeSongDialogProps) {
 
         <div className="theme-song-search-wrap">
           <Search size={15} aria-hidden="true"/>
-          <label className="sr-only" htmlFor={searchId}>搜索曲库选择主题曲</label>
+          <label className="sr-only" htmlFor={searchId}>{tr('搜索曲库选择主题曲', 'Search the library for a theme song')}</label>
           <input
             ref={searchRef}
             id={searchId}
             type="search"
             value={query}
             disabled={busy}
-            placeholder="搜索歌名、歌手或专辑"
+            placeholder={tr('搜索歌名、歌手或专辑', 'Search by title, artist or album')}
             onChange={event => setQuery(event.target.value)}
           />
         </div>
 
-        <div className="theme-song-list" role="radiogroup" aria-label="曲库歌曲列表">
+        <div className="theme-song-list" role="radiogroup" aria-label={tr('曲库歌曲列表', 'Library tracks')}>
           {filteredTracks.length ? filteredTracks.map(track => {
             const isSelected = selectedId === track.id;
             const isCurrentPlay = player.track?.id === track.id;
@@ -245,7 +246,7 @@ export function ThemeSongDialog(props: ThemeSongDialogProps) {
                 <button
                   type="button"
                   className="picker-cover-play"
-                  aria-label={`${isPlaying ? '暂停' : '试听'}《${track.title}》`}
+                  aria-label={tr(`${isPlaying ? '暂停' : '试听'}《${track.title}》`, `${isPlaying ? 'Pause' : 'Preview'} “${track.title}”`)}
                   aria-pressed={isPlaying}
                   disabled={isCurrentPlay && player.loading}
                   onClick={event => void handlePreview(track, event)}
@@ -271,7 +272,7 @@ export function ThemeSongDialog(props: ThemeSongDialogProps) {
                 >
                   <span className="theme-song-row-copy">
                     <strong>{track.title}</strong>
-                    <small>{track.artist || '本地音乐'}{track.album ? ` · ${track.album}` : ''}</small>
+                    <small>{track.artist || tr('本地音乐', 'Local music')}{track.album ? ` · ${track.album}` : ''}</small>
                   </span>
                   {isSelected && <Check size={16} className="theme-song-check" aria-hidden="true"/>}
                 </button>
@@ -279,7 +280,7 @@ export function ThemeSongDialog(props: ThemeSongDialogProps) {
             );
           }) : (
             <p className="picker-empty muted">
-              {tracks.length ? '没有匹配的曲目，换个关键词试试' : '曲库还是空的，先导入音乐即可设定主题曲'}
+              {tracks.length ? tr('没有匹配的曲目，换个关键词试试', 'No matching tracks. Try another search.') : tr('曲库还是空的，先导入音乐即可设定主题曲', 'Your library is empty. Import music to choose a theme song.')}
             </p>
           )}
         </div>
@@ -290,14 +291,14 @@ export function ThemeSongDialog(props: ThemeSongDialogProps) {
 
       <footer className="theme-modal-foot">
         <Button variant="secondary" disabled={busy} onClick={() => dialogRef.current?.close()}>
-          取消
+          {tr('取消', 'Cancel')}
         </Button>
         <Button
           variant="primary"
           disabled={busy || !selectedId}
           onClick={() => void commitTrack(selectedId)}
         >
-          {busy ? '正在保存…' : '设为主题曲'}
+          {busy ? tr('正在保存…', 'Saving…') : tr('设为主题曲', 'Set as theme song')}
         </Button>
       </footer>
     </dialog>

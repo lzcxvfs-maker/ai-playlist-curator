@@ -4,6 +4,8 @@
 
 **[下载 Windows 安装器（.exe）](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe)**　 ·　**[音频分析与评分说明](TECHNICAL_REPORT.md)**
 
+**[当前源码版](https://github.com/lzcxvfs-maker/ai-playlist-curator/archive/refs/heads/main.zip)支持简体中文和英文。** 首页、设置和新手引导中可点 **English** 或 **中文** 切换。首次打开跟随浏览器语言，之后会记住选择。切换时会刷新页面，请先保存编辑。原来的 v1.0.0 安装包仍是中文版，双语版可按下方说明从源码安装。
+
 说说想听的感觉，或者指定几首喜欢和想避开的歌。拾音在本机分析音乐，按匹配度排列候选曲目，还能直接回听影响评分的片段。
 
 **手动筛选本地文件**无需网易云账号或对话 API 密钥。想使用每日推荐、在线搜索或云歌单时，再选择是否登录网易云音乐。

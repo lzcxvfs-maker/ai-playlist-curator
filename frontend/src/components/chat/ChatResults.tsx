@@ -1,3 +1,4 @@
+import {tr} from '../../core/i18n';
 import {useMemo, useState} from 'react';
 import {LoaderCircle, Music2, Pause, Play, Search} from 'lucide-react';
 import {duration, type Track} from '../../core/api';
@@ -21,16 +22,16 @@ export function ChatResultList({tracks, onPlay}: ChatResultData) {
     : tracks, [tracks, query]);
   const page = useTrackPage(matches, query, PAGE_SIZE);
 
-  return <section className="chat-results" aria-label="入选歌曲">
+  return <section className="chat-results" aria-label={tr('入选歌曲', 'Selected tracks')}>
     {(tracks.length > PAGE_SIZE || search) && <div className="chat-results-tools">
       <label>
         <Search size={14} aria-hidden="true"/>
-        <input type="search" aria-label="搜索入选歌曲" placeholder="搜索歌名或歌手"
+        <input type="search" aria-label={tr('搜索入选歌曲', 'Search selected tracks')} placeholder={tr('搜索歌名或歌手', 'Search by title or artist')}
           value={search} onChange={event => setSearch(event.target.value)}/>
       </label>
-      <TrackPager page={page} label="入选歌曲"/>
+      <TrackPager page={page} label={tr('入选歌曲', 'Selected tracks')}/>
     </div>}
-    {!matches.length && <p role="status">没有匹配的入选歌曲</p>}
+    {!matches.length && <p role="status">{tr('没有匹配的入选歌曲', 'No matching tracks')}</p>}
     {page.items.map(track => {
       const active = (player.candidate || player.track)?.id === track.id;
       const busy = active && player.loading;
@@ -38,9 +39,9 @@ export function ChatResultList({tracks, onPlay}: ChatResultData) {
       const error = active && player.error;
       const Icon = busy ? LoaderCircle : playing ? Pause : Play;
       const cover = coverUrl(track);
-      const action = busy ? '正在加载' : playing ? '暂停' : error ? '重试播放' : '试听入选歌曲';
+      const action = busy ? tr('正在加载', 'Loading') : playing ? tr('暂停', 'Pause') : error ? tr('重试播放', 'Retry playback') : tr('试听入选歌曲', 'Preview selected track');
       return <button key={track.id} type="button" className="chat-result-track"
-        data-playing={!!playing} disabled={busy} aria-label={action + '《' + track.title + '》' + (track.artist ? ' · ' + track.artist : '')}
+        data-playing={!!playing} disabled={busy} aria-label={action + tr('《', ' “') + track.title + tr('》', '”') + (track.artist ? ' · ' + track.artist : '')}
         onClick={() => {
           if (playing || (active && !error && player.queueSource === 'selection')) void togglePlayback();
           else onPlay(track);

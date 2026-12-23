@@ -1,15 +1,16 @@
+import {isEnglish, tr} from './i18n';
 import type {Criteria, ResultComponents} from './api';
 
 export const tasteAxes=[
-  ['tempo','节奏快慢','慢板舒缓','轻快紧凑'],
-  ['energy','松弛与张力','舒缓松弛','强烈张力'],
-  ['vocals','人声比重','偏纯音乐','人声为主'],
-  ['brightness','音色明暗','柔和沉暗','清亮通透'],
-  ['richness','层次饱满','极简单纯','丰富饱满'],
-  ['drums','鼓点律动','几乎无鼓','鼓点明显'],
-  ['bass','低频厚度','轻盈干净','低音浑厚'],
-  ['mood','情绪氛围','深沉忧郁','轻松明快'],
-  ['space','空间感','贴耳靠前','空旷空灵'],
+  ['tempo',tr('节奏快慢', "Tempo"),tr('慢板舒缓', "Slow and relaxed"),tr('轻快紧凑', "Fast and tight")],
+  ['energy',tr('松弛与张力', "Energy"),tr('舒缓松弛', "Laid-back"),tr('强烈张力', "Intense")],
+  ['vocals',tr('人声比重', "Vocals"),tr('偏纯音乐', "Instrumental"),tr('人声为主', "Vocal-led")],
+  ['brightness',tr('音色明暗', "Brightness"),tr('柔和沉暗', "Warm and dark"),tr('清亮通透', "Bright and clear")],
+  ['richness',tr('层次饱满', "Texture"),tr('极简单纯', "Minimal"),tr('丰富饱满', "Full and layered")],
+  ['drums',tr('鼓点律动', "Drums"),tr('几乎无鼓', "Almost none"),tr('鼓点明显', "Strong beat")],
+  ['bass',tr('低频厚度', "Bass"),tr('轻盈干净', "Light and clean"),tr('低音浑厚', "Deep and full")],
+  ['mood',tr('情绪氛围', "Mood"),tr('深沉忧郁', "Melancholy"),tr('轻松明快', "Cheerful")],
+  ['space',tr('空间感', "Space"),tr('贴耳靠前', "Intimate"),tr('空旷空灵', "Airy")],
 ] as const;
 
 export const AXIS_LABELS: Record<string, string> = Object.fromEntries(tasteAxes.map(([key, label]) => [key, label]));
@@ -33,15 +34,15 @@ export const AXIS_ALIASES: Record<string, string> = {
 };
 
 export const AXIS_PLAIN_LABELS: Record<string, string> = {
-  tempo: '速度',
-  energy: '能量',
-  brightness: '明亮度',
-  richness: '丰满度',
-  vocals: '人声',
-  drums: '鼓点',
-  bass: '低音',
-  mood: '情绪',
-  space: '空间感',
+  tempo: tr('速度', "Tempo"),
+  energy: tr('能量', "Energy"),
+  brightness: tr('明亮度', "Brightness"),
+  richness: tr('丰满度', "Fullness"),
+  vocals: tr('人声', "Vocals"),
+  drums: tr('鼓点', "Drums"),
+  bass: tr('低音', "Bass"),
+  mood: tr('情绪', "Mood"),
+  space: tr('空间感', "Space"),
 };
 
 const STYLE_HINT_RE =
@@ -79,7 +80,7 @@ export function hasUnresolvedAxes(criteria: Criteria, axes: Record<string, numbe
 
 export function requireResolvedAxes(criteria: Criteria, axes: Record<string, number>) {
   if (hasUnresolvedAxes(criteria, axes)) {
-    throw new Error('旧条件缺少听感数值。请在「筛选条件」调整滑块，或点「重置」取消滑块限制。');
+    throw new Error(tr('旧条件缺少听感数值。请在「筛选条件」调整滑块，或点「重置」取消滑块限制。', "These older filters have no sound settings. Adjust the sliders in Filters or select Reset to clear them."));
   }
 }
 
@@ -152,21 +153,21 @@ export function formatActiveLayerSummary(
     return {
       mode: 'style',
       activeAxes: [],
-      text: '已激活：曲风与语境（声学维度未启用）',
+      text: tr('已激活：曲风与语境（声学维度未启用）', "Using genre and context only"),
     };
   }
 
-  const labels = activeAxes.map(key => AXIS_PLAIN_LABELS[key] || key).join('、');
+  const labels = activeAxes.map(key => AXIS_PLAIN_LABELS[key] || key).join(tr('、', ', '));
   if (mode === 'acoustic') {
     return {
       mode: 'acoustic',
       activeAxes,
-      text: `已激活：${labels}（声学主导）`,
+      text: (isEnglish ? `Using sound features only · ${labels}` : `已激活：${labels}（声学主导）`),
     };
   }
   return {
     mode: 'hybrid',
     activeAxes,
-    text: `已激活：曲风参考 + ${labels}（双层联合）`,
+    text: (isEnglish ? `Using genre and sound features · ${labels}` : `已激活：曲风参考 + ${labels}（双层联合）`),
   };
 }

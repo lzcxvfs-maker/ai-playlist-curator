@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Annotated
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
@@ -34,6 +35,14 @@ from .classifier import interpret
 from .engine import engine
 from .schemas import Criteria, AnalyzeRequest, PlaylistRequest, TrackIds, LinkRequest, TrackLinkRequest, CookieRequest, InterpretRequest
 from .agent_routes import router as agent_router
+from . import i18n
+
+
+class DisplayJSONResponse(JSONResponse):
+    def render(self, content):
+        if i18n.english.get():
+            content = i18n.display_data(content)
+        return super().render(content)
 
 
 class FavoriteRequest(BaseModel):
@@ -46,13 +55,20 @@ async def lifespan(app):
     yield
     jobs.shutdown_background()
 
-app = FastAPI(title='tuneseek · 音频智能歌单', version='1.0.0', lifespan=lifespan)
+app = FastAPI(title='tuneseek · 音频智能歌单', version='1.0.0', lifespan=lifespan,
+              default_response_class=DisplayJSONResponse)
 app.include_router(agent_router)
+
+@app.exception_handler(HTTPException)
+async def localized_http_error(request, exc):
+    if i18n.english.get() and isinstance(exc.detail, str):
+        exc = HTTPException(exc.status_code, i18n.translate(exc.detail), headers=exc.headers)
+    return await http_exception_handler(request, exc)
 
 @app.exception_handler(RequestValidationError)
 async def safe_validation_error(request, exc):
     # Pydantic's default errors include the rejected input (including secrets).
-    return JSONResponse(status_code=422, content={'detail': [
+    return DisplayJSONResponse(status_code=422, content={'detail': [
         {'loc': e['loc'], 'msg': e['msg'], 'type': e['type']} for e in exc.errors()
     ]})
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=['127.0.0.1', 'localhost', 'testserver'])
@@ -120,15 +136,15 @@ class ThemeUploadLimitMiddleware:
             try:
                 content_length = int(raw_cl.decode('ascii').strip())
             except (UnicodeDecodeError, ValueError):
-                resp = JSONResponse(status_code=400, content={'detail': '请求长度头无效。'})
+                resp = DisplayJSONResponse(status_code=400, content={'detail': '请求长度头无效。'})
                 await resp(scope, receive, send)
                 return
             if content_length < 0:
-                resp = JSONResponse(status_code=400, content={'detail': '请求长度头无效。'})
+                resp = DisplayJSONResponse(status_code=400, content={'detail': '请求长度头无效。'})
                 await resp(scope, receive, send)
                 return
             if content_length > self.max_bytes:
-                resp = JSONResponse(status_code=413, content={'detail': '主题图片大小不能超过 8 MB。'})
+                resp = DisplayJSONResponse(status_code=413, content={'detail': '主题图片大小不能超过 8 MB。'})
                 await resp(scope, receive, send)
                 return
 
@@ -154,7 +170,7 @@ class ThemeUploadLimitMiddleware:
             await self.app(scope, limited_receive, guarded_send)
         except _ThemeUploadBodyTooLarge:
             if not response_started:
-                resp = JSONResponse(status_code=413, content={'detail': '主题图片大小不能超过 8 MB。'})
+                resp = DisplayJSONResponse(status_code=413, content={'detail': '主题图片大小不能超过 8 MB。'})
                 await resp(scope, receive, send)
 
 
@@ -163,10 +179,14 @@ app.add_middleware(ThemeUploadLimitMiddleware)
 @app.middleware('http')
 async def local_browser_only(request: Request, call_next):
     origin = request.headers.get('origin')
-    if request.url.path.startswith('/api/') and request.method not in ('GET','HEAD','OPTIONS') and ((origin and not _is_allowed_origin(origin, request)) or request.headers.get('sec-fetch-site') == 'cross-site'):
-        response = JSONResponse(status_code=403, content={'detail': '仅允许本机应用页面执行此操作。'})
-    else:
-        response = await call_next(request)
+    token = i18n.english.set(i18n.prefers_english(request))
+    try:
+        if request.url.path.startswith('/api/') and request.method not in ('GET','HEAD','OPTIONS') and ((origin and not _is_allowed_origin(origin, request)) or request.headers.get('sec-fetch-site') == 'cross-site'):
+            response = DisplayJSONResponse(status_code=403, content={'detail': '仅允许本机应用页面执行此操作。'})
+        else:
+            response = await call_next(request)
+    finally:
+        i18n.english.reset(token)
     response.headers['X-Content-Type-Options'] = 'nosniff'
     if request.url.path.startswith('/api/') and request.url.path != '/api/events':
         response.headers['Cache-Control'] = 'no-store'

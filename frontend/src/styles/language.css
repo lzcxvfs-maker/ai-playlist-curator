@@ -1,0 +1,34 @@
+.language-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.language-switch:hover { color: var(--text-primary); background: var(--bg-hover); }
+.setup-header .language-switch, .settings-header .language-switch { margin-left: auto; }
+html[lang="en"] .hero-title { letter-spacing: -.025em; text-wrap: balance; }
+html[lang="en"] .hero-entries button { white-space: nowrap; letter-spacing: normal; }
+@media (max-width: 760px) {
+  html[lang="en"] .hero-entries { display: grid; grid-template-columns: repeat(2, auto); }
+  html[lang="en"] .hero-entry-sep { display: none; }
+  .hero-controls { flex-wrap: wrap; justify-content: flex-end; }
+  .hero-corners { align-items: flex-start; }
+  .setup-header { gap: 4px; }
+}
+@media (max-width: 540px) {
+  .hero-corners .tuneseek-wordmark, .setup-header .tuneseek-wordmark { display: none; }
+  .hero-controls > button > svg:not(:only-child), .hero-history > button > svg { display: none; }
+  .hero-controls > .language-switch { font-size: 12px; }
+}
+html[lang="en"] .sidebar-footer .account-status { min-width: 0; gap: 4px; padding-inline: 3px; }
+html[lang="en"] .sidebar-footer .account-status > svg { flex: 0 0 auto; }
+@media (max-width: 390px) {
+  .hero-controls > button, .hero-history > button { padding-inline: 3px; }
+}

@@ -1,3 +1,4 @@
+import {tr} from '../../core/i18n';
 import type {CSSProperties} from 'react';
 import {
   Ban,
@@ -167,9 +168,9 @@ export function resolveDailyViewModel({
   const metaParts: string[] = [];
   if (dateLabel) metaParts.push(dateLabel);
   if (synced && dailyTotal > 0) {
-    if (playbackMode === 'daily_all' || isAllDailyTheme) metaParts.push(`共 ${dailyTotal} 首`);
-    else if (playbackMode === 'pending') metaParts.push(`共 ${dailyTotal} 首 · ${isAnalyzing?'分析中':'待分析'}`);
-    else metaParts.push(`命中 ${effectiveData?.matched_count ?? 0} / ${dailyTotal} 首`);
+    if (playbackMode === 'daily_all' || isAllDailyTheme) metaParts.push(tr(`共 ${dailyTotal} 首`, `${dailyTotal} ${dailyTotal === 1 ? 'track' : 'tracks'}`));
+    else if (playbackMode === 'pending') metaParts.push(tr(`共 ${dailyTotal} 首 · ${isAnalyzing?'分析中':'待分析'}`, `${dailyTotal} ${dailyTotal === 1 ? 'track' : 'tracks'} · ${isAnalyzing ? 'Analyzing' : 'Pending'}`));
+    else metaParts.push(tr(`命中 ${effectiveData?.matched_count ?? 0} / ${dailyTotal} 首`, `Matched ${effectiveData?.matched_count ?? 0} / ${dailyTotal}`));
   }
 
   const showAnalyzeStrip = Boolean(
@@ -186,19 +187,19 @@ export function resolveDailyViewModel({
   const showAllDailyEmpty = Boolean(effectiveData && isAllDailyTheme && items.length === 0 && !needsLoginEmpty);
 
   const analyzeIdleMessage = skippedReason === 'auto_analyze_disabled'
-    ? `今日日推还有 ${unanalyzedCount} 首待分析（已关闭自动预分析，可手动启动）`
+    ? tr(`今日日推还有 ${unanalyzedCount} 首待分析（已关闭自动预分析，可手动启动）`, `Pending analysis · ${unanalyzedCount}. Automatic analysis is off. Start it manually.`)
     : skippedReason === 'limit_exceeded'
-      ? `今日日推还有 ${unanalyzedCount} 首待分析（超出自动预分析上限，可手动启动）`
+      ? tr(`今日日推还有 ${unanalyzedCount} 首待分析（超出自动预分析上限，可手动启动）`, `Pending analysis · ${unanalyzedCount}. The automatic limit was reached. Start analysis manually.`)
       : skippedReason === 'concurrency_limit'
-        ? `今日日推还有 ${unanalyzedCount} 首待分析（当前分析任务较忙，稍后可手动点击分析）`
+        ? tr(`今日日推还有 ${unanalyzedCount} 首待分析（当前分析任务较忙，稍后可手动点击分析）`, `Pending analysis · ${unanalyzedCount}. The analyzer is busy. Try again later.`)
         : isAllDailyTheme
-          ? `今日日推还有 ${unanalyzedCount} 首尚未完成全曲分析`
-          : `还有 ${unanalyzedCount} 首今日日推待分析，完成后自动更新主题分类`;
+          ? tr(`今日日推还有 ${unanalyzedCount} 首尚未完成全曲分析`, `Tracks awaiting full analysis · ${unanalyzedCount}`)
+          : tr(`还有 ${unanalyzedCount} 首今日日推待分析，完成后自动更新主题分类`, `Pending analysis · ${unanalyzedCount}. Themes will update automatically when it finishes.`);
 
   const pendingCopy = isAnalyzing
-    ? `正在准备「${theme.name}」的听感依据，分析完成后将自动归类今日日推。`
+    ? tr(`正在准备「${theme.name}」的听感依据，分析完成后将自动归类今日日推。`, `Analyzing the sound of “${theme.name}”. Today’s picks will be sorted automatically.`)
     : (effectiveData?.missing_reference_ids?.length || 0) > 0
-      ? `还有 ${effectiveData!.missing_reference_ids!.length} 首主题参考曲待分析。点击「分析今日日推」后才能按主题归类。`
+      ? tr(`还有 ${effectiveData!.missing_reference_ids!.length} 首主题参考曲待分析。点击「分析今日日推」后才能按主题归类。`, `Reference tracks awaiting analysis · ${effectiveData!.missing_reference_ids!.length}. Analyze Daily Picks to sort them by theme.`)
       : analyzeIdleMessage;
 
   return {
@@ -297,7 +298,7 @@ export function DailyStatusBanners({
     <>
       {verifyingAccount && !verifyError && model.effectiveData && (
         <div className="hero-daily-verify-bar" role="status" data-daily-verifying="true">
-          <span>正在复核网易云账号状态，完成前暂不可播放…</span>
+          <span>{tr('正在复核网易云账号状态，完成前暂不可播放…', 'Checking your NetEase Cloud Music account before playback…')}</span>
         </div>
       )}
 
@@ -305,8 +306,8 @@ export function DailyStatusBanners({
         <div className="hero-daily-sync-warning" role="status" data-daily-sync-warning="true">
           <span>
             {model.effectiveData.error
-              ? `刷新今日日推失败（${friendly(model.effectiveData.error)}），以下保留上次缓存列表`
-              : '刷新今日日推失败，以下保留上次缓存列表'}
+              ? tr(`刷新今日日推失败（${friendly(model.effectiveData.error)}），以下保留上次缓存列表`, `Couldn’t refresh Daily Picks (${friendly(model.effectiveData.error)}). Showing the last saved list.`)
+              : tr('刷新今日日推失败，以下保留上次缓存列表', 'Couldn’t refresh Daily Picks. Showing the last saved list.')}
           </span>
         </div>
       )}
@@ -318,11 +319,11 @@ export function DailyStatusBanners({
               <Sparkles size={14} aria-hidden="true"/>
               <span>
                 {jobProgress
-                  ? `正在分析今日日推 ${jobProgress.progress} / ${jobProgress.total}`
-                  : `正在分析今日日推（已分析 ${model.effectiveData?.analyzed_count ?? 0}/${model.dailyTotal}）`}
+                  ? tr(`正在分析今日日推 ${jobProgress.progress} / ${jobProgress.total}`, `Analyzing Daily Picks · ${jobProgress.progress} / ${jobProgress.total}`)
+                  : tr(`正在分析今日日推（已分析 ${model.effectiveData?.analyzed_count ?? 0}/${model.dailyTotal}）`, `Analyzing Daily Picks · ${model.effectiveData?.analyzed_count ?? 0} / ${model.dailyTotal}`)}
               </span>
               {jobProgress && jobProgress.total > 0 && (
-                <progress value={jobProgress.progress} max={jobProgress.total} aria-label="日推分析进度"/>
+                <progress value={jobProgress.progress} max={jobProgress.total} aria-label={tr('日推分析进度', 'Daily Picks analysis progress')}/>
               )}
             </div>
           ) : (
@@ -330,7 +331,7 @@ export function DailyStatusBanners({
               <span>{model.analyzeIdleMessage}</span>
               <Button variant="secondary" onClick={onAnalyze}>
                 <Sparkles size={13} aria-hidden="true"/>
-                {model.isAllDailyTheme ? '分析今日日推' : '分析以完成分类'}
+                {model.isAllDailyTheme ? tr('分析今日日推', 'Analyze Daily Picks') : tr('分析以完成分类', 'Analyze to sort by theme')}
               </Button>
             </>
           )}
@@ -374,11 +375,11 @@ export function DailyFallbackStates({
   if (model.isStaleDate) {
     return (
       <div className="hero-daily-empty" role="status" data-daily-stale="true">
-        <p>日推已跨天，点击刷新获取今日推荐</p>
+        <p>{tr('日推已跨天，点击刷新获取今日推荐', 'A new day has started. Refresh to get today’s picks.')}</p>
         <div className="hero-daily-empty-actions">
           <Button variant="primary" disabled={syncing} onClick={() => onSync(true)}>
             <RefreshCw size={13} className={syncing ? 'hero-daily-spin' : undefined} aria-hidden="true"/>
-            {syncing ? '刷新中…' : '刷新今日日推'}
+            {syncing ? tr('刷新中…', 'Refreshing…') : tr('刷新今日日推', 'Refresh Daily Picks')}
           </Button>
         </div>
       </div>
@@ -388,17 +389,17 @@ export function DailyFallbackStates({
   if (verifyError) {
     return (
       <div className="hero-daily-empty" role="status" data-daily-verify-error="true">
-        <p>账号状态复核失败，已清空旧日推缓存，请检查网络连接后重新复核。</p>
+        <p>{tr('账号状态复核失败，已清空旧日推缓存，请检查网络连接后重新复核。', 'Couldn’t verify your account. Your old picks were cleared. Check your connection and try again.')}</p>
         <div className="hero-daily-empty-actions">
           {onVerifyAccount && (
             <Button variant="primary" onClick={onVerifyAccount}>
               <RefreshCw size={13} aria-hidden="true"/>
-              重新复核账号
+              {tr('重新复核账号', 'Recheck account')}
             </Button>
           )}
           <Button variant="secondary" onClick={onOpenSettings}>
             <LogIn size={13} aria-hidden="true"/>
-            检查连接设置
+            {tr('检查连接设置', 'Check connection settings')}
           </Button>
         </div>
       </div>
@@ -408,7 +409,7 @@ export function DailyFallbackStates({
   if (!model.effectiveData) {
     return (
       <div className="hero-daily-empty" role="status" data-daily-transitioning="true">
-        <p>{loading ? `正在读取「${theme.name}」的今日每日推荐…` : '正在读取今日每日推荐…'}</p>
+        <p>{loading ? tr(`正在读取「${theme.name}」的今日每日推荐…`, `Loading Daily Picks for “${theme.name}”…`) : tr('正在读取今日每日推荐…', 'Loading Daily Picks…')}</p>
       </div>
     );
   }
@@ -416,11 +417,11 @@ export function DailyFallbackStates({
   if (model.needsLoginEmpty) {
     return (
       <div className="hero-daily-empty">
-        <p>连接网易云账号后，每天自动为你拉取每日推荐并按各主题归类。</p>
+        <p>{tr('连接网易云账号后，每天自动为你拉取每日推荐并按各主题归类。', 'Connect your NetEase Cloud Music account to get new picks every day, sorted by theme.')}</p>
         <div className="hero-daily-empty-actions">
           <Button variant="secondary" onClick={onOpenSettings}>
             <LogIn size={13} aria-hidden="true"/>
-            去设置登录网易云
+            {tr('去设置登录网易云', 'Sign in via Settings')}
           </Button>
         </div>
       </div>
@@ -434,12 +435,12 @@ export function DailyFallbackStates({
           {model.effectiveData.error
             ? friendly(model.effectiveData.error)
             : model.synced
-              ? '今日每日推荐列表为空，可稍后点击刷新重试。'
-              : '今日尚未同步每日推荐，点击即可拉取。'}
+              ? tr('今日每日推荐列表为空，可稍后点击刷新重试。', 'No picks available today. Try refreshing later.')
+              : tr('今日尚未同步每日推荐，点击即可拉取。', 'You haven’t synced today’s picks yet.')}
         </p>
         <div className="hero-daily-empty-actions">
           <Button variant="primary" disabled={syncing} onClick={() => onSync(true)}>
-            {model.synced ? '重新同步' : '同步今日日推'}
+            {model.synced ? tr('重新同步', 'Sync again') : tr('同步今日日推', 'Sync Daily Picks')}
           </Button>
         </div>
       </div>
@@ -454,7 +455,7 @@ export function DailyFallbackStates({
           <div className="hero-daily-empty-actions">
             <Button variant="primary" onClick={onAnalyze}>
               <Sparkles size={13} aria-hidden="true"/>
-              分析今日日推
+              {tr('分析今日日推', 'Analyze Daily Picks')}
             </Button>
           </div>
         )}
@@ -479,12 +480,12 @@ export function DailyFallbackStates({
         <div className="hero-theme-song-copy">
           <div className="hero-theme-song-title-row">
             <strong>{song.title}</strong>
-            <span className="hero-theme-song-tag">{unavailable ? '主题曲 · 不可播' : '主题曲'}</span>
+            <span className="hero-theme-song-tag">{unavailable ? tr('主题曲 · 不可播', 'Theme song · Unavailable') : tr('主题曲', 'Theme song')}</span>
           </div>
           <small>
             {unavailable
-              ? `${song.artist || '本地音乐'} · 当前主题曲暂不可播${model.themeSongError ? `（${friendly(model.themeSongError)}）` : ''}，请更换曲目`
-              : `${song.artist || '本地音乐'} · 今日暂无匹配日推，为你保留此主题曲`}
+              ? tr(`${song.artist || '本地音乐'} · 当前主题曲暂不可播${model.themeSongError ? `（${friendly(model.themeSongError)}）` : ''}，请更换曲目`, `${song.artist || 'Local music'} · Theme song unavailable${model.themeSongError ? ` (${friendly(model.themeSongError)})` : ''}. Choose another track.`)
+              : tr(`${song.artist || '本地音乐'} · 今日暂无匹配日推，为你保留此主题曲`, `${song.artist || 'Local music'} · No matches today. Here’s your theme song.`)}
           </small>
         </div>
         <div className="hero-theme-song-actions">
@@ -504,22 +505,22 @@ export function DailyFallbackStates({
             {unavailable ? (
               <>
                 <Ban size={13} aria-hidden="true"/>
-                暂不可播
+                {tr('暂不可播', 'Unavailable')}
               </>
             ) : isPlaying ? (
               <>
                 <Pause size={13} aria-hidden="true"/>
-                暂停
+                {tr('暂停', 'Pause')}
               </>
             ) : (
               <>
                 <Play size={13} aria-hidden="true"/>
-                播放主题曲
+                {tr('播放主题曲', 'Play theme song')}
               </>
             )}
           </Button>
           <Button variant="secondary" onClick={() => onOpenThemeSong(theme)}>
-            {unavailable ? '更换主题曲' : '更换'}
+            {unavailable ? tr('更换主题曲', 'Change song') : tr('更换', 'Change')}
           </Button>
         </div>
       </div>
@@ -528,15 +529,15 @@ export function DailyFallbackStates({
 
   return (
     <div className="hero-daily-empty" data-theme-song-missing="true">
-      <p>今日暂无符合此主题的每日推荐 · 主题曲尚未设定</p>
+      <p>{tr('今日暂无符合此主题的每日推荐 · 主题曲尚未设定', 'No matches today · No theme song selected')}</p>
       <div className="hero-daily-empty-actions">
         <Button variant="primary" onClick={() => onOpenThemeSong(theme)}>
           <Music2 size={13} aria-hidden="true"/>
-          设定主题曲
+          {tr('设定主题曲', 'Set theme song')}
         </Button>
         {!model.synced && !model.loggedIn && (
           <Button variant="secondary" onClick={onOpenSettings}>
-            去设置登录网易云
+            {tr('去设置登录网易云', 'Sign in via Settings')}
           </Button>
         )}
       </div>

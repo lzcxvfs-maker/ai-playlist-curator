@@ -1,3 +1,5 @@
+import {isEnglish, tr} from '../../core/i18n';
+import {trackCount} from './workspaceText';
 import {useMemo, useState} from 'react';
 import {Check, ChevronDown, ChevronRight, ListMusic, Music2} from 'lucide-react';
 import {friendly, type NeteasePlaylist, type Track} from '../../core/api';
@@ -61,7 +63,7 @@ export function PlaylistPreviewList({
       const songs = await fetchPlaylistTop5(playlist.id);
       setPreviews(items => ({...items, [id]: songs}));
     } catch (e) {
-      setError(friendly((e as Error).message) || '读取前 5 首失败');
+      setError(friendly((e as Error).message) || tr('读取前 5 首失败', "Couldn’t load the first five tracks"));
     } finally {
       setLoading(items => items.filter(x => x !== id));
     }
@@ -76,7 +78,7 @@ export function PlaylistPreviewList({
       await onImport(playlist);
       setLocalImported(prev => ({...prev, [id]: true}));
     } catch (e) {
-      setError(friendly((e as Error).message) || '导入歌单失败');
+      setError(friendly((e as Error).message) || tr('导入歌单失败', "Couldn’t import playlist"));
     } finally {
       setBusyId('');
     }
@@ -95,7 +97,7 @@ export function PlaylistPreviewList({
           <button
             type="button"
             className="playlist-preview-toggle"
-            aria-description="预览前五首"
+            aria-description={tr("预览前五首", "Preview first five")}
             aria-expanded={open}
             onClick={() => void expand(playlist)}
           >
@@ -109,12 +111,12 @@ export function PlaylistPreviewList({
             <span className={chat ? 'chat-playlist-meta' : 'workspace-playlist-meta'}>
               <strong>{playlist.name}</strong>
               <small>
-                {playlist.trackCount ?? 0} 首
-                {'subscribed' in playlist ? (playlist.subscribed ? ' · 收藏' : ' · 自建') : ''}
+                {trackCount(playlist.trackCount ?? 0)}
+                {'subscribed' in playlist ? (playlist.subscribed ? tr(' · 收藏', " · Saved") : tr(' · 自建', " · Created")) : ''}
               </small>
             </span>
             <span className="chat-playlist-expand-label">
-              <span>前 5 首</span>
+              <span>{tr("前 5 首", "First five")}</span>
               {open ? <ChevronDown size={chevronSize} aria-hidden="true" /> : <ChevronRight size={chevronSize} aria-hidden="true" />}
             </span>
           </button>
@@ -127,20 +129,20 @@ export function PlaylistPreviewList({
               {alreadyImported ? (
                 <>
                   <Check size={13} aria-hidden="true" />
-                  已导入
+                  {tr("已导入", "Imported")}
                 </>
               ) : busyId === id ? (
-                '导入中…'
+                tr('导入中…', "Importing…")
               ) : (
-                '导入'
+                tr('导入', "Import")
               )}
             </Button>
           </div>
         </div>
         {open && (
-          <div className="playlist-preview-songs" aria-label={`${playlist.name} 前五首`}>
+          <div className="playlist-preview-songs" aria-label={(isEnglish ? `First five tracks in ${playlist.name}` : `${playlist.name} 前五首`)}>
             {loading.includes(id) ? (
-              <p className="sop-muted" role="status">读取前 5 首…</p>
+              <p className="sop-muted" role="status">{tr("读取前 5 首…", "Loading first five tracks…")}</p>
             ) : songs.length ? (
               songs.map(song => (
                 <PreviewSongRow
@@ -155,7 +157,7 @@ export function PlaylistPreviewList({
                 />
               ))
             ) : (
-              <p className="sop-muted">暂无曲目</p>
+              <p className="sop-muted">{tr("暂无曲目", "No tracks yet")}</p>
             )}
           </div>
         )}
@@ -177,7 +179,7 @@ export function PlaylistPreviewList({
         {created.length > 0 && (
           <div className="sop-playlist-group" {...groupProps('created')}>
             <div className="sop-group-head">
-              <span>我创建的歌单 ({created.length})</span>
+              <span>{tr("我创建的歌单 (", "Created by me (")}{created.length})</span>
             </div>
             <PlaylistRows items={created} created>{renderPlaylistRow}</PlaylistRows>
           </div>
@@ -195,7 +197,7 @@ export function PlaylistPreviewList({
               onClick={() => setSubscribedOpen(v => !v)}
             >
               {subscribedOpen ? <ChevronDown size={15} aria-hidden="true" /> : <ChevronRight size={15} aria-hidden="true" />}
-              <span>我收藏的歌单 ({subscribed.length})</span>
+              <span>{tr("我收藏的歌单 (", "Saved by me (")}{subscribed.length})</span>
             </button>
             {subscribedOpen && <PlaylistRows items={subscribed}>{renderPlaylistRow}</PlaylistRows>}
           </div>
@@ -209,10 +211,10 @@ export function PlaylistPreviewList({
   if (collapsedSummary) {
     const countsText =
       created.length > 0 && subscribed.length > 0
-        ? `（自建 ${created.length} · 收藏 ${subscribed.length}）`
+        ? (isEnglish ? ` (${created.length} created · ${subscribed.length} saved)` : `（自建 ${created.length} · 收藏 ${subscribed.length}）`)
         : created.length > 0
-          ? `（自建 ${created.length}）`
-          : `（收藏 ${subscribed.length}）`;
+          ? (isEnglish ? ` (${created.length} created)` : `（自建 ${created.length}）`)
+          : (isEnglish ? ` (${subscribed.length} saved)` : `（收藏 ${subscribed.length}）`);
     return (
       <div className="chat-playlist-summary" data-playlist-summary="true">
         <button
@@ -223,10 +225,10 @@ export function PlaylistPreviewList({
         >
           <ListMusic size={14} aria-hidden="true" />
           <span className="chat-playlist-summary-text">
-            已读取 {playlists.length} 张歌单{countsText}，请在下方选歌范围中勾选
+            {tr("已读取", "Loaded")} {playlists.length} {tr("张歌单", playlists.length === 1 ? "playlist" : "playlists")}{countsText}{tr("，请在下方选歌范围中勾选", ". Choose from the list below.")}
           </span>
           <span className="chat-playlist-summary-action">
-            <span>{summaryOpen ? '收起' : '展开预览'}</span>
+            <span>{summaryOpen ? tr('收起', "Collapse") : tr('展开预览', "Show preview")}</span>
             {summaryOpen ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
           </span>
         </button>

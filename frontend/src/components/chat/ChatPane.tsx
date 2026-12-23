@@ -1,3 +1,4 @@
+import {tr} from '../../core/i18n';
 import {useEffect,useRef,type ReactNode} from 'react';
 import {Check,CloudDownload,FileAudio,Library,Undo2} from 'lucide-react';
 import type {AgentAction,Message,NeteasePlaylist,PlanStep,Track} from '../../core/api';
@@ -61,52 +62,52 @@ type Props={
 function UserMessage({message}:{message:Message}) {
   return <>
     {message.content&&<p>{message.content}</p>}
-    {!!message.images?.length&&<div className="message-images">{message.images.map((src,index)=><img key={src+index} src={src} alt={`你发送的图片 ${index+1}`} loading="lazy"/>)}</div>}
+    {!!message.images?.length&&<div className="message-images">{message.images.map((src,index)=><img key={src+index} src={src} alt={tr(`你发送的图片 ${index+1}`, `Image ${index+1} you sent`)} loading="lazy"/>)}</div>}
   </>;
 }
 
 const STEP_STATUS_TEXT: Record<PlanStep['status'], string> = {
-  pending: '等待中',
-  running: '进行中',
-  completed: '已应用',
-  paused: '已暂停',
-  awaiting_confirmation: '待确认',
-  failed: '未完成',
-  cancelled: '已停止',
+  pending: tr('等待中', 'Waiting'),
+  running: tr('进行中', 'In progress'),
+  completed: tr('已应用', 'Applied'),
+  paused: tr('已暂停', 'Paused'),
+  awaiting_confirmation: tr('待确认', 'Awaiting confirmation'),
+  failed: tr('未完成', 'Incomplete'),
+  cancelled: tr('已停止', 'Stopped'),
 };
 
 const SHORT_STEP_LABELS: Record<string, string> = {
-  select_scope: '选定范围',
-  import_netease: '导入曲目',
-  import_netease_likes: '导入喜欢',
-  import_netease_playlist: '导入歌单',
-  list_netease_playlists: '读取歌单',
-  search_netease: '搜索单曲',
-  adjust_axes: '调整听感',
-  update_criteria: '设定听感',
-  set_references: '设定参考',
-  set_theme: '切换氛围',
-  save_custom_theme: '保存自定义主题',
-  set_theme_song: '设定主题曲',
-  sync_daily_recommendations: '同步每日推荐',
-  start_analysis: '开始筛选',
-  set_cutoff: '调整入选线',
-  update_results_selection: '调整入选',
-  prepare_playlist: '准备歌单',
-  play_track: '试听歌曲',
-  explain_matches: '查看依据',
-  inspect_cover: '查看封面',
-  load_standard: '应用配方',
-  save_standard: '保存配方',
-  save_local_playlist: '保存本地歌单',
-  open_playlist: '打开歌单',
-  navigate: '切换页面',
+  select_scope: tr('选定范围', 'Select tracks'),
+  import_netease: tr('导入曲目', 'Import tracks'),
+  import_netease_likes: tr('导入喜欢', 'Import favorites'),
+  import_netease_playlist: tr('导入歌单', 'Import playlist'),
+  list_netease_playlists: tr('读取歌单', 'Load playlists'),
+  search_netease: tr('搜索单曲', 'Search tracks'),
+  adjust_axes: tr('调整听感', 'Adjust preferences'),
+  update_criteria: tr('设定听感', 'Set preferences'),
+  set_references: tr('设定参考', 'Set references'),
+  set_theme: tr('切换氛围', 'Switch theme'),
+  save_custom_theme: tr('保存自定义主题', 'Save custom theme'),
+  set_theme_song: tr('设定主题曲', 'Set theme song'),
+  sync_daily_recommendations: tr('同步每日推荐', 'Sync Daily Picks'),
+  start_analysis: tr('开始筛选', 'Filter tracks'),
+  set_cutoff: tr('调整入选线', 'Adjust cutoff'),
+  update_results_selection: tr('调整入选', 'Edit selection'),
+  prepare_playlist: tr('准备歌单', 'Prepare playlist'),
+  play_track: tr('试听歌曲', 'Preview track'),
+  explain_matches: tr('查看依据', 'Explain matches'),
+  inspect_cover: tr('查看封面', 'View cover'),
+  load_standard: tr('应用配方', 'Apply recipe'),
+  save_standard: tr('保存配方', 'Save recipe'),
+  save_local_playlist: tr('保存本地歌单', 'Save local playlist'),
+  open_playlist: tr('打开歌单', 'Open playlist'),
+  navigate: tr('切换页面', 'Switch pages'),
 };
 
 function cleanDetail(raw?: string): string {
   if (!raw) return '';
   return raw
-    .replace(/[；;]\s*(?:等待界面执行|已完成|未完成)\s*$/g, '')
+    .replace(/[；;]\s*(?:等待界面执行|已完成|未完成|waiting for the UI|completed|incomplete)\s*$/i, '')
     .trim();
 }
 
@@ -117,7 +118,7 @@ function executionSummary(message: Message): {text: string; allDone: boolean} {
   if (actions.length) {
     for (let i = 0; i < actions.length; i++) {
       const a = actions[i];
-      const short = SHORT_STEP_LABELS[a.type] || steps[i]?.label || a.summary || a.label || '操作记录';
+      const short = SHORT_STEP_LABELS[a.type] || steps[i]?.label || a.summary || a.label || tr('操作记录', 'Activity');
       if (!parts.includes(short)) parts.push(short);
     }
   } else if (steps.length) {
@@ -126,15 +127,15 @@ function executionSummary(message: Message): {text: string; allDone: boolean} {
       if (!parts.includes(short)) parts.push(short);
     }
   }
-  const text = parts.length ? parts.slice(0, 3).join(' → ') + (parts.length > 3 ? ` 等 ${parts.length} 步` : '') : '本轮说明';
+  const text = parts.length ? parts.slice(0, 3).join(' → ') + (parts.length > 3 ? tr(` 等 ${parts.length} 步`, ` (${parts.length} steps)`) : '') : tr('本轮说明', 'Summary');
   const allDone = (steps.length > 0 || actions.length > 0)
     && steps.every(s => s.status === 'completed') && actions.every(a => a.status === 'completed');
   return {text, allDone};
 }
 
 function stepStatusText(type: string, status: PlanStep['status'], receipt?: string) {
-  if (type === 'start_analysis' && status === 'completed') return receipt ? '已完成' : '已提交';
-  return STEP_STATUS_TEXT[status] || '等待中';
+  if (type === 'start_analysis' && status === 'completed') return receipt ? tr('已完成', 'Completed') : tr('已提交', 'Submitted');
+  return STEP_STATUS_TEXT[status] || tr('等待中', 'Waiting');
 }
 
 function actionLabel(action: AgentAction, step?: PlanStep): string {
@@ -142,7 +143,7 @@ function actionLabel(action: AgentAction, step?: PlanStep): string {
   if(step?.receipt)return step.receipt;
   if (page) return openPageLabel(page);
   const detail = cleanDetail(action.detail || action.summary || action.label);
-  return detail || step?.label || SHORT_STEP_LABELS[action.type] || '操作记录';
+  return detail || step?.label || SHORT_STEP_LABELS[action.type] || tr('操作记录', 'Activity');
 }
 
 function hasTasteInlineCard(actions?: AgentAction[]): boolean {
@@ -191,7 +192,7 @@ export function ChatPane(props:Props) {
   },[props.messages.length,props.busy,props.takeover]);
 
   return <>
-    <div className={`chat-history v2-chat${props.compact?' chat-compact':''}`} role="region" aria-label="对话内容" tabIndex={0}
+    <div className={`chat-history v2-chat${props.compact?' chat-compact':''}`} role="region" aria-label={tr('对话内容', 'Conversation')} tabIndex={0}
       onScroll={({currentTarget:el})=>{nearBottom.current=el.scrollHeight-el.clientHeight-el.scrollTop<96;}}>
       {!props.messages.length&&!props.results&&!props.busy&&!props.pending&&!props.sopScopeCard&&(
         <div className="chat-empty">
@@ -199,22 +200,22 @@ export function ChatPane(props:Props) {
             <div className="chat-starter-head">
               <AgentNoteGlyph state={props.noteState}/>
               <div>
-                <h2>一起选歌</h2>
-                <p>可以直接提问、告诉我想听什么，或自己选择歌曲。</p>
+                <h2>{tr('一起选歌', 'Let’s pick some music')}</h2>
+                <p>{tr('可以直接提问、告诉我想听什么，或自己选择歌曲。', 'Ask me a question, describe what you want to hear or choose tracks yourself.')}</p>
               </div>
             </div>
             <div className="chat-starter-actions">
               {(props.totalTracks ?? 0) > 0 && props.onStartLocalLibrary && (
                 <Button variant="primary" onClick={props.onStartLocalLibrary}>
-                  <Library size={15} aria-hidden="true"/>用本机曲库开始 ({props.totalTracks} 首)
+                  <Library size={15} aria-hidden="true"/>{tr(`用本机曲库开始 (${props.totalTracks} 首)`, `Use local library (${props.totalTracks})`)}
                 </Button>
               )}
               <Button variant={(props.totalTracks ?? 0) > 0 ? 'secondary' : 'primary'} onClick={props.composer.onImport}>
-                <FileAudio size={15} aria-hidden="true"/>导入本地音乐
+                <FileAudio size={15} aria-hidden="true"/>{tr('导入本地音乐', 'Import local music')}
               </Button>
               {props.onOpenNeteaseImport && (
                 <Button variant="secondary" onClick={props.onOpenNeteaseImport}>
-                  <CloudDownload size={15} aria-hidden="true"/>从网易云导入
+                  <CloudDownload size={15} aria-hidden="true"/>{tr('从网易云导入', 'Import from NetEase')}
                 </Button>
               )}
             </div>
@@ -241,10 +242,11 @@ export function ChatPane(props:Props) {
         const canUndoThis = !!(message.batch_id && props.canUndoBatch(message.batch_id));
         const reuse = presetReuse(steps);
         const tasteCardHandlesUndo = !!reuse || hasTasteInlineCard(actions);
-        const repeatsNotice = reuse && steps.some(s => s.applied_preset && message.content === s.receipt + '。');
+        const repeatsNotice = reuse && steps.some(s => s.applied_preset && s.receipt &&
+          (message.content === s.receipt + '。' || message.content === s.receipt + '.'));
 
         return <article className={`message chat-message ${message.role}`} data-message-id={message.id} key={message.id}>
-          <span className="sr-only">{message.role==='user'?'你':'TuneSeek'}</span>
+          <span className="sr-only">{message.role==='user'?tr('你', 'You'):'TuneSeek'}</span>
           {message.role==='user'
             ? <UserMessage message={props.pending?.id===message.id&&!message.images?.length?props.pending:message}/>
             : <>
@@ -270,7 +272,7 @@ export function ChatPane(props:Props) {
                                 <Button
                                   variant="ghost"
                                   className="action-jump-btn"
-                                  aria-label={`跳转到${TAB_LABELS[page]}`}
+                                  aria-label={tr(`跳转到${TAB_LABELS[page]}`, `Go to ${TAB_LABELS[page]}`)}
                                   onClick={()=>props.onJumpTab?.(page)}
                                 >
                                   {openPageLabel(page)}
@@ -289,10 +291,10 @@ export function ChatPane(props:Props) {
                             <Button
                               variant="ghost"
                               className="action-jump-btn"
-                              aria-label={step.jump_tab ? `跳转到${TAB_LABELS[step.jump_tab]}` : `定位${step.label}`}
+                              aria-label={step.jump_tab ? tr(`跳转到${TAB_LABELS[step.jump_tab]}`, `Go to ${TAB_LABELS[step.jump_tab]}`) : tr(`定位${step.label}`, `Find ${step.label}`)}
                               onClick={()=>step.jump_tab ? props.onJumpTab?.(step.jump_tab) : props.onLocate(step.target_key)}
                             >
-                              {step.jump_tab ? openPageLabel(step.jump_tab) : '查看'}
+                              {step.jump_tab ? openPageLabel(step.jump_tab) : tr('查看', 'View')}
                             </Button>
                           </div>
                         ))}
@@ -336,7 +338,7 @@ export function ChatPane(props:Props) {
                 const kind=action.type==='save_standard'?'recipe':action.type==='save_local_playlist'?'playlist':null;
                 if(!kind)return null;
                 return <Button key={action.id||index} variant="secondary" onClick={()=>props.onOpenSaved?.(kind,action.id)}>
-                  {kind==='recipe'?'查看已存配方':'查看已存歌单'}
+                  {kind==='recipe'?tr('查看已存配方', 'View saved recipes'):tr('查看已存歌单', 'View saved playlists')}
                 </Button>;
               })}
 
@@ -353,23 +355,23 @@ export function ChatPane(props:Props) {
               {message.confirmation_card&&<InlineConfirmationCard card={message.confirmation_card} {...props.confirmation(message)}/>}
               {canUndoThis && !tasteCardHandlesUndo && (
                 <Button className="undo-round" disabled={props.busy} onClick={()=>props.onUndoBatch(message.batch_id!)}>
-                  <Undo2 size={14} aria-hidden="true"/>撤销本轮
+                  <Undo2 size={14} aria-hidden="true"/>{tr('撤销本轮', 'Undo this turn')}
                 </Button>
               )}
             </>}
         </article>;
       })}
 
-      {!resultBatch&&props.results&&<section className="inline-action-card" data-inline-card="manual-results" aria-label="工作台筛选结果">
-        <div className="inline-card-info"><strong>工作台入选 {props.results.tracks.length} 首</strong></div>
+      {!resultBatch&&props.results&&<section className="inline-action-card" data-inline-card="manual-results" aria-label={tr('工作台筛选结果', 'Workspace results')}>
+        <div className="inline-card-info"><strong>{tr(`工作台入选 ${props.results.tracks.length} 首`, `Selected in workspace · ${props.results.tracks.length}`)}</strong></div>
         <div className="inline-card-actions">
-          <Button variant="secondary" onClick={()=>props.onJumpTab?.('results')}>查看筛选结果</Button>
-          {!!props.results.tracks.length&&props.onQuickSave&&<Button variant="primary" disabled={props.busy} onClick={props.onQuickSave}>保存为歌单</Button>}
+          <Button variant="secondary" onClick={()=>props.onJumpTab?.('results')}>{tr('查看筛选结果', 'View results')}</Button>
+          {!!props.results.tracks.length&&props.onQuickSave&&<Button variant="primary" disabled={props.busy} onClick={props.onQuickSave}>{tr('保存为歌单', 'Save as playlist')}</Button>}
         </div>
         {!!props.results.tracks.length&&<ChatResultList {...props.results}/>}
       </section>}
       {props.pending&&!props.messages.some(message=>message.id===props.pending!.id)&&<article className="message user"><UserMessage message={props.pending}/></article>}
-      {props.busy&&<article className="message assistant pending-assistant" data-pending-assistant="true" role="status"><div className="assistant-message-top"><AgentNoteGlyph state="thinking"/><span>正在思考…</span></div></article>}
+      {props.busy&&<article className="message assistant pending-assistant" data-pending-assistant="true" role="status"><div className="assistant-message-top"><AgentNoteGlyph state="thinking"/><span>{tr('正在思考…', 'Thinking…')}</span></div></article>}
       {props.sopScopeCard}
       {props.error&&<StateRegion state="error" message={props.error} onRetry={props.onRetry}/>}
       <div ref={end}/>
@@ -378,14 +380,14 @@ export function ChatPane(props:Props) {
     <div className="chat-compose v2-chat-compose">
       {props.showProgress&&<div className="chat-analysis-status">
         <span role="status">{props.analysisStatus}</span>
-        <Button variant="secondary" onClick={()=>props.onJumpTab?.('results')}>查看进度</Button>
+        <Button variant="secondary" onClick={()=>props.onJumpTab?.('results')}>{tr('查看进度', 'View progress')}</Button>
       </div>}
       {props.takeover && (
         <div className="takeover-card takeover-bar" role="status">
-          <span className="takeover-copy">{props.retryStep?'有一步没完成，之前完成的操作会保留。':'你接管了操作，助手已暂停'}</span>
+          <span className="takeover-copy">{props.retryStep?tr('有一步没完成，之前完成的操作会保留。', 'A step failed. Your completed steps are saved.'):tr('你接管了操作，助手已暂停', 'You took over, so the assistant paused.')}</span>
           <div className="takeover-actions">
-            <Button variant="secondary" disabled={props.busy} onClick={props.onResume}>{props.retryStep?'从这一步重试':'让它继续'}</Button>
-            <Button variant="ghost" disabled={props.busy} onClick={props.onKeep}>放弃剩余步骤</Button>
+            <Button variant="secondary" disabled={props.busy} onClick={props.onResume}>{props.retryStep?tr('从这一步重试', 'Retry this step'):tr('让它继续', 'Resume')}</Button>
+            <Button variant="ghost" disabled={props.busy} onClick={props.onKeep}>{tr('放弃剩余步骤', 'Skip remaining steps')}</Button>
           </div>
         </div>
       )}

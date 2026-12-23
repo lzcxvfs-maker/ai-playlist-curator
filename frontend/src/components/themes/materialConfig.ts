@@ -1,10 +1,11 @@
+import {tr} from '../../core/i18n';
 import type {AtmosphereMaterial} from '../../core/api';
 import {BUILTIN_THEME_IDS, PRESET_ATMOSPHERE_MATERIALS, type BuiltinThemeId} from '../../core/themes';
 
 export const BASE_MATERIAL_LABELS: Record<BuiltinThemeId, string> = {
-  default: '原声清透',
-  rain_study: '磨砂哑光',
-  night_drive: '晴空通透',
+  default: tr('原声清透', 'Clear'),
+  rain_study: tr('磨砂哑光', 'Frosted'),
+  night_drive: tr('晴空通透', 'Bright'),
 };
 
 export type MaterialSliderDef = {
@@ -21,52 +22,52 @@ export type MaterialSliderDef = {
 export const MATERIAL_SLIDERS: readonly MaterialSliderDef[] = [
   {
     key: 'blur',
-    label: '雾面柔焦',
+    label: tr('雾面柔焦', 'Blur'),
     min: 0,
     max: 48,
     step: 1,
-    lowLabel: '清晰原图',
-    highLabel: '浓雾朦胧',
+    lowLabel: tr('清晰原图', 'Sharp'),
+    highLabel: tr('浓雾朦胧', 'Hazy'),
     format: value => `${Math.round(value)}px`,
   },
   {
     key: 'brightness',
-    label: '画面明暗',
+    label: tr('画面明暗', 'Brightness'),
     min: 0.30,
     max: 1.35,
     step: 0.02,
-    lowLabel: '深沉暗调',
-    highLabel: '通透高亮',
+    lowLabel: tr('深沉暗调', 'Dark'),
+    highLabel: tr('通透高亮', 'Bright'),
     format: value => `${Math.round(value * 100)}%`,
   },
   {
     key: 'saturate',
-    label: '色彩浓郁度',
+    label: tr('色彩浓郁度', 'Saturation'),
     min: 0.40,
     max: 1.80,
     step: 0.02,
-    lowLabel: '淡雅胶片',
-    highLabel: '浓郁氛围',
+    lowLabel: tr('淡雅胶片', 'Muted'),
+    highLabel: tr('浓郁氛围', 'Vivid'),
     format: value => `${Math.round(value * 100)}%`,
   },
   {
     key: 'opacity',
-    label: '背景显露度',
+    label: tr('背景显露度', 'Background opacity'),
     min: 0.00,
     max: 1.00,
     step: 0.02,
-    lowLabel: '克制留白',
-    highLabel: '氛围拉满',
+    lowLabel: tr('克制留白', 'Subtle'),
+    highLabel: tr('氛围拉满', 'Full'),
     format: value => `${Math.round(value * 100)}%`,
   },
   {
     key: 'grain',
-    label: '胶片颗粒感',
+    label: tr('胶片颗粒感', 'Film grain'),
     min: 0.00,
     max: 0.12,
     step: 0.005,
-    lowLabel: '纯净玻璃',
-    highLabel: '细腻噪点',
+    lowLabel: tr('纯净玻璃', 'Smooth'),
+    highLabel: tr('细腻噪点', 'Grainy'),
     format: value => `${Math.round((value / 0.12) * 100)}%`,
   },
 ];

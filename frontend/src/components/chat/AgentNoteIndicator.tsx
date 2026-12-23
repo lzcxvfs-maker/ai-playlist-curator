@@ -1,3 +1,4 @@
+import {tr} from '../../core/i18n';
 import {useEffect,useId,useRef,type JSX} from 'react';
 import {friendly} from '../../core/api';
 import {Button} from '../primitives/Button';
@@ -15,8 +16,8 @@ export function AgentNoteGlyph({state}:{state:AgentNoteState}): JSX.Element {
 }
 
 export function AgentNoteIndicator({state,modelName,onClick,label,className}:{state:AgentNoteState;modelName?:string;onClick?:()=>void;label?:string;className?:string}): JSX.Element {
-  const statusLabel=label??{checking:'正在检查连接…',connected:'模型已连接',local:'本地助手已就绪',thinking:'正在聆听思考…',disconnected:'暂时无法连接'}[state];
-  const safeName=modelName?friendly(modelName).replace(/SVG/gi,'图形'):'';
+  const statusLabel=label??{checking:tr('正在检查连接…', 'Checking connection…'),connected:tr('模型已连接', 'Model connected'),local:tr('本地助手已就绪', 'Local assistant ready'),thinking:tr('正在聆听思考…', 'Thinking…'),disconnected:tr('暂时无法连接', 'Can’t connect')}[state];
+  const safeName=modelName?friendly(modelName).replace(/SVG/gi,tr('图形', 'graphic')):'';
   const props={className:`agent-note-indicator${className?` ${className}`:''}`,'data-note-state':state,title:state==='connected'&&safeName?`${statusLabel} · ${safeName}`:statusLabel};
   const content=<><AgentNoteGlyph state={state}/><span role="status" aria-live="polite">{statusLabel}</span></>;
   return onClick?<button type="button" {...props} onClick={onClick}>{content}</button>:<div {...props}>{content}</div>;
@@ -34,8 +35,8 @@ export function ConnectionAlertDialog({open,reason,checking,onClose,onRetry,onOp
     onPointerUp={event=>{if(outsideDown.current&&outside(event))close();outsideDown.current=false;}}
     onPointerCancel={()=>{outsideDown.current=false;}}
     onClose={()=>{ref.current!.returnValue='';outsideDown.current=false;onClose();}}>
-    <RestMark/><h1 id={titleId} className="dialog-title">对话模型暂时无法连接</h1>
-    <p id={descriptionId}>{safeReason||'目前未能连上已配置的对话服务，可能是网络波动、服务地址或访问密钥有误。你可以在设置里核对后再试。'}</p>
-    <footer className="connection-dialog-actions"><Button autoFocus onClick={close}>暂不处理</Button><Button disabled={checking} onClick={onRetry}>{checking?'正在检测…':'重新检测'}</Button><Button variant="primary" onClick={()=>{close();onOpenSettings();}}>前往设置检查</Button></footer>
+    <RestMark/><h1 id={titleId} className="dialog-title">{tr('对话模型暂时无法连接', 'Can’t connect to the chat model')}</h1>
+    <p id={descriptionId}>{safeReason||tr('目前未能连上已配置的对话服务，可能是网络波动、服务地址或访问密钥有误。你可以在设置里核对后再试。', 'Check your network, service URL and API key in Settings, then try again.')}</p>
+    <footer className="connection-dialog-actions"><Button autoFocus onClick={close}>{tr('暂不处理', 'Not now')}</Button><Button disabled={checking} onClick={onRetry}>{checking?tr('正在检测…', 'Checking…'):tr('重新检测', 'Try again')}</Button><Button variant="primary" onClick={()=>{close();onOpenSettings();}}>{tr('前往设置检查', 'Open settings')}</Button></footer>
   </dialog>;
 }

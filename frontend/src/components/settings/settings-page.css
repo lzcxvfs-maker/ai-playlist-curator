@@ -172,6 +172,10 @@
   white-space: nowrap;
 }
 
+.settings-nav-copy:lang(en) small {
+  white-space: normal;
+}
+
 .settings-content {
   min-width: 0;
   min-height: 0;
@@ -708,6 +712,23 @@
   flex-wrap: wrap;
   gap: 8px;
   flex-shrink: 0;
+}
+
+/* Long action labels can share a row or flow below the description. */
+.settings-page-dialog:lang(en) .setting-row {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.settings-page-dialog:lang(en) .setting-row-copy {
+  flex-basis: 14rem;
+  overflow-wrap: anywhere;
+}
+
+.settings-page-dialog:lang(en) .settings-theme-criteria-actions,
+.settings-page-dialog:lang(en) .setting-row > .button {
+  max-width: 100%;
+  white-space: normal;
 }
 
 /* 5-Slider Optical Material Tuner */

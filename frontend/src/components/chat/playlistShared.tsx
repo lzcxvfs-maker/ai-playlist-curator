@@ -1,3 +1,4 @@
+import {tr} from '../../core/i18n';
 import {useState, type ReactNode} from 'react';
 import {Music2, Pause, Play, Plus, ThumbsUp} from 'lucide-react';
 import {TrackPager, useTrackPage} from '../workspace/TrackPager';
@@ -22,21 +23,21 @@ export function PlaylistRows({items, created, children}: {
   const [query, setQuery] = useState('');
   const matches = items.filter(item => item.name.toLowerCase().includes(query.trim().toLowerCase()));
   const page = useTrackPage(matches, query, PLAYLIST_PAGE_SIZE);
-  const label = created ? '自建歌单' : '收藏歌单';
+  const label = created ? tr('自建歌单', 'my playlists') : tr('收藏歌单', 'followed playlists');
   if (items.length > PLAYLIST_PAGE_SIZE) {
     return <>
-      <input type="search" aria-label={'搜索' + label} placeholder={'搜索' + label}
+      <input type="search" aria-label={tr('搜索', 'Search ') + label} placeholder={tr('搜索', 'Search ') + label}
         value={query} onChange={event => setQuery(event.target.value)}/>
-      <TrackPager label={label} page={page} unit="个"/>
+      <TrackPager label={label} page={page} unit={tr('个', 'playlists')}/>
       {page.items.map(children)}
-      {!matches.length && <p role="status">没有匹配的歌单</p>}
+      {!matches.length && <p role="status">{tr('没有匹配的歌单', 'No matching playlists')}</p>}
     </>;
   }
   return <>
     {(expanded ? items : items.slice(0, PLAYLIST_FOLD_LIMIT)).map(children)}
     {items.length > PLAYLIST_FOLD_LIMIT && (
       <button type="button" className="sop-fold-toggle" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>
-        {expanded ? '收起' : `展开其余 ${items.length - PLAYLIST_FOLD_LIMIT} 个${created ? '自建歌单' : ''}`}
+        {expanded ? tr('收起', 'Show less') : tr(`展开其余 ${items.length - PLAYLIST_FOLD_LIMIT} 个${created ? '自建歌单' : ''}`, `Show ${items.length - PLAYLIST_FOLD_LIMIT} more`)}
       </button>
     )}
   </>;
@@ -74,12 +75,12 @@ export function playabilityBadge(song: Pick<PreviewSong, 'playable' | 'fee' | 'p
   label: string;
   tone: 'ok' | 'vip' | 'blocked';
 } | null {
-  if (song.playable === true) return {label: '可播', tone: 'ok'};
+  if (song.playable === true) return {label: tr('可播', 'Available'), tone: 'ok'};
   if (song.playable === false) {
     if (song.fee === 1 || /VIP/i.test(song.playability_hint || '')) {
       return {label: 'VIP', tone: 'vip'};
     }
-    return {label: '不可播', tone: 'blocked'};
+    return {label: tr('不可播', 'Unavailable'), tone: 'blocked'};
   }
   return null;
 }
@@ -147,7 +148,7 @@ export function usePreviewPlayback(
     try {
       await playOrTogglePreviewSong(song, tracks, player.track?.id, onRefreshTracks);
     } catch (e) {
-      setError(friendly((e as Error).message) || '这首歌暂时无法试听');
+      setError(friendly((e as Error).message) || tr('这首歌暂时无法试听', 'Preview unavailable for this track'));
     } finally {
       setPlayingKey('');
     }
@@ -190,7 +191,7 @@ export function PreviewSongRow({
       <button
         type="button"
         className="sop-song-play"
-        aria-label={`${isPlaying ? '暂停' : '试听'}《${song.title}》`}
+        aria-label={tr(`${isPlaying ? '暂停' : '试听'}《${song.title}》`, `${isPlaying ? 'Pause' : 'Preview'} “${song.title}”`)}
         disabled={loadingPlay}
         onClick={() => onPlay(song)}
       >
@@ -205,7 +206,7 @@ export function PreviewSongRow({
       </button>
       <div className="sop-song-meta">
         <strong>{song.title}</strong>
-        <small>{song.artist || '本地音乐'}</small>
+        <small>{song.artist || tr('本地音乐', 'Local music')}</small>
       </div>
       {badge && (
         <span className={`sop-play-badge is-${badge.tone}`} title={song.playability_hint}>
@@ -215,10 +216,10 @@ export function PreviewSongRow({
       {onAction && (
         <div className="sop-song-actions">
           <Button variant="secondary" disabled={busy} onClick={() => onAction(song, 'scope')}>
-            <Plus size={13} aria-hidden="true" />加入范围
+            <Plus size={13} aria-hidden="true" />{tr('加入范围', 'Add to selection')}
           </Button>
           <Button variant="ghost" disabled={busy} onClick={() => onAction(song, 'reference')}>
-            <ThumbsUp size={13} aria-hidden="true" />设为参考
+            <ThumbsUp size={13} aria-hidden="true" />{tr('设为参考', 'Use as reference')}
           </Button>
         </div>
       )}

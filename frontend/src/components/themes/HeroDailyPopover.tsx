@@ -1,3 +1,4 @@
+import {tr} from '../../core/i18n';
 import {useEffect, useId, useRef, useState} from 'react';
 import {
   ArrowRight,
@@ -141,13 +142,13 @@ export function HeroDailyPopover({
   );
   const matchBadgeCount = effectiveData?.matched_count ?? 0;
 
-  const headingTitle = isDefault ? '今日每日推荐' : `今日 · ${theme.name}`;
+  const headingTitle = isDefault ? tr('今日每日推荐', 'Daily Picks') : tr(`今日 · ${theme.name}`, `Today · ${theme.name}`);
   const compactStat = synced && dailyTotal > 0
     ? (playbackMode === 'daily_all' || isAllDailyTheme
-      ? `${dailyTotal} 首`
+      ? tr(`${dailyTotal} 首`, `${dailyTotal} ${dailyTotal === 1 ? 'track' : 'tracks'}`)
       : playbackMode === 'pending'
-        ? '依据准备中'
-        : `命中 ${effectiveData?.matched_count ?? 0} / ${dailyTotal}`)
+        ? tr('依据准备中', 'Preparing matches')
+        : tr(`命中 ${effectiveData?.matched_count ?? 0} / ${dailyTotal}`, `Matched ${effectiveData?.matched_count ?? 0} / ${dailyTotal}`))
     : (effectiveData?.date || '');
 
   function handleEnterDailyPage() {
@@ -192,12 +193,12 @@ export function HeroDailyPopover({
         ref={triggerRef}
         type="button"
         className="hero-daily-trigger"
-        aria-label={showMatchBadge ? `每日推荐（当前主题命中 ${matchBadgeCount} 首），点击进入独立页` : '每日推荐，点击进入独立页'}
+        aria-label={showMatchBadge ? tr(`每日推荐（当前主题命中 ${matchBadgeCount} 首），点击进入独立页`, `Open Daily Picks (${matchBadgeCount} matching this theme)`) : tr('每日推荐，点击进入独立页', 'Open Daily Picks')}
         aria-describedby={open ? popoverId : undefined}
         onClick={handleEnterDailyPage}
       >
         <NeteaseLogoIcon size={16} className="hero-daily-logo"/>
-        <span className="hero-daily-trigger-label">每日推荐</span>
+        <span className="hero-daily-trigger-label">{tr('每日推荐', 'Daily Picks')}</span>
         {showMatchBadge && (
           <span className="hero-daily-trigger-badge" aria-hidden="true">
             {matchBadgeCount}
@@ -209,7 +210,7 @@ export function HeroDailyPopover({
         <section
           id={popoverId}
           className="hero-daily-popover"
-          aria-label={`${headingTitle}快捷预览`}
+          aria-label={tr(`${headingTitle}快捷预览`, `Preview ${headingTitle}`)}
         >
           <header className="hero-daily-popover-head">
             <div className="hero-daily-popover-title">
@@ -224,14 +225,14 @@ export function HeroDailyPopover({
                   onClick={() => playDailyPrimaryOrToggle({model, player, verifyingAccount, onPlayQueue})}
                 >
                   <Play size={12} aria-hidden="true"/>
-                  {playbackMode === 'daily_matched' ? '播放匹配' : '播放全部'}
+                  {playbackMode === 'daily_matched' ? tr('播放匹配', 'Play matches') : tr('播放全部', 'Play all')}
                 </Button>
               )}
               <Button
                 variant="icon"
                 disabled={syncing || loading || (verifyingAccount && !verifyError)}
-                aria-label="同步今日每日推荐"
-                title="同步或刷新今日每日推荐"
+                aria-label={tr('同步今日每日推荐', 'Sync Daily Picks')}
+                title={tr('同步或刷新今日每日推荐', 'Sync or refresh Daily Picks')}
                 onClick={() => onSync(true)}
               >
                 <RefreshCw size={13} className={syncing ? 'hero-daily-spin' : undefined} aria-hidden="true"/>
@@ -241,7 +242,7 @@ export function HeroDailyPopover({
                 className="hero-daily-page-link"
                 onClick={handleEnterDailyPage}
               >
-                <span>进入独立页</span>
+                <span>{tr('进入独立页', 'View all')}</span>
                 <ArrowRight size={12} aria-hidden="true"/>
               </button>
             </div>
@@ -266,7 +267,7 @@ export function HeroDailyPopover({
                 const isPlaying = isCurrent && player.playing;
                 const cover = coverUrl(item.track);
                 const subtext = rowUnavailable
-                  ? friendly(item.track.error || '受版权或权限限制，暂不可播')
+                  ? friendly(item.track.error || tr('受版权或权限限制，暂不可播', 'Unavailable due to licensing or access restrictions'))
                   : (playbackMode === 'daily_matched' ? (item.plain_reason || item.reason) : item.reason);
                 return (
                   <button
@@ -291,17 +292,17 @@ export function HeroDailyPopover({
                     <span className="hero-daily-copy">
                       <span className="hero-daily-headline">
                         <strong>{item.track.title}</strong>
-                        <small>{item.track.artist || '本地音乐'}</small>
+                        <small>{item.track.artist || tr('本地音乐', 'Local music')}</small>
                       </span>
                       {subtext && <span className="hero-daily-reason">{subtext}</span>}
                     </span>
                     {rowUnavailable ? (
                       <span className="hero-daily-unavailable-tag">
                         <Ban size={11} aria-hidden="true"/>
-                        暂不可播
+                        {tr('暂不可播', 'Unavailable')}
                       </span>
                     ) : playbackMode === 'daily_matched' && item.score !== null ? (
-                      <span className="hero-daily-score">契合 {Math.round(item.score)}</span>
+                      <span className="hero-daily-score">{tr('契合', 'Match')} {Math.round(item.score)}</span>
                     ) : null}
                   </button>
                 );
