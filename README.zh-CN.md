@@ -16,11 +16,11 @@
 
 针对每张歌单，拾音把候选曲目分为 **推荐入选**、**边缘待选** 和 **暂不推荐** 三档。你可以对比声部占比，点击波形试听，选好后保存为本地歌单或导出 M3U8。
 
-**Windows 10 / 11 x64 · 简体中文与英文。** 手动筛选本地音乐无需登录，也无需对话 API 密钥。
+拾音适用于 Windows 10 / 11 x64。手动筛选本地音乐无需登录，也无需对话 API 密钥。
 
 https://github.com/user-attachments/assets/fe5ce517-3226-4da1-ae16-d87c8c10a22b
 
-<sub>[33 秒英文演示](README.md#watch-the-demo) · [首页截图](docs/media/TuneSeek-Home-EN.png) · [筛选界面](docs/media/TuneSeek-Filters-EN.png)　｜　配乐 [Elektronomia — Sky High](https://ncs.io/skyhigh)，由 NoCopyrightSounds 提供</sub>
+<sub>[33 秒操作演示](README.md#watch-the-demo) · [首页截图](docs/media/TuneSeek-Home-EN.png) · [筛选界面](docs/media/TuneSeek-Filters-EN.png)　｜　配乐 [Elektronomia — Sky High](https://ncs.io/skyhigh)，由 NoCopyrightSounds 提供</sub>
 
 ## 在 Windows 上安装
 
@@ -31,7 +31,7 @@ https://github.com/user-attachments/assets/fe5ce517-3226-4da1-ae16-d87c8c10a22b
 3. 点击 **打开 TuneSeek**。下次用桌面快捷方式或 `start.bat` 启动。要停止后台服务，运行 `stop.bat`。
 
 <details>
-<summary>校验下载、恢复安装与切换语言</summary>
+<summary>校验下载和排查安装问题</summary>
 
 在安装器所在目录打开 PowerShell，运行下面的命令，将输出的 Hash 与同一版本的发布页对照。
 
@@ -40,7 +40,7 @@ Get-FileHash .\TuneSeek-Setup.exe -Algorithm SHA256
 ```
 
 - 下载中断时，重新打开同一版安装器并选回原目录。镜像连接失败时，可勾选 **优先使用官方源**。
-- 应用首次启动跟随浏览器语言。在首页、设置或新手引导中点 **English** 或 **中文** 切换，应用会记住选择。切换会刷新页面，请先保存编辑。
+- 如需切换界面语言，请先保存编辑，再到 **设置** 中切换。切换后页面会刷新。
 
 </details>
 
@@ -63,7 +63,7 @@ Get-FileHash .\TuneSeek-Setup.exe -Algorithm SHA256
 <details>
 <summary>查看筛选工作台和九项听感调节</summary>
 
-![拾音英文筛选界面，显示参考曲、节奏、张力、人声和入选线](docs/media/TuneSeek-Filters-EN.png)
+![拾音筛选界面，显示参考曲、节奏、张力、人声和入选线](docs/media/TuneSeek-Filters-EN.png)
 
 默认显示节奏快慢、松弛与张力、人声比重。展开 **更多维度** 可调音色明暗、层次饱满、鼓点律动、低频厚度、情绪氛围和空间感。
 
@@ -113,7 +113,7 @@ Set-Location TuneSeek
 
 [React 工作台](frontend/src/layout/StudioView.tsx) · [FastAPI 接口](backend/main.py) · [SQLite 数据库](backend/db.py) · [后台分析任务](backend/jobs.py)
 
-在源码根目录使用 Python 3.11 或 3.12 和 Node.js 22.6+ 运行[语言与播放限制测试](https://github.com/lzcxvfs-maker/ai-playlist-curator/tree/main/tests)，无需下载音乐模型。
+在源码根目录使用 Python 3.11 或 3.12 和 Node.js 22.6+ 运行[自动化测试](https://github.com/lzcxvfs-maker/ai-playlist-curator/tree/main/tests)，无需下载音乐模型。
 
 ```powershell
 python -B -m unittest discover -s tests

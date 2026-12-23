@@ -16,13 +16,13 @@ TuneSeek recognizes musical features in your recordings, including tempo and the
 
 For each playlist, TuneSeek sorts tracks into **Recommended**, **Borderline** and **Not recommended**. Compare the vocal and instrument mix, click a waveform to listen and save your choices as a playlist or export them as M3U8.
 
-**Windows 10/11 x64 · English and Simplified Chinese.** Local filtering works without an account or a chat API key.
+Local filtering works on Windows 10 and 11 (x64) without an account or a chat API key.
 
 ## Watch the demo
 
 [![Watch the illustrated demo of TuneSeek building a three-track Night Drive playlist](docs/media/tuneseek-en.jpg)](https://github.com/lzcxvfs-maker/ai-playlist-curator/raw/refs/heads/main/docs/media/TuneSeek-English.mp4)
 
-[English walkthrough (MP4, 33 s, 7.4 MiB)](https://github.com/lzcxvfs-maker/ai-playlist-curator/raw/refs/heads/main/docs/media/TuneSeek-English.mp4) · [Chinese demo](README.zh-CN.md) · [Home screenshot](docs/media/TuneSeek-Home-EN.png) · [Filters screenshot](docs/media/TuneSeek-Filters-EN.png)
+[Download the walkthrough (MP4, 33 s, 7.4 MiB)](https://github.com/lzcxvfs-maker/ai-playlist-curator/raw/refs/heads/main/docs/media/TuneSeek-English.mp4) · [Home screenshot](docs/media/TuneSeek-Home-EN.png) · [Filters screenshot](docs/media/TuneSeek-Filters-EN.png)
 
 <sub>Soundtrack · [Sky High by Elektronomia](https://ncs.io/skyhigh), provided by NoCopyrightSounds.</sub>
 
@@ -33,11 +33,11 @@ For each playlist, TuneSeek sorts tracks into **Recommended**, **Borderline** an
 Use **Windows 10 or 11 x64** with at least **20 GB free** plus space for imported music. First-time setup downloads the runtime dependencies and five model files. The models total **5.14 GiB**, including in CPU mode.
 
 1. Download [TuneSeek-Setup.exe](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe). The installer is unsigned. Compare its SHA-256 with the [release notes](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest) before running it.
-2. Choose **English**, select an empty folder and click **Install**. Setup detects compatible NVIDIA hardware. You can also select **CPU only**. Keep any earlier installation and its data in a separate folder.
+2. Select an empty folder and click **Install**. Setup detects compatible NVIDIA hardware. You can also select **CPU only**. Keep any earlier installation and its data in a separate folder.
 3. Click **Open TuneSeek**. Use the desktop shortcut or `start.bat` next time. Run `stop.bat` to stop the background services.
 
 <details>
-<summary>Verify the download, resume setup or change languages</summary>
+<summary>Verify the download and troubleshoot setup</summary>
 
 In the folder containing the installer, run this PowerShell command and compare the hash with the one published for the same release.
 
@@ -46,7 +46,7 @@ Get-FileHash .\TuneSeek-Setup.exe -Algorithm SHA256
 ```
 
 - If a download stops, run the same installer again and choose the same folder. Try **Prefer official sources** if a mirror is unavailable.
-- The app follows your browser language on first launch. Select **English** or **中文** on Home, in Settings or during the welcome tour. TuneSeek remembers your choice. Save your edits first because switching languages reloads the app.
+- To change the display language, save your edits first and use **Settings**. The app reloads when you switch.
 
 </details>
 
@@ -119,7 +119,7 @@ After setup succeeds, run `.\start.bat` or use `.\start.bat --browser` to open a
 
 [React workspace](frontend/src/layout/StudioView.tsx) · [FastAPI routes](backend/main.py) · [SQLite storage](backend/db.py) · [Analysis jobs](backend/jobs.py)
 
-Run the [language and playback restriction tests](https://github.com/lzcxvfs-maker/ai-playlist-curator/tree/main/tests) from the repository root with Python 3.11 or 3.12 and Node.js 22.6+. These tests run without model downloads.
+Run the [automated tests](https://github.com/lzcxvfs-maker/ai-playlist-curator/tree/main/tests) from the repository root with Python 3.11 or 3.12 and Node.js 22.6+. These tests run without model downloads.
 
 ```powershell
 python -B -m unittest discover -s tests
