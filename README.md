@@ -1,65 +1,125 @@
-# TuneSeek · 拾音
+<div align="center">
 
-**简体中文** · [English](README.en.md)　|　[英文演示](README.en.md#watch-the-demo) · [MIT 许可证](LICENSE)
+<img src="frontend/public/icon-192.png" width="76" alt="">
 
-**[下载 Windows 安装器（.exe）](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe)**　 ·　**[音频分析与评分说明](TECHNICAL_REPORT.md)**
+# 拾音 · TuneSeek
 
-**从 [v1.1.0](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/tag/v1.1.0) 起，Windows 安装器和应用都支持简体中文和英文。** 应用首次打开跟随浏览器语言，在首页、设置或新手引导中点 **English** 或 **中文** 即可切换，之后会记住选择。切换时会刷新页面，请先保存编辑。[英文首页](docs/media/TuneSeek-Home-EN.png) · [英文筛选工作台](docs/media/TuneSeek-Filters-EN.png)
+**从自己的音乐库里选歌，听听每首歌为什么入选。**
 
-说说想听的感觉，或者指定几首喜欢和想避开的歌。拾音在本机分析音乐，按匹配度排列候选曲目，还能直接回听影响评分的片段。
+**简体中文** · [English](README.en.md)
 
-**手动筛选本地文件**无需网易云账号或对话 API 密钥。想使用每日推荐、在线搜索或云歌单时，再选择是否登录网易云音乐。
+[**下载 Windows 版**](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe)　·　[版本与校验值](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest)　·　[上手示例](#做一张夜驾歌单)　·　[评分原理](docs/audio-analysis.md)　·　[反馈问题](https://github.com/lzcxvfs-maker/ai-playlist-curator/issues)
+
+</div>
+
+拾音是一款 Windows 歌单工具。用一句话描述想听的音乐，或选几首歌作为参考，拾音就会在本机分析音频、按匹配度排序。你可以查看每首歌的人声和乐器占比，点击波形试听任意片段，再决定保留哪些歌。
+
+**手动筛选本地音乐无需网易云账号或对话 API 密钥。** 安装器和应用都支持简体中文与英文。
 
 https://github.com/user-attachments/assets/fe5ce517-3226-4da1-ae16-d87c8c10a22b
 
-<sub>配乐　[Elektronomia — Sky High](https://ncs.io/skyhigh) · NCS</sub>
-
-[查看版本和文件校验值](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest) · [安装与验收指南](AGENTS.md)
+<sub>[33 秒英文演示](README.en.md#watch-the-demo) · [首页截图](docs/media/TuneSeek-Home-EN.png) · [筛选界面](docs/media/TuneSeek-Filters-EN.png)　｜　配乐 [Elektronomia — Sky High](https://ncs.io/skyhigh)，由 NoCopyrightSounds 提供</sub>
 
 ## 在 Windows 上安装
 
-1. 在 **Windows 10 / 11 x64** 上下载并打开 `TuneSeek-Setup.exe`，可在安装器内选择「简体中文」或「English」。请使用空文件夹。如果原来装过 v1.0.0，请保留旧目录和数据，另选空目录安装。首次安装需联网，五个模型权重共约 5.14 GiB，建议给程序、运行库和缓存预留至少 20 GB。
-2. 点击「开始安装」。默认自动检测显卡，可勾选「仅使用 CPU」。窗口会显示当前步骤与下载输出。网络中断后，重新打开同一版安装器，选回原目录重试。镜像访问困难时可勾选「优先使用官方源」。
-3. 完成后点击「打开 TuneSeek」。以后双击桌面快捷方式或安装目录中的 `start.bat`。退出后台服务请双击 `stop.bat`。
+**Windows 10 / 11 x64** · 建议预留 **20 GB**，另计音乐文件。首次安装需要联网下载运行库和五个模型文件，模型共约 **5.14 GiB**。仅使用 CPU 也需要这些模型。
 
-安装器内含这一版程序源码，使用 Windows 自带的 PowerShell 调用[安装脚本](setup.ps1)，无需手动输入命令。尚未使用代码签名证书。下载时请核对[发布页](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest)的文件名和 SHA-256。如果你的电脑限制运行程序或脚本，请遵循本机管理要求。
+1. 下载 [TuneSeek-Setup.exe](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe)。安装器尚未签名，运行前请与[发布页](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest)上的 SHA-256 核对。
+2. 选择空文件夹，点击 **开始安装**。默认检测 NVIDIA 显卡，也可选 **仅使用 CPU**。如果装过旧版，请保留旧目录和数据，另选空目录安装。
+3. 点击 **打开 TuneSeek**。下次用桌面快捷方式或 `start.bat` 启动。要停止后台服务，运行 `stop.bat`。
 
 <details>
-<summary>源码 ZIP、命令行与 Agent 安装指南</summary>
+<summary>校验下载、恢复安装与切换语言</summary>
 
-[下载源码 ZIP](https://github.com/lzcxvfs-maker/ai-playlist-curator/archive/refs/heads/main.zip) · [Agent 安装与验收指南](AGENTS.md) · [安装器源码](scripts/WindowsInstaller.cs)
-
-完整解压 ZIP，双击 `setup.bat`，完成后双击 `start.bat`。使用 Git 时也可以在可写目录运行下面的 PowerShell 命令。
+在安装器所在目录打开 PowerShell，运行下面的命令，将输出的 Hash 与同一版本的发布页对照。
 
 ```powershell
-git clone https://github.com/lzcxvfs-maker/ai-playlist-curator.git TuneSeek; if ($LASTEXITCODE -eq 0) { .\TuneSeek\setup.bat }
+Get-FileHash .\TuneSeek-Setup.exe -Algorithm SHA256
 ```
 
-脚本优先检测 Python 3.11 / 3.12、Node.js 22+、FFmpeg 和 FFprobe，缺少的工具装到项目内，Python 依赖使用独立的 `.venv`。运行 `.\setup.bat -UseOfficial` 可切换主要下载源，`.\setup.bat -TorchVariant cpu` 可指定 [CPU 轻量分析](TECHNICAL_REPORT.md#音频分析)。网页默认地址为 [127.0.0.1:8765](http://127.0.0.1:8765/)，端口被占用时以启动器输出为准。
+- 下载中断时，重新打开同一版安装器并选回原目录。镜像连接失败时，可勾选 **优先使用官方源**。
+- 应用首次启动跟随浏览器语言。在首页、设置或新手引导中点 **English** 或 **中文** 切换，应用会记住选择。切换会刷新页面，请先保存编辑。
 
 </details>
 
-## 第一次试用
+## 做一张夜驾歌单
 
-1. 点击「选择歌曲」→「导入本地音乐」，选择几首有权使用的 MP3、FLAC、WAV 或 M4A。导入会把音乐复制到本机的 `data/audio`。
-2. 在「筛选条件」里输入“安静的器乐”，降低鼓点和人声偏好，点击「开始筛选」。打开一首入选曲和一首临界曲，对照人声占比、速度和试听片段。
-3. 只改入选线，再查看结果。有效缓存可以复用，改分线无需重新分析音频。把想保留的曲目存到本地歌单，或把条件存成可复用的配方。分享导出的 M3U8 前，请先检查其中的本地文件路径和平台链接。
-4. 如需对话式选歌，可在设置中接入兼容 Chat Completions 的服务。可自行部署本机服务或使用远端服务。安装器不附带大型对话模型。选用远端服务前，请确认愿意发送对话、附件及相关曲目上下文。
+> 想要鼓点清晰、低音厚实的电子乐，开车时听，尽量少一点人声。
 
-## 反馈问题
+1. **导入音乐。** 打开 **选择歌曲 → 导入本地音乐**，选几首 MP3、FLAC、WAV 或 M4A。拾音会把文件复制到 `data/audio` 并开始分析。
+2. **设定听感。** 在 **筛选条件 → 筛选描述** 输入上面的句子。把 **人声比重** 调向 **偏纯音乐**，展开 **更多维度** 调整鼓点和低频，然后点 **开始筛选**。
+3. **比较两首歌。** 在 **筛选结果** 里挑两首分数接近的歌，打开 **匹配依据** 对比人声占比。哪怕整首歌的人声很少，副歌也可能有一段演唱。点曲目旁的波形，听一听再决定。
+4. **保存歌单。** 至少有一首歌入选时，点 **保存为歌单 → 确认保存**。进入 **已存歌单 → 更多操作 → 导出**，即可生成 M3U8 文件，供其他播放器读取。
 
-欢迎[提交 Issue](https://github.com/lzcxvfs-maker/ai-playlist-curator/issues/new)。请注明版本、Windows 版本、CPU 或 GPU 模式、复现步骤和预期结果。遇到筛选偏差时，可附上筛选条件和相关片段的时间点。请隐去个人路径、账号、Cookie 和密钥，只分享你有权分发的音频。
+| 你听到的结果 | 可以怎么调 |
+| --- | --- |
+| 氛围不太对，很难用文字描述 | 在 **更像这几首** 和 **避开这几首** 中各加一首参考曲。 |
+| 整体很合适，只有一首例外 | 用曲目旁的 **更多操作 → 固定入选** 或 **不选此曲**。 |
+| 排序合适，但入选的歌太少 | 降低入选线。只改分数线时，拾音会复用有效的分析缓存。 |
+| 另一批歌也想按同样的条件筛选 | 在 **筛选条件** 点 **保存配方**，下次从 **已存配方** 打开。 |
 
-## 开源许可与上游项目
+<details>
+<summary>查看筛选工作台和九项听感调节</summary>
 
-拾音的原创源代码采用 [MIT 许可证](LICENSE)。第三方依赖、工具、模型权重、标志、图片、音乐和演示媒体不在这份代码许可的范围内，使用时请分别遵守各自的授权条件。
+![拾音英文筛选界面，显示参考曲、节奏、张力、人声和入选线](docs/media/TuneSeek-Filters-EN.png)
 
-### 上游开源项目
+默认显示节奏快慢、松弛与张力、人声比重。展开 **更多维度** 可调音色明暗、层次饱满、鼓点律动、低频厚度、情绪氛围和空间感。
 
-**音乐平台连接层**使用社区维护的 [NeteaseCloudMusicApiEnhanced](https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced)。扫码登录、搜索、每日推荐、获取播放地址和歌单操作均通过[本地网关](bridge/server.cjs)调用该 SDK。详情见[连接层说明](TECHNICAL_REPORT.md#平台连接层)。
+</details>
 
-通用界面图标采用 [Lucide](https://github.com/lucide-icons/lucide)。两个每日推荐入口共用随文字颜色变化的单色 SVG。
+## 本地数据与可选服务
 
-**本地分析**使用 [MuQ](https://github.com/tencent-ailab/MuQ) 与 [MuQ-MuLan](https://huggingface.co/OpenMuQ/MuQ-MuLan-large) 编码音乐和文字，配合 [XLM-R](https://huggingface.co/FacebookAI/xlm-roberta-base)、[HDemucs](https://github.com/facebookresearch/demucs)、[Beat This!](https://github.com/CPJKU/beat_this) 和 [librosa](https://github.com/librosa/librosa) 测量听感。详见[模型版本、用途与许可](TECHNICAL_REPORT.md#本地模型与依赖)。MuQ 两个模型卡标注 CC BY-NC 4.0，使用前请分别核对权重、代码与音乐内容的许可。
+- **本地文件**　单曲时长限 1 秒至 30 分钟，大小上限为 300 MiB。M3U8 只记录曲目信息、本机路径或平台链接。分享前请检查路径是否包含个人信息。
+- **网易云音乐**　[本地网关](bridge/server.cjs)启动时会初始化[社区 SDK](https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced)，即使未登录也可能联网。搜索、每日推荐和云歌单功能取决于平台与账号权限。保存本地歌单不会自动发布到网易云，写入云歌单前请核对曲目。
+- **对话选歌**　在 **设置 → 对话模型** 接入兼容 Chat Completions 的本地或远程服务。安装器不含对话模型。远程服务可能收到消息、附图和相关曲目信息。
 
-平台能力取决于用户授权、账号权益和接口可用性。登录与创建云歌单均应由使用者本人确认。公开仓库提供[前端](frontend/)、[后端](backend/)、[本地桥接](bridge/)和安装所需文件。用户的音频文件、账号、历史记录、个人配方和模型权重均不随源码分发。
+## 匹配分是怎么算的
+
+[音频引擎](backend/engine.py)将音乐按片段编码，估计节拍和人声、鼓、贝斯等声部强度。[评分器](backend/classifier.py)综合文字描述、正负参考曲和听感偏好来排序。分数表示歌曲与**本次条件**的接近程度。CPU 轻量模式只分析部分片段，可能漏掉短暂的人声。
+
+[分析流程、缓存与局限](docs/audio-analysis.md) · [模型下载清单](scripts/download_models.py) · [结果界面](frontend/src/components/workspace/TrackList.tsx)
+
+## 从源码运行
+
+在 Windows 的可写目录用 PowerShell 执行以下命令，或完整解压[源码 ZIP](https://github.com/lzcxvfs-maker/ai-playlist-curator/archive/refs/heads/main.zip) 后双击 `setup.bat`。
+
+```powershell
+git clone https://github.com/lzcxvfs-maker/ai-playlist-curator.git TuneSeek
+Set-Location TuneSeek
+.\setup.bat
+```
+
+安装成功后运行 `.\start.bat`。用 `.\start.bat --browser` 可在浏览器中打开，默认地址为 [127.0.0.1:8765](http://127.0.0.1:8765/)，实际端口以启动器输出为准。
+
+<details>
+<summary>依赖、安装参数与模型校验</summary>
+
+[安装脚本](setup.ps1)检查 Python 3.11 / 3.12、Node.js 22+、FFmpeg 和 FFprobe，可将缺少的工具安装到项目内。Python 依赖使用独立的 `.venv`。
+
+- `.\setup.bat -TorchVariant cpu` 选择 CPU 模式。
+- `.\setup.bat -UseOfficial` 优先使用官方源。
+- 安装前可用 `$env:TUNESEEK_LANG = 'zh'` 或 `'en'` 指定安装脚本语言。
+- 安装后用 `.\.venv\Scripts\python.exe -B scripts\verify_models.py --no-write-report` 校验权重。
+
+[安装与验收指南](AGENTS.md) · [图形安装器源码](https://github.com/lzcxvfs-maker/ai-playlist-curator/blob/main/scripts/WindowsInstaller.cs)
+
+</details>
+
+## 参与开发
+
+[React 工作台](frontend/src/layout/StudioView.tsx) · [FastAPI 接口](backend/main.py) · [SQLite 数据库](backend/db.py) · [后台分析任务](backend/jobs.py)
+
+在源码根目录使用 Python 3.11 或 3.12 和 Node.js 22.6+ 运行[语言与播放限制测试](https://github.com/lzcxvfs-maker/ai-playlist-curator/tree/main/tests)，无需下载音乐模型。
+
+```powershell
+python -B -m unittest discover -s tests
+node --experimental-strip-types --test tests/locale.test.mjs
+```
+
+遇到问题请[提交 Issue](https://github.com/lzcxvfs-maker/ai-playlist-curator/issues/new)，附上拾音版本、Windows 版本、CPU 或 GPU 模式、复现步骤和预期结果。反馈筛选偏差时，写明条件和片段时间点就很有帮助。请隐去账号、路径、Cookie 和密钥，只分享有权分发的音频。
+
+## 许可与致谢
+
+拾音原创代码采用 [MIT 许可证](LICENSE)。第三方依赖、模型权重、图标、音乐和演示素材各自保留原许可。[MuQ](https://huggingface.co/OpenMuQ/MuQ-large-msd-iter) 和 [MuQ-MuLan](https://huggingface.co/OpenMuQ/MuQ-MuLan-large) 的模型卡标注权重采用 **CC BY-NC 4.0**，商用前请单独核对。
+
+感谢 [MuQ](https://github.com/tencent-ailab/MuQ)、[XLM-RoBERTa](https://huggingface.co/FacebookAI/xlm-roberta-base)、[HDemucs](https://github.com/facebookresearch/demucs)、[Beat This!](https://github.com/CPJKU/beat_this)、[librosa](https://github.com/librosa/librosa) 和 [Lucide](https://github.com/lucide-icons/lucide)。

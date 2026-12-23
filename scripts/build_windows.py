@@ -29,7 +29,7 @@ def main():
                  'package.json', 'package-lock.json', 'requirements.txt',
                  'LICENSE', 'README.md', 'README.en.md', 'docs/media/tuneseek-en.jpg',
                  'docs/media/TuneSeek-Home-EN.png', 'docs/media/TuneSeek-Filters-EN.png',
-                 'TECHNICAL_REPORT.md', 'AGENTS.md', '.gitignore')
+                 'docs/audio-analysis.md', 'AGENTS.md', '.gitignore')
     ico = OUT / 'TuneSeek.ico'
     app = OUT / 'app.zip'
     with zipfile.ZipFile(io.BytesIO(source)) as src, zipfile.ZipFile(app, 'w', zipfile.ZIP_DEFLATED) as dst:

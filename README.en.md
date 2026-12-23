@@ -1,38 +1,91 @@
+<div align="center">
+
+<img src="frontend/public/icon-192.png" width="76" alt="">
+
 # TuneSeek · 拾音
 
-**English** · [简体中文](README.md)　|　[Windows installer](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe) · [Releases and checksums](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest) · [How scoring works (中文)](TECHNICAL_REPORT.md)
+**Build a playlist from your own music and hear why each track made the cut.**
 
-**Build a playlist from your own music library.** Describe a sound, pick a few reference tracks, or adjust the balance of vocals, drums and bass. TuneSeek analyzes the audio on your computer, ranks the tracks you choose and lets you listen to the passages behind each score.
+**English** · [简体中文](README.md)
 
-Try *“music for a night drive, with punchy drums and very little singing.”* If a track scores well but has a vocal break, jump to the relevant passage and decide whether to keep it. Adjust the cutoff to change the shortlist using the cached audio features.
+[**Download for Windows**](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe) · [Releases & checksums](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest) · [Quick start](#make-a-night-drive-playlist) · [How it works](#how-it-works) · [Issues](https://github.com/lzcxvfs-maker/ai-playlist-curator/issues)
+
+</div>
+
+TuneSeek is a Windows app that ranks songs by how they sound. Describe a mood or pick a few reference tracks. TuneSeek analyzes the recordings on your computer. Compare the mix of vocals and instruments for each match, then click anywhere on the waveform to listen.
+
+**Manual filtering of local files needs no NetEase account or chat API key.** The installer and app support English and Simplified Chinese.
 
 ## Watch the demo
 
-[![TuneSeek builds a three-track Night Drive playlist](docs/media/tuneseek-en.jpg)](https://github.com/lzcxvfs-maker/ai-playlist-curator/raw/refs/heads/main/docs/media/TuneSeek-English.mp4)
+[![Watch the illustrated demo of TuneSeek building a three-track Night Drive playlist](docs/media/tuneseek-en.jpg)](https://github.com/lzcxvfs-maker/ai-playlist-curator/raw/refs/heads/main/docs/media/TuneSeek-English.mp4)
 
-[Download the English demo (MP4, 33 s, 7.4 MiB)](https://github.com/lzcxvfs-maker/ai-playlist-curator/raw/refs/heads/main/docs/media/TuneSeek-English.mp4) · [Original Chinese demo](README.md)
+[English walkthrough (MP4, 33 s, 7.4 MiB)](https://github.com/lzcxvfs-maker/ai-playlist-curator/raw/refs/heads/main/docs/media/TuneSeek-English.mp4) · [Chinese demo](README.md) · [Home screenshot](docs/media/TuneSeek-Home-EN.png) · [Filters screenshot](docs/media/TuneSeek-Filters-EN.png)
 
-Starting with [v1.1.0](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/tag/v1.1.0), both the Windows installer and the app support English and Simplified Chinese. The app starts in the browser’s language and remembers your choice. Click **English** or **中文** on Home, in Settings or during the welcome tour. Save your edits first, as switching languages reloads the app. Track titles, personal playlists and previous conversations keep their original text.
-
-The illustrated demo predates the bilingual interface. See the [English home screen](docs/media/TuneSeek-Home-EN.png) and [filter controls](docs/media/TuneSeek-Filters-EN.png) in the app.
-
-<sub>[Elektronomia — Sky High](https://ncs.io/skyhigh) (NCS Release) · Music provided by NoCopyrightSounds.</sub>
+<sub>Soundtrack · [Sky High by Elektronomia](https://ncs.io/skyhigh), provided by NoCopyrightSounds.</sub>
 
 ## Install on Windows
 
-Use **Windows 10 or 11 (x64)**. Plan for at least **20 GB of free space** plus room for imported music. The first setup needs an internet connection and downloads five model weights totaling about **5.14 GiB**, even in CPU mode.
-
-If you already use v1.0.0, keep its folder and data intact. Install the new version in a separate empty folder.
+Use **Windows 10 or 11 x64** with at least **20 GB free** plus space for imported music. First-time setup downloads the runtime dependencies and five model files. The models total **5.14 GiB**, including in CPU mode.
 
 1. Download [TuneSeek-Setup.exe](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe). The installer is unsigned. Compare its SHA-256 with the [release notes](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest) before running it.
-2. Select **English** in the installer, choose an empty folder and click **Install**. Setup detects compatible NVIDIA hardware. Select **CPU only** for CPU mode. If interrupted, rerun the same installer and choose the same location.
-3. Click **Open TuneSeek**. For subsequent sessions, use the desktop shortcut or `start.bat`. Run `stop.bat` in the same folder to stop the background services.
+2. Choose **English**, select an empty folder and click **Install**. Setup detects compatible NVIDIA hardware. You can also select **CPU only**. Keep any earlier installation and its data in a separate folder.
+3. Click **Open TuneSeek**. Use the desktop shortcut or `start.bat` next time. Run `stop.bat` to stop the background services.
 
-### Install the bilingual version from source
+<details>
+<summary>Verify the download, resume setup or change languages</summary>
 
-The command-line installer uses the Windows display language. To select English explicitly, run `$env:TUNESEEK_LANG = 'en'` in PowerShell before setup. Use `zh` for Chinese. The app has its own language selector.
+In the folder containing the installer, run this PowerShell command and compare the hash with the one published for the same release.
 
-Clone the repository in a writable directory. Alternatively, extract the [source ZIP](https://github.com/lzcxvfs-maker/ai-playlist-curator/archive/refs/heads/main.zip) and open the folder containing `setup.bat`.
+```powershell
+Get-FileHash .\TuneSeek-Setup.exe -Algorithm SHA256
+```
+
+- If a download stops, run the same installer again and choose the same folder. Try **Prefer official sources** if a mirror is unavailable.
+- The app follows your browser language on first launch. Select **English** or **中文** on Home, in Settings or during the welcome tour. TuneSeek remembers your choice. Save your edits first because switching languages reloads the app.
+
+</details>
+
+## Make a night drive playlist
+
+> Electronic music for a night drive, with crisp drums, deep bass and very little singing.
+
+1. **Import a few tracks.** Go to **Select tracks → Import local music** and pick a few MP3, FLAC, WAV or M4A files. TuneSeek copies them into `data/audio` and queues them for analysis.
+2. **Describe the sound.** Paste the example into **Filters → Description**. Move **Vocals** toward **Instrumental**. Open **More controls** to adjust **Drums** and **Bass**, then click **Start filtering**.
+3. **Compare two close matches.** In **Results**, open **Match details** for two tracks near the cutoff. A track can have very little singing overall and still have a vocal hook in the chorus. Click the waveform to hear that part before you decide.
+4. **Save and export.** With at least one track selected, click **Save as playlist → Save**. To use the list in another player, go to **Saved playlists → More options → Export** for an M3U8 file.
+
+| What you hear | What to try |
+| --- | --- |
+| The mood is off, but you can't put it into words | Add a reference to **More like these** and another to **Avoid these**. |
+| You disagree with one result | Open **More options** on that track and select **Pin track** or **Exclude track**. |
+| The order sounds right, but the list is too short | Lower the cutoff. TuneSeek reuses valid cached features without analyzing the audio again. |
+| You want the same sound from a different set of tracks | Click **Save recipe** in **Filters** and reopen it from **Saved recipes**. |
+
+<details>
+<summary>View the Filters workspace and find all nine sound controls</summary>
+
+![TuneSeek filters showing reference tracks, tempo, energy, vocals and the cutoff](docs/media/TuneSeek-Filters-EN.png)
+
+Tempo, Energy and Vocals are visible by default. **More controls** reveals Brightness, Texture, Drums, Bass, Mood and Space.
+
+</details>
+
+## Local data and optional services
+
+- **Local files.** Each recording must be between 1 second and 30 minutes long and at most 300 MiB. An M3U8 export lists track metadata and local paths or platform links. The audio stays on your computer. Check the paths for personal information before sharing.
+- **NetEase Cloud Music.** The [local bridge](bridge/server.cjs) initializes a [community SDK](https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced) at startup and may contact NetEase even when signed out. Search, daily recommendations and cloud playlists depend on service availability and account permissions. Saving a local playlist keeps it on your computer. Review the tracks before publishing to NetEase.
+- **Chat.** Connect a local or remote Chat Completions service under **Settings → Chat model**. The installer does not include a chat model. A remote provider may receive messages, attached images and relevant track information.
+
+## How it works
+
+The [audio engine](backend/engine.py) encodes short passages and estimates the beat and the relative strength of vocals, drums and bass. The [scorer](backend/classifier.py) combines your description, positive and negative references and sound preferences. Scores measure fit for **the current set of filters**. CPU mode samples fewer passages and can miss brief vocals.
+
+[Analysis and caching (中文)](docs/audio-analysis.md) · [Model manifest](scripts/download_models.py) · [Results view](frontend/src/components/workspace/TrackList.tsx)
+
+## Run from source
+
+In a writable directory on Windows, run the following in PowerShell. You can also extract the [source ZIP](https://github.com/lzcxvfs-maker/ai-playlist-curator/archive/refs/heads/main.zip) and double-click `setup.bat`.
 
 ```powershell
 git clone https://github.com/lzcxvfs-maker/ai-playlist-curator.git TuneSeek
@@ -40,44 +93,37 @@ Set-Location TuneSeek
 .\setup.bat
 ```
 
-When setup finishes successfully, run `.\start.bat` or `.\start.bat --browser`. The app normally listens at [127.0.0.1:8765](http://127.0.0.1:8765/). If the port is busy, use the address printed by the launcher.
+After setup succeeds, run `.\start.bat` or use `.\start.bat --browser` to open a browser tab. The default address is [127.0.0.1:8765](http://127.0.0.1:8765/). If that port is busy, use the address printed by the launcher.
 
-[Setup](setup.ps1) checks for Python 3.11 or 3.12, Node.js 22+, FFmpeg and FFprobe. It can install missing tools in the project directory and keeps Python packages in `.venv`.
+<details>
+<summary>Dependencies, setup options and model verification</summary>
 
-- `.\setup.bat -TorchVariant cpu` selects CPU mode. It samples fewer sections per track and may miss brief events.
-- `.\setup.bat -UseOfficial` prioritizes official download sources where supported.
-- To verify the downloaded weights, run `.\.venv\Scripts\python.exe -B scripts\verify_models.py --no-write-report`. See the [installation checks (中文)](AGENTS.md) for troubleshooting.
+[Setup](setup.ps1) checks for Python 3.11 or 3.12, Node.js 22+, FFmpeg and FFprobe. It can install missing tools inside the project and keeps Python packages in `.venv`.
 
-## Make your first playlist
+- `.\setup.bat -TorchVariant cpu` selects CPU mode.
+- `.\setup.bat -UseOfficial` prioritizes official download sources.
+- Set `$env:TUNESEEK_LANG = 'en'` or `'zh'` before setup to override the installer language.
+- Run `.\.venv\Scripts\python.exe -B scripts\verify_models.py --no-write-report` to verify the downloaded weights.
 
-You can filter local files manually **without a NetEase account or a chat API key**.
+[Installation checks (中文)](AGENTS.md) · [Windows installer source](https://github.com/lzcxvfs-maker/ai-playlist-curator/blob/main/scripts/WindowsInstaller.cs)
 
-| Step | In the app |
-| --- | --- |
-| Choose tracks | Open **Select tracks** → **Import local music**. Import a few MP3, FLAC, WAV or M4A files you have permission to use. The app copies imported audio into `data/audio`. |
-| Set a goal | In **Filters** → **Description**, enter a short description in English or Chinese. Optionally add tracks to **More like these** or **Avoid these**. |
-| Listen | Click **Start filtering**. In **Results**, open **Match details** and use the waveform to compare a strong match with one near the cutoff. |
-| Refine | Move the cutoff, then use **Pin track** to keep a track or **Exclude track** to leave it out. Use **Save recipe** to reuse the same criteria later. |
-| Save | Select **Save as playlist** → **Save**. When sharing an exported M3U8 playlist, check for local file paths and platform links first. |
+</details>
 
-## How the ranking works
+## Contributing
 
-- [Audio analysis](backend/engine.py) uses [MuQ and MuQ-MuLan](https://github.com/tencent-ailab/MuQ) to compare text, recordings and reference tracks. HDemucs estimates instrument and vocal levels. [Beat This!](https://github.com/CPJKU/beat_this) estimates the beat, with [librosa](https://github.com/librosa/librosa) as a fallback.
-- [Scoring](backend/classifier.py) combines text similarity, positive and negative references, and acoustic preferences. A score measures how well the track fits your current request. Short vocal passages and unusual instrumentation can be hard to classify.
-- The [React workspace](frontend/src/layout/StudioView.tsx) displays the results. A [FastAPI service](backend/main.py) and [SQLite database](backend/db.py) manage the library and playlists. Cached audio features let you rerank a library without repeating expensive analysis while the cache remains valid.
+[React workspace](frontend/src/layout/StudioView.tsx) · [FastAPI routes](backend/main.py) · [SQLite storage](backend/db.py) · [Analysis jobs](backend/jobs.py)
 
-## Optional connections and privacy
+Run the [language and playback restriction tests](https://github.com/lzcxvfs-maker/ai-playlist-curator/tree/main/tests) from the repository root with Python 3.11 or 3.12 and Node.js 22.6+. These tests run without model downloads.
 
-**NetEase Cloud Music.** The [local bridge](bridge/server.cjs) initializes the community [Enhanced SDK](https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced) at startup and may contact the service. Sign in if you want to use platform search, daily recommendations or cloud playlists. Availability depends on your region and account permissions. Review the track list before confirming a cloud write.
+```powershell
+python -B -m unittest discover -s tests
+node --experimental-strip-types --test tests/locale.test.mjs
+```
 
-**Chat.** You can connect a local or remote Chat Completions service in **设置** → **对话模型**. The installer does not include a chat model. A remote provider may receive your messages, attached images and relevant track information.
-
-## Report a problem
-
-[Open an issue](https://github.com/lzcxvfs-maker/ai-playlist-curator/issues/new) with your TuneSeek version, Windows version, CPU or GPU mode, steps to reproduce, and what you expected to hear or see. For ranking problems, include the criteria and the timestamp of the passage. Remove personal paths, account details, cookies and keys. Only share audio you have permission to distribute.
+[Open an issue](https://github.com/lzcxvfs-maker/ai-playlist-curator/issues/new) with the TuneSeek and Windows versions, CPU or GPU mode, steps to reproduce and the expected result. For a surprising match, include the filters and a timestamp. Remove personal paths, account details, cookies and keys. Only share audio you have permission to distribute.
 
 ## License and credits
 
-TuneSeek’s original source code is available under the [MIT License](LICENSE).
+TuneSeek's original source code uses the [MIT License](LICENSE). Third-party dependencies, weights, icons, music and demo assets retain their own terms. The [MuQ](https://huggingface.co/OpenMuQ/MuQ-large-msd-iter) and [MuQ-MuLan](https://huggingface.co/OpenMuQ/MuQ-MuLan-large) model cards specify **CC BY-NC 4.0** for their weights. Check those terms before commercial use.
 
-Third-party libraries, tools, model weights, logos, artwork, music and demo media are outside this code license. They retain their respective terms. The [MuQ](https://huggingface.co/OpenMuQ/MuQ-large-msd-iter) and [MuQ-MuLan](https://huggingface.co/OpenMuQ/MuQ-MuLan-large) model cards specify **CC BY-NC 4.0** for the weights. Check those terms before commercial use. See the [model inventory](TECHNICAL_REPORT.md#本地模型与依赖) and [download manifest](scripts/download_models.py) for exact versions. Interface icons include [Lucide](https://github.com/lucide-icons/lucide).
+Built with [MuQ](https://github.com/tencent-ailab/MuQ), [XLM-RoBERTa](https://huggingface.co/FacebookAI/xlm-roberta-base), [HDemucs](https://github.com/facebookresearch/demucs), [Beat This!](https://github.com/CPJKU/beat_this), [librosa](https://github.com/librosa/librosa) and [Lucide](https://github.com/lucide-icons/lucide).

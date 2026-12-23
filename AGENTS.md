@@ -1,8 +1,8 @@
 # TuneSeek 安装与验收指南
 
-只需下载安装时，可在 Windows 10 / 11 x64 上直接使用[图形安装器](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe)。同一版本可以在原目录重试。新版本请另选空目录，保留旧安装和数据。分析原理与模型要求见[技术说明](TECHNICAL_REPORT.md)。
+只需下载安装时，可在 Windows 10 / 11 x64 上直接使用[图形安装器](https://github.com/lzcxvfs-maker/ai-playlist-curator/releases/latest/download/TuneSeek-Setup.exe)。同一版本可以在原目录重试。新版本请另选空目录，保留旧安装和数据。分析原理与模型要求见[技术说明](docs/audio-analysis.md)。
 
-以下流程适用于从 [TuneSeek 公开仓库](https://github.com/lzcxvfs-maker/ai-playlist-curator) 安装 Windows 源码版的 Agent。[用户安装入口](README.md) · [英文说明](README.en.md) · [技术说明](TECHNICAL_REPORT.md)
+以下流程适用于从 [TuneSeek 公开仓库](https://github.com/lzcxvfs-maker/ai-playlist-curator) 安装 Windows 源码版的 Agent。[用户安装入口](README.md) · [英文说明](README.en.md) · [技术说明](docs/audio-analysis.md)
 
 ## 安装前先确认位置
 
